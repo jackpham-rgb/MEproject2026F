@@ -80,6 +80,10 @@ PLATES = [   # round 2 (2026-11-24). Round 1 plates 1, 4, 5, 6, 7, 9: archive/re
     ("h  g + gripper frame", "STANDARD",
      {**FAST, **EASY_SUP, "perimeters": "4", "fill_density": "15%", "fill_pattern": "cubic"},
      ["CA-301", "CA-401", "CA-302", "CA-104"], "g + a new gripper frame, if the old claw is already built (instead of opening its horn hole)"),
+    ("i  FINAL one run: carriage arm + top cap (rods through) + 3 lift links + 3 horn spacers", "STANDARD",
+     {**FAST, **EASY_SUP, "perimeters": "3", "fill_density": "15%", "fill_pattern": "cubic"},
+     ["CA-301", "CA-204", "CA-303", "CA-304", "CA-305", "CA-105", "CA-106", "CA-107"],
+     "the Fixed build from the original parts (2026-11-28 measurements); per-part settings: carriage strong, the rest light"),
     ("2  Whole claw: gripper frame + both fingers", "DETAIL",
      {**FAST, **EASY_SUP, "perimeters": "5", "top_solid_layers": "5", "bottom_solid_layers": "5", "fill_density": "30%",
       "fill_pattern": "gyroid", "external_perimeter_speed": "25", "perimeter_speed": "35"},
@@ -87,6 +91,11 @@ PLATES = [   # round 2 (2026-11-24). Round 1 plates 1, 4, 5, 6, 7, 9: archive/re
 ]
 PER_PART = {"CA-301_carriage_arm": {"perimeters": "5", "fill_density": "30%", "fill_pattern": "gyroid"},   # the arm snapped: more walls
             "CA-302_lift_link": {"perimeters": "3", "fill_density": "0%", **BRIM},       # tiny: walls fill it
+            "CA-204_top_cap_through": {"layer_height": "0.28", "perimeters": "3", "fill_density": "10%", "fill_pattern": "grid",
+                                       "top_solid_layers": "3", "bottom_solid_layers": "3"},        # just holds the rods: fast
+            **{f"CA-30{k}_lift_link_r{r}": {"perimeters": "3", "fill_density": "0%", **BRIM} for k, r in ((3, 13), (4, 14), (5, 15))},
+            **{f"CA-10{k}_horn_spacer_{t}mm": {"perimeters": "3", "fill_density": "20%", "fill_pattern": "grid",
+                                               "top_solid_layers": "4", "bottom_solid_layers": "4"} for k, t in ((5, "6.2"), (6, "7.2"), (7, "8.2"))},
             "CA-104_horn_spacer": {"perimeters": "3", "fill_density": "40%", "fill_pattern": "gyroid"},   # small disc, takes 4 screws
             "CA-101_base": {**BASE_FAST, "external_perimeter_speed": "45", "perimeter_speed": "60", "infill_speed": "90"},
             "CA-402_finger_R": {"perimeters": "5", "top_solid_layers": "5", "bottom_solid_layers": "5", "fill_density": "30%",
