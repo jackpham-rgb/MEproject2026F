@@ -1,0 +1,138 @@
+{
+ "rows": [
+  {
+   "id": "R1",
+   "sec": "MG996R horn (the one you keep)",
+   "what": "Hole spacing across the centre",
+   "how": "Centre to centre of 2 opposite holes on one diagonal (the 4 the screws use)",
+   "cad": 16.0,
+   "lo": 15.5,
+   "hi": 16.5,
+   "kind": "num",
+   "fix": "Tell me: the spacer and turret-plate holes are at 16.0"
+  },
+  {
+   "id": "R2",
+   "sec": "MG996R horn (the one you keep)",
+   "what": "Those holes' diameter",
+   "how": "Push small drill bits in: the biggest that fits",
+   "cad": 1.8,
+   "lo": 1.2,
+   "hi": 2.0,
+   "kind": "num",
+   "fix": "Bigger than 2.0: use #4 screws instead of #2"
+  },
+  {
+   "id": "R3",
+   "sec": "MG996R horn (the one you keep)",
+   "what": "Raised boss on the TOP face: its Ø (0 if flat)",
+   "how": "Big jaws across the boss, on the side away from the servo",
+   "cad": 0.0,
+   "lo": 0.0,
+   "hi": 7.0,
+   "kind": "num",
+   "fix": "Over 7.0: tell me, I enlarge the spacer's centre hole"
+  },
+  {
+   "id": "R4",
+   "sec": "MG996R horn (the one you keep)",
+   "what": "Horn Ø after trimming",
+   "how": "Big jaws across the rim, 2 places",
+   "cad": 21.0,
+   "lo": 20.0,
+   "hi": 21.0,
+   "kind": "num",
+   "fix": "Over 21.0: trim more (the servo blocks start 10.7 mm out)"
+  },
+  {
+   "id": "R5",
+   "sec": "Height stack on the old base",
+   "what": "Base top → spline tip (D1)",
+   "how": "Servo screwed in, bearing in: depth rod from the bearing's top face down to the spline's tip",
+   "cad": 7.0,
+   "lo": 6.5,
+   "hi": 7.5,
+   "kind": "num",
+   "fix": "Tell me"
+  },
+  {
+   "id": "R6",
+   "sec": "Height stack on the old base",
+   "what": "Base top → horn's TOP face (D2)",
+   "how": "Horn pressed on: depth rod from the bearing's top face to the horn's top face",
+   "cad": 4.0,
+   "lo": 3.7,
+   "hi": 4.3,
+   "kind": "num",
+   "fix": "Spacer = D2 + 1.0. Off by more than 0.3: I print the spacer to your number"
+  },
+  {
+   "id": "R7",
+   "sec": "Height stack on the old base",
+   "what": "Base top → horn's UNDERSIDE at its rim (D3)",
+   "how": "Depth rod down beside the rim, to the horn's lower face",
+   "cad": 7.0,
+   "lo": 6.0,
+   "hi": 7.5,
+   "kind": "num",
+   "fix": "7.5 or more: the horn is within 0.5 mm of the servo blocks (8.0 down): trim the rim more or tell me"
+  },
+  {
+   "id": "R8",
+   "sec": "Height stack on the old base",
+   "what": "Hand-turn test",
+   "how": "Turn the horn 180° each way: does it touch anything?",
+   "cad": null,
+   "lo": null,
+   "hi": null,
+   "kind": "yesno",
+   "fix": "Touches: trim the rim more"
+  },
+  {
+   "id": "R9",
+   "sec": "Turret plate (the one you have)",
+   "what": "Hub inside Ø (the spacer goes in here)",
+   "how": "Small inside jaws in the hub, 2 readings 90° apart (CAD 27.0; this printer makes holes ~1 mm small)",
+   "cad": 26.0,
+   "lo": 25.3,
+   "hi": 27.5,
+   "kind": "num",
+   "fix": "Under 25.3: sand the spacer's rim (it is Ø24.8)"
+  },
+  {
+   "id": "R10",
+   "sec": "Turret plate (the one you have)",
+   "what": "Screw-hole spacing across the centre",
+   "how": "Centre to centre of 2 opposite holes on one diagonal",
+   "cad": 16.0,
+   "lo": 15.5,
+   "hi": 16.5,
+   "kind": "num",
+   "fix": "Must match R1: tell me"
+  },
+  {
+   "id": "R11",
+   "sec": "Turret plate (the one you have)",
+   "what": "Plate thickness at the screw holes",
+   "how": "Big jaws over the plate next to a screw hole",
+   "cad": 6.0,
+   "lo": 5.5,
+   "hi": 6.5,
+   "kind": "num",
+   "fix": "Screw length = this + spacer + ~3 into the horn (5/8″ for 6 + 5)"
+  },
+  {
+   "id": "R12",
+   "sec": "Lift servo horn (MG90S, single-arm)",
+   "what": "Centre → LAST hole",
+   "how": "Spline centre to the centre of the outermost hole",
+   "cad": 14.0,
+   "lo": 13.5,
+   "hi": 14.5,
+   "kind": "num",
+   "fix": "Tell me: the new lift link (11.2 mm) and LIFT_UP were made for 14.0"
+  }
+ ],
+ "title": "Re-measure before printing reprint_g / h",
+ "note": "Only what was never measured before and the old-base fix depends on. Round 1 (23 Nov) already covered the bearing, rods, LM6UU, the tolerance gauge and the printed holes."
+}

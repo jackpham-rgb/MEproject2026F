@@ -195,7 +195,8 @@ if (!FILES.includes(DATA)) fetch("data/fixes_summary.json").then(r => r.json()).
 // ---------------- step list
 const LV = D.levels;
 const steps = [{ n: 0, title: D.fixes ? "What changed, and why" : D.redesign || D.hybrid || D.planc || D.plane || D.a3 || D.plang ? "The idea, and what it saves" : D.original ? "Before you start: known problems" : "Before you start", level: null, new: [], show: Object.keys(owners).filter(n => n !== "test_can" && !n.startsWith("old_")).concat(["test_can"]), screws: [], glue: [] },
-  ...(D.planb || D.fixes || D.redesign || D.hybrid || D.hybrid_build || D.planc || D.plane || D.a3 || D.plang ? [] : [{ n: "M", title: "Measure first: CAD vs real (calipers)", measure: true, level: null, new: [], show: [], screws: [], glue: [] }]), ...D.steps,
+  ...(D.planb || D.fixes || D.redesign || D.hybrid || D.hybrid_build || D.planc || D.plane || D.a3 || D.plang ? [] : [{ n: "M", title: "Measure first: CAD vs real (calipers)", measure: true, level: null, new: [], show: [], screws: [], glue: [] },
+      { n: "R", title: "Re-measure before printing plate g (12 new numbers)", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }]), ...D.steps,
   ...(D.motion ? [{ n: "▶", title: "Watch it run: the whole movement", run: true, level: null, new: [],
     show: Object.keys(owners).filter(n => !n.startsWith("old_")), screws: [], glue: [] }] : [])];
 const list = $("list");
@@ -243,10 +244,12 @@ function go(i) {
   const s = steps[cur];
   document.querySelectorAll(".st").forEach(b => b.classList.toggle("on", +b.dataset.i === cur));
   const sel = document.querySelector(`.st[data-i="${cur}"]`); sel && sel.scrollIntoView({ block: "nearest", inline: "nearest" });
-  const isM = !!s.measure;
+  const isM = !!s.measure || !!s.remeasure;
   $("measure").classList.toggle("on", isM); ["tools", "legend", "labels"].forEach(id => $(id).style.visibility = isM ? "hidden" : "");
   renderer.domElement.style.visibility = isM ? "hidden" : "";
-  if (isM) { for (const o of Object.values(owners)) o.group.visible = false; clearPaths(); anim = null; renderInfo(s); M.start(0); return; }
+  if (isM) { for (const o of Object.values(owners)) o.group.visible = false; clearPaths(); anim = null; renderInfo(s);
+    $("mbar").style.display = s.remeasure ? "none" : "";
+    if (s.remeasure) { M.stop(); $("mpic").src = "data/remeasure/R6.png"; $("measure").classList.add("pic"); } else M.start(0); return; }
   M.stop();
   const show = new Set(s.show), fresh = new Set([...s.new, ...s.screws, ...s.glue]);
   for (const [n, o] of Object.entries(owners)) { o.group.visible = show.has(n); o.group.position.set(0, 0, 0); o.group.rotation.set(0, 0, 0);
@@ -526,6 +529,7 @@ function renderInfo(s) {
     return;
   }
   if (s.measure) { M.info(I); return; }
+  if (s.remeasure) { RM.info(I); return; }
   if (s.run) {
     I.innerHTML = `<div class="head"><span class="big">▶</span><h2>Watch it run</h2></div>
       <div class="box fit"><h3>Now</h3><b id="runPhase" style="font-size:16px">–</b><br><small id="runJoints"></small></div>
@@ -722,13 +726,74 @@ const M = (() => {
   return { start, stop, info };
 })();
 
+// ---------------- step R: the new measurements before printing plate g (viewer/data/remeasure.json)
+const RM = (() => {
+  const KEY = "conceptA.remeasure.v1";
+  let vals = {}; try { vals = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(vals)); } catch (e) {} };
+  const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  let data = null;
+  const num = v => { const x = parseFloat(String(v || "").replace(",", ".")); return isNaN(x) ? null : x; };
+  function status(r) {
+    const v = vals[r.id] || "";
+    if (r.kind === "yesno") return !v ? "" : v === "no contact" ? "ok" : "bad";
+    const x = num(v); if (x === null) return "";
+    return x >= r.lo - 1e-9 && x <= r.hi + 1e-9 ? "ok" : "bad";
+  }
+  function spacer() {
+    const d2 = num(vals.R6); if (d2 === null) return "Type D2 (row R6) and the spacer thickness appears here.";
+    const t = d2 + 1.0, diff = t - 5.0;
+    return `Spacer needed: <b>${t.toFixed(1)} mm</b> (D2 ${d2.toFixed(1)} + 1.0). The file is 5.0 mm: ` +
+      (Math.abs(diff) <= 0.3 ? '<b style="color:var(--easy)">OK, print plate g as it is.</b>' : `<b style="color:#c40000">off by ${diff > 0 ? "+" : ""}${diff.toFixed(1)}: send me your numbers, I'll make the spacer ${t.toFixed(1)} mm before you print.</b>`);
+  }
+  function paint() {
+    document.querySelectorAll("#rSheet .mrow").forEach(el => { const r = data.rows.find(x => x.id === el.dataset.id), st = status(r);
+      el.classList.toggle("done", st === "ok"); el.style.borderColor = st === "bad" ? "#c40000" : "";
+      el.querySelector(".st").innerHTML = st === "ok" ? '<b style="color:var(--easy)">OK</b>' : st === "bad" ? `<b style="color:#c40000">Outside:</b> ${esc(r.fix)}` : ""; });
+    const sp = $("rSpacer"); if (sp) sp.innerHTML = spacer();
+  }
+  async function info(I) {
+    I.innerHTML = `<div class="head"><span class="big">R</span><h2>Re-measure before printing plate g</h2></div>
+      <div class="lvl precise"><b>12 NEW NUMBERS</b>Only what was never measured before and the old-base fix depends on. The bearing, rods, LM6UU and printed holes were measured on 23 Nov. Most important: <b>R1, R6, R12</b>.</div>
+      <div id="rSheet">Loading…</div>`;
+    try { data = data || await (await fetch("data/remeasure.json")).json(); } catch (e) { $("rSheet").textContent = "Couldn't load data/remeasure.json"; return; }
+    if (!steps[cur].remeasure) return;
+    let h = "", last = "";
+    for (const r of data.rows) {
+      if (r.sec !== last) { h += `<h4>${esc(r.sec)}</h4>`; last = r.sec; }
+      const exp = r.kind === "yesno" ? "no contact" : `CAD ${r.cad.toFixed(1)} · OK ${r.lo}–${r.hi}`;
+      const input = r.kind === "yesno"
+        ? `<select data-id="${r.id}"><option value="">result…</option>${["no contact", "touches"].map(o => `<option ${vals[r.id] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`
+        : `<input inputmode="decimal" placeholder="measured (mm)" data-id="${r.id}" value="${esc(vals[r.id] || "")}">`;
+      h += `<div class="mrow" data-id="${r.id}"><div class="top"><span class="id">${r.id}</span><span>${esc(r.what)}</span><span class="cad">${esc(exp)}</span></div>
+        <img class="pic" src="data/remeasure/${r.id}.png" loading="lazy" alt="${esc(r.id + " " + r.what)}" title="Click: show it big">
+        <div style="font-size:12.5px;color:var(--muted);margin:2px 0 4px">${esc(r.how)}</div>
+        <div class="in" style="grid-template-columns:1fr 2fr">${input}<span class="st" style="font-size:12.5px"></span></div></div>`;
+      if (r.id === "R8") h += `<div class="box fit" id="rSpacer"></div>`;
+    }
+    h += `<button class="tb" id="rCopy" style="width:100%;justify-content:center;padding:10px;font-size:15px">Copy my numbers (paste them in the chat)</button>
+      <p style="font-size:12.5px;color:var(--muted)">Saved in this browser as you type.</p>`;
+    $("rSheet").innerHTML = h; paint();
+    $("rSheet").addEventListener("click", e => { const im = e.target.closest(".pic"); if (!im) return; $("mpic").src = im.src; $("measure").classList.add("pic"); });
+    $("rSheet").addEventListener("input", e => { const id = e.target.dataset.id; if (!id) return; vals[id] = e.target.value.trim(); save(); paint(); });
+    $("rCopy").onclick = async () => {
+      const out = data.rows.filter(r => vals[r.id]).map(r => `${r.id} ${r.what} | expected ${r.kind === "yesno" ? "no contact" : r.cad + " (" + r.lo + "–" + r.hi + ")"} | measured ${vals[r.id]} | ${status(r) === "ok" ? "OK" : "OUTSIDE"}`);
+      const d2 = num(vals.R6); if (d2 !== null) out.push(`Spacer needed: ${(d2 + 1).toFixed(1)} mm (file: 5.0)`);
+      const txt = out.join("\n") || "(nothing filled in yet)";
+      try { await navigator.clipboard.writeText(txt); $("rCopy").textContent = "Copied ✔ (" + out.length + " lines)"; }
+      catch (e) { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "width:100%;height:160px"; $("rCopy").after(ta); ta.select(); $("rCopy").textContent = "Select all + copy the box below"; }
+    };
+  }
+  return { info };
+})();
+
 // ---------------- controls
 $("prev").onclick = () => go(cur - 1); $("next").onclick = () => go(cur + 1);
 $("replay").onclick = () => go(cur); $("fit").onclick = () => frame(steps[cur], false);
 [ghostEl, realEl].forEach(e => e.onchange = () => go(cur));
 addEventListener("keydown", e => { if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
 const goHash = () => { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-  const i = steps.findIndex(s => String(s.n).toLowerCase() === h || (h === "measure" && s.measure) || (h === "run" && s.run)); go(i < 0 ? 0 : i); };
+  const i = steps.findIndex(s => String(s.n).toLowerCase() === h || (h === "measure" && s.measure) || (h === "remeasure" && s.remeasure) || (h === "run" && s.run)); go(i < 0 ? 0 : i); };
 resize(); goHash();
 addEventListener("hashchange", goHash);
 requestAnimationFrame(tick); requestAnimationFrame(camStep);
