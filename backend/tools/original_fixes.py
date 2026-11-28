@@ -146,6 +146,32 @@ def main():
         ["Holes about 1 mm small", "Twist the drill bit named in the step's callout <b>by hand</b> (or in a drill at the slowest speed) "
          "through the loose part before assembling. Never force a press fit. <i>Easy.</i>"],
     ]
+    # ---- 2026-11-28: the user's horn measured (2.25 disc + 3.10 hub below, Ø20.75, flat top, middle holes 16 apart,
+    #      spline ~7.2 below the bearing top). Final method, plate reprint_i: 3 spacer thicknesses, glued under the plate.
+    for s in d["steps"]:
+        if s["title"] == "Servo horn":
+            s["how"] = ("Turn the servo to 135° first (laptop panel). Press the round horn onto the spline (no centre screw: the "
+                        "turret plate covers it; the plate's hub in the bearing holds it all down). Your horn is Ø20.75, so it "
+                        "passes the base's 2 servo blocks (they start 10.7 mm out) with about 0.3 mm to spare. <b>Spacer first, "
+                        "trim only if needed:</b> after step 5, turn the turret by hand; only if the horn scrapes, sand its rim "
+                        "down to Ø20.")
+        if s["title"] == "Turret plate":
+            s["hw"] = [[1, "printed horn spacer: the 6.2, 7.2 or 8.2 mm one (1/2/3 notches)"], [1, "superglue or 5-minute epoxy"],
+                       [4, "servo-bag screws (horn → spacer, from below)"]]
+            s["how"] = ("On the table: 1) Unscrew the horn from the turret plate if it's on it. 2) <b>Try the spacers:</b> put the "
+                        "7.2 mm one (2 notches) in the plate's hub, the horn under it, and press the plate onto the bearing and "
+                        "spline. The right spacer lets the horn go fully onto the spline <b>while the plate still floats</b> just "
+                        "clear of the bearing (it turns freely). Rubs the bearing: use the thinner one (6.2). Horn not fully on: use "
+                        "the thicker one (8.2). Sand to fine-tune. 3) Glue that spacer centred in the hub, under the plate. 4) Screw "
+                        "the horn to it from below: 4 servo-bag screws through the horn's 4 middle holes (16 mm apart) into the "
+                        "spacer's pilots. 5) Press the plate onto the bearing and spline.")
+            s["fit"] = ("<b>Why:</b> the old CAD had the MG996R 5 mm too tall, so the spline stops short of the plate. Sanding the "
+                        "blocks inside the base is hard and must come out level; the spacer leaves the base untouched. All 3 "
+                        "thicknesses are on plate <b>reprint_i</b>.")
+    d["known_issues"][0] = ["MG996R spline stops short of the turret horn", "<b>Don't sand the blocks inside the base.</b> Plate "
+                            "reprint_i has 3 horn spacers (6.2 / 7.2 / 8.2 mm). Use the one that lets the turret plate float level "
+                            "with the horn fully on the spline, glue it under the plate, and screw the horn to it from below. Turn "
+                            "test; trim the horn rim only if it scrapes. Steps 4–5. <i>Easy · 20 min.</i>"]
     d["fix_files"] = [dict(name="horn_spacer_5mm.stl", time=t)]
     d["fix_check"] = (f"Checked against the base as printed (git da6e43b): horn (trimmed Ø{2 * HORN_R:.0f}) overlap {chk['out']['horn']} mm3, "
                       f"spacer {chk['out']['spacer']} mm3, screw tips {chk['out']['tips']} mm3. Servo blocks start {chk['block_r']} mm "
