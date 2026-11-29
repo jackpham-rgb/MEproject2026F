@@ -1,84 +1,68 @@
 {
  "rows": [
   {
-   "id": "S1",
-   "sec": "SG90 single-arm horn (left finger v4)",
-   "what": "Hub outside Ø",
-   "how": "Big jaws across the round hub (the part the spline goes into)",
-   "cad": 7.0,
-   "lo": 6.0,
-   "hi": 8.0,
-   "kind": "num",
-   "fix": "Any value is fine: the pocket is drawn to your number"
-  },
-  {
-   "id": "S2",
-   "sec": "SG90 single-arm horn (left finger v4)",
-   "what": "Total height: hub top to arm underside",
-   "how": "Lay it flat, arm down; jaws over the hub top",
-   "cad": 4.0,
-   "lo": 3.0,
-   "hi": 5.5,
-   "kind": "num",
-   "fix": "Decides how deep the pocket and how long the spline grip"
-  },
-  {
-   "id": "S3",
-   "sec": "SG90 single-arm horn (left finger v4)",
-   "what": "Arm thickness",
-   "how": "Jaws across the flat arm, halfway along",
-   "cad": 1.5,
-   "lo": 1.0,
-   "hi": 2.5,
-   "kind": "num",
-   "fix": "Pocket depth"
-  },
-  {
-   "id": "S4",
-   "sec": "SG90 single-arm horn (left finger v4)",
-   "what": "Arm width next to the hub",
-   "how": "Jaws across the arm right where it leaves the hub",
-   "cad": 5.5,
-   "lo": 4.0,
-   "hi": 7.0,
-   "kind": "num",
-   "fix": "Over 6: the finger's arm gets widened more"
-  },
-  {
-   "id": "S5",
-   "sec": "SG90 single-arm horn (left finger v4)",
-   "what": "Arm width at the tip",
-   "how": "Jaws across the rounded end",
-   "cad": 4.0,
-   "lo": 2.5,
-   "hi": 5.5,
-   "kind": "num",
-   "fix": "Pocket shape"
-  },
-  {
-   "id": "S6",
-   "sec": "SG90 single-arm horn (left finger v4)",
-   "what": "Hub centre -> arm tip",
-   "how": "From the middle of the hub (the screw hole) to the very end of the arm",
-   "cad": 15.0,
-   "lo": 10.0,
-   "hi": 22.0,
-   "kind": "num",
-   "fix": "Longer than ~16: I make the pocket shorter and you trim the tip"
-  },
-  {
    "id": "R12",
-   "sec": "MG90S lift horn (picks the lift link)",
-   "what": "Single-arm horn: centre -> LAST hole",
-   "how": "Spline centre to the centre of the outermost hole",
+   "sec": "Lift: picks the lift link (CA-303 / 304 / 305)",
+   "what": "MG90S lift horn: centre -> the hole the link uses",
+   "how": "Horn off the servo. Spline centre (the screw hole) to the centre of the hole the link pin goes in",
    "cad": 14.0,
-   "lo": 13.5,
-   "hi": 14.5,
+   "lo": 12.5,
+   "hi": 15.5,
    "kind": "num",
-   "fix": "13 -> link with 1 notch (LIFT_UP 102), 14 -> 2 notches (98), 15 -> 3 notches (94)"
+   "fix": "Below 12.5 or above 15.5: tell me, I draw a link for it. 13 -> CA-303 (LIFT_UP 102), 14 -> CA-304 (98), 15 -> CA-305 (94)"
+  },
+  {
+   "id": "L1",
+   "sec": "Lift: why the servo got hot",
+   "what": "Carriage slides by hand, link OFF",
+   "how": "Unhook the link. Push the carriage up and down the rods with one finger, bottom to top cap",
+   "cad": [
+    "slides freely",
+    "sticks / binds"
+   ],
+   "lo": null,
+   "hi": null,
+   "kind": "yesno",
+   "fix": "Binds: the rods aren't parallel or the LM6UU bearings are tight. Loosen the top cap screws, slide it again, retighten; sand a tight bore"
+  },
+  {
+   "id": "L2",
+   "sec": "Lift: why the servo got hot",
+   "what": "Free travel, link OFF",
+   "how": "Carriage at the very bottom, then pushed up to touch the top cap: how far it moved (mark the rod, measure the mark)",
+   "cad": 16.0,
+   "lo": 16.0,
+   "hi": 40.0,
+   "kind": "num",
+   "fix": "Under 16: the lift (about 15 mm) runs into the cap or the bottom. Tell me the number"
+  },
+  {
+   "id": "L3",
+   "sec": "Lift: why the servo got hot",
+   "what": "Horn angle at the bottom (servo at 30°)",
+   "how": "lift_test: type a (holds at 30), carriage at the bottom, link ON. Phone level app on the horn arm: degrees below horizontal",
+   "cad": 34.0,
+   "lo": 25.0,
+   "hi": 45.0,
+   "kind": "num",
+   "fix": "Pull the horn off, turn it one spline tooth (about 18°: the MG90S spline has 20 teeth) toward 34°, press it back on"
+  },
+  {
+   "id": "L4",
+   "sec": "Lift: why the servo got hot",
+   "what": "Servo temperature after 3 sweeps",
+   "how": "lift_test: f to find the top, U, then s (3 slow sweeps). Touch the servo case right after",
+   "cad": [
+    "warm or cool",
+    "too hot to hold"
+   ],
+   "lo": null,
+   "hi": null,
+   "kind": "yesno",
+   "fix": "Too hot: it's still pushing on an end. Run b and f again and stop 2-3° earlier; send me R12 + L2 + L3"
   }
  ],
- "title": "Last measurements: the SG90 single-arm horn + R12",
+ "title": "Last measurements: the lift (R12 + 4 checks)",
  "done": [
   {
    "id": "R1",
@@ -114,7 +98,12 @@
    "id": "R10",
    "what": "hub recess depth",
    "value": "7.33"
+  },
+  {
+   "id": "S1-S6",
+   "what": "SG90 single-arm horn: hub Ø / height / arm / width hub / width tip / length",
+   "value": "7.0 / 3.9 / 1.4 / 5.3 / 4.24 / 16.15"
   }
  ],
- "note": "Everything else is measured. S1-S6: the SG90 single-arm horn, for left finger v4 (horn along the finger's arm, no cutting). R12: the MG90S lift horn's last hole, which picks the lift link."
+ "note": "Everything else is measured (the claw and turret are in reprint_q). Only the lift is left: R12 picks which of the 3 printed lift links to use, L1-L4 find why the lift servo got hot. Do L1 and L2 with the link unhooked."
 }
