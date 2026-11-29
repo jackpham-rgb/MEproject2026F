@@ -20,7 +20,7 @@ VAR = os.path.join(C, "ArduinoCore-avr", "variants", "standard")
 SERVO = os.path.join(C, "Servo", "src")
 CORE_A = os.path.join(C, "build_bench", "core.a")
 SKETCHES = ["firmware/concept_a/concept_a.ino", "firmware/servo_setup/servo_setup.ino", "firmware/bench_test/bench_test.ino",
-            "firmware/lift_test/lift_test.ino"]
+            "firmware/lift_test/lift_test.ino", "firmware/calibrate/calibrate.ino"]
 FUNC = re.compile(r"^(?!\s)(?!(?:if|for|while|switch|else|return|struct|enum|class|typedef)\b)"
                   r"([A-Za-z_][\w\s\*&:<>,]*?[\s\*&]+)([A-Za-z_]\w*)\s*\(([^;{}]*)\)\s*\{")
 

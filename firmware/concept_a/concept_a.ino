@@ -92,7 +92,12 @@ unsigned long stepStart = 0;
 Mode afterManual = IDLE;                   // where a laptop move returns to
 Step manualSteps[5];                       // built on the fly for laptop moves
 // Laptop moves stay inside these angles (a bit past the working angles, not the servo's full travel)
-const int LIM[4][2] = {{TURN_TARGET - 10, TURN_START + 10}, {LIFT_DOWN - 5, LIFT_UP + 5}, {0, 180}, {GRIP_OPEN - 10, GRIP_CLOSED + 5}};
+// safe range per servo, whichever way round the calibrated numbers are (a mirrored servo turns the other way)
+#define LO2(a, b) ((a) < (b) ? (a) : (b))
+#define HI2(a, b) ((a) > (b) ? (a) : (b))
+const int LIM[4][2] = {{LO2(TURN_TARGET, TURN_START) - 10, HI2(TURN_TARGET, TURN_START) + 10},
+                       {LO2(LIFT_DOWN, LIFT_UP) - 5, HI2(LIFT_DOWN, LIFT_UP) + 5}, {0, 180},
+                       {LO2(LO2(GRIP_OPEN, GRIP_CLOSED), GRIP_RELEASE) - 10, HI2(HI2(GRIP_OPEN, GRIP_CLOSED), GRIP_RELEASE) + 5}};
 
 // ---------- helpers ----------
 float ease(float s) {                      // slow - fast - slow (minimum-jerk curve)
