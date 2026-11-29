@@ -7,7 +7,15 @@
 //   lift MG90S orange (signal) -> D10
 //   Arduino on USB (power + Serial Monitor)
 //
+// SAFETY (2026-11-29, a lift servo overheated): a stalled servo burns in minutes. So this sketch
+//   - starts LIMP: the servo gets no signal until you type "a" (attach),
+//   - lets go by itself 5 s after the last command (no holding a stall),
+//   - "x" lets go at once. Feel the servo between tests: warm is OK, too hot to touch = stalled.
+//
 // Serial Monitor at 9600 baud, line ending "Newline". Commands:
+//   a          attach (hold) at the current angle; x  let go (limp)
+//   b          FIND THE BOTTOM: creeps DOWN 1 deg every 0.4 s; press Enter as soon as the carriage rests on its
+//              lowest point -> it stops, steps back up 2 deg, prints the angle (D makes it LIFT_DOWN)
 //   d          down: slowly to LIFT_DOWN (30)
 //   u          up: slowly to LIFT_UP (98 until you set your own with U)
 //   75         slowly to 75 deg (any number; limited to MIN_SAFE..MAX_SAFE)
@@ -24,13 +32,29 @@
 #include <Servo.h>
 
 const int PIN_LIFT = 10;
-const int LIFT_DOWN = 30;
+int LIFT_DOWN = 30;                          // set your own with "D" after "b"
 const int MIN_SAFE = 20, MAX_SAFE = 115;     // never drive the lift beyond these
 int liftUp = 98;                             // 2-notch link default; set your own with "U"
-int angle = LIFT_DOWN;
+int angle = 30;
 Servo lift;
+unsigned long lastCmd = 0;
+const unsigned long RELEASE_MS = 5000;
+
+void attachLift() {
+  if (lift.attached()) return;
+  lift.write(angle);
+  lift.attach(PIN_LIFT);
+  Serial.print(F("holding at ")); Serial.println(angle);
+}
+
+void release() {
+  if (!lift.attached()) return;
+  lift.detach();
+  Serial.println(F("released (limp)"));
+}
 
 void moveSlow(int to) {                      // 1 deg every 15 ms
+  attachLift();
   to = constrain(to, MIN_SAFE, MAX_SAFE);
   while (angle != to) {
     angle += (to > angle) ? 1 : -1;
@@ -42,10 +66,35 @@ void moveSlow(int to) {                      // 1 deg every 15 ms
 void printState() {
   Serial.print(F("LIFT ")); Serial.print(angle);
   Serial.print(F("   (LIFT_DOWN ")); Serial.print(LIFT_DOWN);
-  Serial.print(F(", LIFT_UP ")); Serial.print(liftUp); Serial.println(F(")"));
+  Serial.print(F(", LIFT_UP ")); Serial.print(liftUp); Serial.print(F(")"));
+  Serial.println(lift.attached() ? F("  holding") : F("  limp"));
+}
+
+void findBottom() {
+  attachLift();
+  Serial.println(F("Creeping DOWN 1 deg every 0.4 s. Press Enter as soon as the carriage rests at its lowest point."));
+  while (Serial.available()) Serial.read();
+  while (angle > MIN_SAFE) {
+    angle--;
+    lift.write(angle);
+    Serial.print(F("  ")); Serial.println(angle);
+    unsigned long t0 = millis();
+    while (millis() - t0 < 400) {
+      if (Serial.available()) {
+        while (Serial.available()) Serial.read();
+        int bottom = angle;
+        moveSlow(angle + 2);
+        Serial.print(F("Stopped at ")); Serial.print(bottom); Serial.print(F(". Stepped back up to "));
+        Serial.print(angle); Serial.println(F(": type D to use it as LIFT_DOWN."));
+        return;
+      }
+    }
+  }
+  Serial.println(F("Reached the safety limit without a stop."));
 }
 
 void findTop() {
+  attachLift();
   Serial.println(F("Creeping up 1 deg every 0.4 s. Press Enter the moment it is about to touch the top cap."));
   while (Serial.available()) Serial.read();
   while (angle < MAX_SAFE) {
@@ -69,19 +118,23 @@ void findTop() {
 
 void setup() {
   Serial.begin(9600);
-  lift.write(LIFT_DOWN);                     // set the angle before attaching: no jump to 90
-  lift.attach(PIN_LIFT);
-  Serial.println(F("Lift test: servo at LIFT_DOWN. Commands: d u <angle> + - f U s p"));
+  Serial.println(F("Lift test: servo LIMP (no signal). Type a to hold at 30, or b / f to find the bottom / top."));
+  Serial.println(F("Commands: a x b f d u <angle> + - D U s p. It lets go 5 s after the last command."));
   printState();
 }
 
 void loop() {
+  if (lift.attached() && millis() - lastCmd > RELEASE_MS) release();
   if (!Serial.available()) return;
   String s = Serial.readStringUntil('\n');
   s.trim();
   if (s.length() == 0) return;
   char c = s.charAt(0);
-  if (c == 'd') moveSlow(LIFT_DOWN);
+  if (c == 'a') attachLift();
+  else if (c == 'x') release();
+  else if (c == 'b') findBottom();
+  else if (c == 'D') { LIFT_DOWN = angle; Serial.print(F("LIFT_DOWN set to ")); Serial.println(LIFT_DOWN); }
+  else if (c == 'd') moveSlow(LIFT_DOWN);
   else if (c == 'u') moveSlow(liftUp);
   else if (c == '+') moveSlow(angle + 1);
   else if (c == '-') moveSlow(angle - 1);
@@ -95,4 +148,5 @@ void loop() {
     }
   } else if (c >= '0' && c <= '9') moveSlow(s.toInt());
   printState();
+  lastCmd = millis();
 }
