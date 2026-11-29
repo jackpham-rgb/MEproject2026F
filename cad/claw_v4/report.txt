@@ -1,0 +1,8 @@
+GEARS: 12 teeth, module 1.350, 25° pressure angle, centre distance 16.2; outside Ø 18.9, root Ø 12.0, tooth depth 3.44 mm (v1 m1: 2.25), tip land 0.42 mm
+TIP INTERFERENCE: tip r 9.45 vs limit 10.04 -> PASS
+CENTRE-DISTANCE MARGIN: still meshing up to 2.2 mm of opening (v1: ~0.5)
+MESH 0-75° open: worst gear overlap 0.00 mm3 -> PASS
+COLLISIONS fingers vs frame / servo / axle / bumper, 0-75°: PASS (none)
+CAN AT GRIP (closed): finger overlap with the can L 0 / R 0 mm3 (pads only: the silicone squeezes)
+HORN (single arm, whole, at 140° in the finger, away from the right gear): horn x finger 0.00 mm3 -> PASS; spline in the hub 3.0 mm; finger above the arm pocket 2.8 mm; centre-screw head room under the horn 1.8 mm
+MESHING TEETH untouched: the pocket points at 140° in the finger, the teeth that mesh are within -90..25° -> PASS

@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, "backend", "cad"))
 sys.path.insert(0, os.path.join(ROOT, "backend", "tools"))
 import claw_v2 as C  # noqa: E402
 import claw_v3 as C3  # noqa: E402
+import claw_v4 as C4  # noqa: E402
 import make_plate_k as K  # noqa: E402
 import make_plate_i as PI  # noqa: E402
 from model import P, cyl, cyl_dir  # noqa: E402
@@ -78,22 +79,22 @@ def main():
     for s in screws:
         if s["owner"] == "top_cap":
             s["owner"] = "top_cap_through"
-    # claw v3: servo -> finger -> horn
-    parts, info, tab_z = C3.build()
+    # claw v4: servo -> finger -> horn (single-arm, whole)
+    parts, info, tab_z = C4.build()
     cols = {"gripper_frame_v2": ("printed", "#2f72e0"), "finger_L_v2": ("printed", "#2f72e0"), "finger_R_v2": ("printed", "#2f72e0"),
             "gripper_servo_SG90": ("bought", "#22346e"), "gripper_horn": ("bought", "#f4f4f4")}
     for n, (k, c) in cols.items():
         meshes.append(mesh(n, parts[n][1].val(), k, c))
     names.update(gripper_frame_v2="Gripper frame v3 (plate m; or plate j's with the front strip snipped)",
-                 finger_L_v2="Left finger v3: horn pocket (plate n / m)", finger_R_v2="Right finger (plate j / m)",
-                 gripper_servo_SG90="SG90 gripper servo", gripper_horn="SG90 double-arm horn, arms cut to 5.8 mm")
+                 finger_L_v2="Left finger v4: single-arm horn pocket (plate o / p)", finger_R_v2="Right finger (plate j / m)",
+                 gripper_servo_SG90="SG90 gripper servo", gripper_horn="SG90 single-arm horn (whole)")
     printed |= {"gripper_frame_v2", "finger_L_v2", "finger_R_v2"}
     hx_c = -C.PVX - C.M.MICRO_HOLES_X
     for k, hx in enumerate((hx_c - 13.75, hx_c + 13.75)):
         new_screws.append(dict(name=f"fs_t{k}", owner="gripper_servo_SG90", kind="sb", length=8, head_r=2.2, head_h=1.2,
                                head=[round(hx, 2), C.PVY, round(tab_z + 2.5, 2)], axis=[0, 0, -1], hole="SG90 tab → post pilot"))
     new_screws.append(dict(name="fs_c", owner="finger_L_v2", kind="M3", length=4, head_r=2.1, head_h=1.2,
-                           head=[-C.PVX, C.PVY, C3.H_Z0], axis=[0, 0, 1], hole="SG90 centre screw from below, through the horn into the spline"))
+                           head=[-C.PVX, C.PVY, C4.H_Z0], axis=[0, 0, 1], hole="SG90 centre screw from below, through the horn into the spline"))
     for s in new_screws:
         meshes.append(mesh(s["name"], screw_mesh(s), "screw", "#d4d8de"))
     screws += new_screws
@@ -167,14 +168,14 @@ def main():
          screws_=s["screws"], dir_=None, dist=25, hw=s["hw"], per=s["per_part_dir"], note="Same flange as before: the wrist horn bolts on the same way")
     unit = ["finger_L_v2", "gripper_horn", "gripper_servo_SG90", "fs_c"]
     step("Servo + left finger + horn (on the table)", ["gripper_horn", "finger_L_v2", "gripper_servo_SG90"], ["fs_c"], level="try",
-         screws_=["fs_c"], badge=["SG90", "20° (open)"], dir_=(0, 0, 1), dist=30, hw=[[1, "SG90 double-arm horn"], [1, "SG90 centre screw (bag)"]],
+         screws_=["fs_c"], badge=["SG90", "20° (open)"], dir_=(0, 0, 1), dist=30, hw=[[1, "SG90 single-arm horn (whole, not cut)"], [1, "SG90 centre screw (bag)"]],
          note="Servo → finger → horn: the horn in the finger's pocket grips the spline with its own teeth",
-         how="1) Cut both arms of the SG90's <b>double-arm horn to 5.8 mm from the centre</b> (flush cutters, then sand). 2) Press it into "
-             "the pocket in the left finger's underside, hub pointing up into the hole. 3) SG90 at its open angle (20°). Push its spline "
+         how="1) Take the SG90's <b>single-arm horn</b>, whole: no cutting. 2) Press it into the pocket in the left finger's underside, "
+             "hub pointing up into the hole, arm along the pocket (it points forward and outward, away from the right finger). 3) SG90 at its open angle (20°). Push its spline "
              "down through the finger's top into the horn's hub, with the finger pointing to its <b>wide-open</b> position. 4) Drive the "
              "centre screw up from below through the horn into the spline. Servo, finger and horn are now one unit.",
          fit="The arms carry the torque in the pocket; the centre screw holds it all on. Loose: a wrap of tape round the arms. Won't go in: "
-             "file the pocket's sides. The pocket is for a 5.5 mm wide arm: measure yours.")
+             "file the pocket's sides. Pocket drawn from your horn: hub Ø7.0, arm 5.3 → 4.24 wide, 16.15 long, 1.4 thick.")
     step("Slide the unit into the frame, both tabs screwed", ["finger_L_v2", "gripper_horn", "gripper_servo_SG90"], claw, level="try",
          screws_=["fs_t0", "fs_t1"], dir_=(0, 1, 0), dist=45, hw=[[2, "servo-bag screws (SG90 bag)"]],
          note="From the front: the finger between the plates, the servo over the posts",
@@ -217,7 +218,7 @@ def main():
 
     data = dict(meshes=meshes, screws=screws, glue=A["glue"], steps=steps, printed=sorted(printed), names=names,
                 screw_names=A["screw_names"], levels=A["levels"], while_waiting=[], final=True,
-                title="★ Build now: your parts + plates i and n (or m)",
+                title="★ Build now: your parts + plates i and o",
                 motion=dict(A["motion"], groups=groups))
     json.dump(data, open(OUT, "w"), separators=(",", ":"))
     print(f"wrote viewer/data/final.json ({os.path.getsize(OUT) // 1024} KB), {len(steps)} steps")

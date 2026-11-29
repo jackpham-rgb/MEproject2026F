@@ -129,10 +129,10 @@ $("loading").remove();
 if (D.title) { document.title = D.title; document.querySelector("#steps h1").textContent = D.title; }
 const other = document.querySelector("#steps .sub");
 // tabs: 1 original parts, 2 fixed (default), 3-7 plans B-F
-const TABS = [["final", "★ Build now (i + n)", ["final"]], ["original", "1 · Original", ["original"]], ["", "2 · Fixed", ["", null, "fixes"]], ["redesign", "3 · Plan F (A2)", ["redesign"]],
+const TABS = [["final", "★ Build now (i + o)", ["final"]], ["original", "1 · Original", ["original"]], ["", "2 · Fixed", ["", null, "fixes"]], ["redesign", "3 · Plan F (A2)", ["redesign"]],
   ["a3", "4 · A3 (reuse)", ["a3"]], ["planb", "5 · Plan B", ["planb"]], ["planc", "6 · Plan C", ["planc"]],
   ["hybrid_build", "7 · Plan D", ["hybrid_build", "hybrid"]], ["plane", "8 · Plan E", ["plane"]], ["plang", "9 · Plan G", ["plang"]]];
-const TIPS = { final: "Your parts + plates i and n (or m), in the order to build them", original: "The parts you already printed: the original guide + how to make them work", "": "After the fixes: what changed, how it works, how to build it",
+const TIPS = { final: "Your parts + plates i and o, in the order to build them", original: "The parts you already printed: the original guide + how to make them work", "": "After the fixes: what changed, how it works, how to build it",
   planb: "No printer: home materials + the parts you already have", planc: "Before 3D printers: plywood, aluminium, a shop",
   hybrid_build: "Printer + hardware-store metal (realistic hybrid)", plane: "Online designs + engineering advice, DUM-E style",
   redesign: "A2: redesigned from scratch for the least print time", a3: "A3: A2's idea on the parts you already printed (one new print)",
@@ -478,12 +478,12 @@ function renderInfo(s) {
       return;
     }
     if (D.final) {
-      I.innerHTML = `<div class="head"><span class="big">★</span><h2>Build now: your parts + plates i and n</h2></div>
-        <p>The robot as it will be with plates <b>i</b> and <b>n</b> (or <b>m</b>) printed: ${D.steps.length} steps, each animated, every screw on its dashed path.</p>
+      I.innerHTML = `<div class="head"><span class="big">★</span><h2>Build now: your parts + plates i and o</h2></div>
+        <p>The robot as it will be with plates <b>i</b> and <b>o</b> printed: ${D.steps.length} steps, each animated, every screw on its dashed path.</p>
         <div class="box fit"><h3>What you need</h3><ul style="padding-left:18px;margin:4px 0">
           <li><b>Yours, already printed:</b> base (blocks <b>not</b> sanded), spine, the 2 rods (uncut), wrist bits, tray, and from plate j the gripper frame (snip its thin front strip) and right finger.</li>
           <li><b>Plate i:</b> carriage arm, top cap with through holes, 3 lift links (keep the one that matches R12).</li>
-          <li><b>Plate n:</b> turret plate with the horn boss built in, left finger v3 (horn pocket). Plate m = n + a new frame and right finger.</li>
+          <li><b>Plate o:</b> turret plate with the horn boss built in + left finger v4 (pocket for the whole SG90 single-arm horn). Plate p = the finger alone.</li>
           <li><b>Bought:</b> bearing, 4 LM6UU, the 4 servos with their bag horns and screws, #6 and #8 screws.</li></ul></div>
         <div class="box"><h3>The order</h3><ol style="margin:4px 0;padding-left:20px">
           <li><b>Base (1–3)</b>, then the horn screwed to the turret plate's boss (4).</li>

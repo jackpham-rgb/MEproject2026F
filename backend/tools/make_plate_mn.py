@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(ROOT, "backend", "tools"))
 sys.path.insert(0, os.path.join(ROOT, "backend", "cad"))
 import make_reprint as MR  # noqa: E402
 
-for L in "mn":
+for L in (sys.argv[1] if len(sys.argv) > 1 else "mn"):
     pl = [p for p in MR.PLATES if p[0][0] == L]
     MR.I.main(pl, MR.OUT)
     MR.F.main((), MR.OUT, pl, MR.OUT, {k: dict(v) for k, v in MR.PER_PART.items()})
