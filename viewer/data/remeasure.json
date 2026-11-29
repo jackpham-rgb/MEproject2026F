@@ -1,138 +1,120 @@
 {
  "rows": [
   {
-   "id": "R1",
-   "sec": "MG996R horn (the one you keep)",
-   "what": "Hole spacing across the centre",
-   "how": "Centre to centre of 2 opposite holes on one diagonal (the 4 the screws use)",
-   "cad": 16.0,
-   "lo": 15.5,
-   "hi": 16.5,
-   "kind": "num",
-   "fix": "Tell me: the spacer and turret-plate holes are at 16.0"
-  },
-  {
-   "id": "R2",
-   "sec": "MG996R horn (the one you keep)",
-   "what": "Those holes' diameter",
-   "how": "Push small drill bits in: the biggest that fits",
-   "cad": 1.8,
-   "lo": 1.2,
-   "hi": 2.0,
-   "kind": "num",
-   "fix": "Bigger than 2.0: use #4 screws instead of #2"
-  },
-  {
-   "id": "R3",
-   "sec": "MG996R horn (the one you keep)",
-   "what": "Raised boss on the TOP face: its Ø (0 if flat)",
-   "how": "Big jaws across the boss, on the side away from the servo",
-   "cad": 0.0,
-   "lo": 0.0,
-   "hi": 7.0,
-   "kind": "num",
-   "fix": "Over 7.0: tell me, I enlarge the spacer's centre hole"
-  },
-  {
-   "id": "R4",
-   "sec": "MG996R horn (the one you keep)",
-   "what": "Horn Ø after trimming",
-   "how": "Big jaws across the rim, 2 places",
-   "cad": 21.0,
-   "lo": 20.0,
-   "hi": 21.0,
-   "kind": "num",
-   "fix": "Over 21.0: trim more (the servo blocks start 10.7 mm out)"
-  },
-  {
-   "id": "R5",
-   "sec": "Height stack on the old base",
-   "what": "Base top → spline tip (D1)",
-   "how": "Servo screwed in, bearing in: depth rod from the bearing's top face down to the spline's tip",
-   "cad": 7.0,
-   "lo": 6.5,
-   "hi": 7.5,
-   "kind": "num",
-   "fix": "Tell me"
-  },
-  {
-   "id": "R6",
-   "sec": "Height stack on the old base",
-   "what": "Base top → horn's TOP face (D2)",
-   "how": "Horn pressed on: depth rod from the bearing's top face to the horn's top face",
-   "cad": 4.0,
-   "lo": 3.7,
-   "hi": 4.3,
-   "kind": "num",
-   "fix": "Spacer = D2 + 1.0. Off by more than 0.3: I print the spacer to your number"
-  },
-  {
-   "id": "R7",
-   "sec": "Height stack on the old base",
-   "what": "Base top → horn's UNDERSIDE at its rim (D3)",
-   "how": "Depth rod down beside the rim, to the horn's lower face",
+   "id": "S1",
+   "sec": "SG90 single-arm horn (left finger v4)",
+   "what": "Hub outside Ø",
+   "how": "Big jaws across the round hub (the part the spline goes into)",
    "cad": 7.0,
    "lo": 6.0,
-   "hi": 7.5,
+   "hi": 8.0,
    "kind": "num",
-   "fix": "7.5 or more: the horn is within 0.5 mm of the servo blocks (8.0 down): trim the rim more or tell me"
+   "fix": "Any value is fine: the pocket is drawn to your number"
   },
   {
-   "id": "R8",
-   "sec": "Height stack on the old base",
-   "what": "Hand-turn test",
-   "how": "Turn the horn 180° each way: does it touch anything?",
-   "cad": null,
-   "lo": null,
-   "hi": null,
-   "kind": "yesno",
-   "fix": "Touches: trim the rim more"
+   "id": "S2",
+   "sec": "SG90 single-arm horn (left finger v4)",
+   "what": "Total height: hub top to arm underside",
+   "how": "Lay it flat, arm down; jaws over the hub top",
+   "cad": 4.0,
+   "lo": 3.0,
+   "hi": 5.5,
+   "kind": "num",
+   "fix": "Decides how deep the pocket and how long the spline grip"
   },
   {
-   "id": "R9",
-   "sec": "Turret plate (the one you have)",
-   "what": "Hub inside Ø (the spacer goes in here)",
-   "how": "Small inside jaws in the hub, 2 readings 90° apart (CAD 27.0; this printer makes holes ~1 mm small)",
-   "cad": 26.0,
-   "lo": 25.3,
-   "hi": 27.5,
+   "id": "S3",
+   "sec": "SG90 single-arm horn (left finger v4)",
+   "what": "Arm thickness",
+   "how": "Jaws across the flat arm, halfway along",
+   "cad": 1.5,
+   "lo": 1.0,
+   "hi": 2.5,
    "kind": "num",
-   "fix": "Under 25.3: sand the spacer's rim (it is Ø24.8)"
+   "fix": "Pocket depth"
   },
   {
-   "id": "R10",
-   "sec": "Turret plate (the one you have)",
-   "what": "Screw-hole spacing across the centre",
-   "how": "Centre to centre of 2 opposite holes on one diagonal",
-   "cad": 16.0,
-   "lo": 15.5,
-   "hi": 16.5,
+   "id": "S4",
+   "sec": "SG90 single-arm horn (left finger v4)",
+   "what": "Arm width next to the hub",
+   "how": "Jaws across the arm right where it leaves the hub",
+   "cad": 5.5,
+   "lo": 4.0,
+   "hi": 7.0,
    "kind": "num",
-   "fix": "Must match R1: tell me"
+   "fix": "Over 6: the finger's arm gets widened more"
   },
   {
-   "id": "R11",
-   "sec": "Turret plate (the one you have)",
-   "what": "Plate thickness at the screw holes",
-   "how": "Big jaws over the plate next to a screw hole",
-   "cad": 6.0,
-   "lo": 5.5,
-   "hi": 6.5,
+   "id": "S5",
+   "sec": "SG90 single-arm horn (left finger v4)",
+   "what": "Arm width at the tip",
+   "how": "Jaws across the rounded end",
+   "cad": 4.0,
+   "lo": 2.5,
+   "hi": 5.5,
    "kind": "num",
-   "fix": "Screw length = this + spacer + ~3 into the horn (5/8″ for 6 + 5)"
+   "fix": "Pocket shape"
+  },
+  {
+   "id": "S6",
+   "sec": "SG90 single-arm horn (left finger v4)",
+   "what": "Hub centre -> arm tip",
+   "how": "From the middle of the hub (the screw hole) to the very end of the arm",
+   "cad": 15.0,
+   "lo": 10.0,
+   "hi": 22.0,
+   "kind": "num",
+   "fix": "Longer than ~16: I make the pocket shorter and you trim the tip"
   },
   {
    "id": "R12",
-   "sec": "Lift servo horn (MG90S, single-arm)",
-   "what": "Centre → LAST hole",
+   "sec": "MG90S lift horn (picks the lift link)",
+   "what": "Single-arm horn: centre -> LAST hole",
    "how": "Spline centre to the centre of the outermost hole",
    "cad": 14.0,
    "lo": 13.5,
    "hi": 14.5,
    "kind": "num",
-   "fix": "Tell me: the new lift link (11.2 mm) and LIFT_UP were made for 14.0"
+   "fix": "13 -> link with 1 notch (LIFT_UP 102), 14 -> 2 notches (98), 15 -> 3 notches (94)"
   }
  ],
- "title": "Re-measure before printing reprint_g / h",
- "note": "Only what was never measured before and the old-base fix depends on. Round 1 (23 Nov) already covered the bearing, rods, LM6UU, the tolerance gauge and the printed holes."
+ "title": "Last measurements: the SG90 single-arm horn + R12",
+ "done": [
+  {
+   "id": "R1",
+   "what": "MG996R horn hole spacing",
+   "value": "16.0"
+  },
+  {
+   "id": "R3",
+   "what": "MG996R horn top boss",
+   "value": "0 (flat)"
+  },
+  {
+   "id": "R4",
+   "what": "MG996R horn Ø",
+   "value": "20.75"
+  },
+  {
+   "id": "R5",
+   "what": "bearing top -> spline / horn top",
+   "value": "7.2 / 7.6"
+  },
+  {
+   "id": "R9",
+   "what": "turret hub inside",
+   "value": "spacer fits"
+  },
+  {
+   "id": "R11",
+   "what": "turret seat above the bearing",
+   "value": "1.94"
+  },
+  {
+   "id": "R10",
+   "what": "hub recess depth",
+   "value": "7.33"
+  }
+ ],
+ "note": "Everything else is measured. S1-S6: the SG90 single-arm horn, for left finger v4 (horn along the finger's arm, no cutting). R12: the MG90S lift horn's last hole, which picks the lift link."
 }

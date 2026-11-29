@@ -195,9 +195,9 @@ if (!FILES.includes(DATA)) fetch("data/fixes_summary.json").then(r => r.json()).
 // ---------------- step list
 const LV = D.levels;
 const steps = [{ n: 0, title: D.fixes ? "What changed, and why" : D.redesign || D.hybrid || D.planc || D.plane || D.a3 || D.plang ? "The idea, and what it saves" : D.original ? "Before you start: known problems" : "Before you start", level: null, new: [], show: Object.keys(owners).filter(n => n !== "test_can" && !n.startsWith("old_")).concat(["test_can"]), screws: [], glue: [] },
-  ...(D.final ? [{ n: "R", title: "Re-measure (R12 picks the lift link)", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }] :
+  ...(D.final ? [{ n: "R", title: "Last measurements: SG90 single-arm horn + R12", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }] :
     D.planb || D.fixes || D.redesign || D.hybrid || D.hybrid_build || D.planc || D.plane || D.a3 || D.plang ? [] : [{ n: "M", title: "Measure first: CAD vs real (calipers)", measure: true, level: null, new: [], show: [], screws: [], glue: [] },
-      { n: "R", title: "Re-measure before printing plate g (12 new numbers)", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }]), ...D.steps,
+      { n: "R", title: "Last measurements: SG90 single-arm horn + R12", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }]), ...D.steps,
   ...(D.motion ? [{ n: "▶", title: "Watch it run: the whole movement", run: true, level: null, new: [],
     show: Object.keys(owners).filter(n => !n.startsWith("old_")), screws: [], glue: [] }] : [])];
 const list = $("list");
@@ -250,7 +250,7 @@ function go(i) {
   renderer.domElement.style.visibility = isM ? "hidden" : "";
   if (isM) { for (const o of Object.values(owners)) o.group.visible = false; clearPaths(); anim = null; renderInfo(s);
     $("mbar").style.display = s.remeasure ? "none" : "";
-    if (s.remeasure) { M.stop(); $("mpic").src = "data/remeasure/R6.png"; $("measure").classList.add("pic"); } else M.start(0); return; }
+    if (s.remeasure) { M.stop(); $("mpic").src = "data/remeasure/S6.png"; $("measure").classList.add("pic"); } else M.start(0); return; }
   M.stop();
   const show = new Set(s.show), fresh = new Set([...s.new, ...s.screws, ...s.glue]);
   for (const [n, o] of Object.entries(owners)) { o.group.visible = show.has(n); o.group.position.set(0, 0, 0); o.group.rotation.set(0, 0, 0);
@@ -770,10 +770,10 @@ const RM = (() => {
     const sp = $("rSpacer"); if (sp) sp.innerHTML = spacer();
   }
   async function info(I) {
-    I.innerHTML = `<div class="head"><span class="big">R</span><h2>Re-measure before printing plate g</h2></div>
-      <div class="lvl precise"><b>12 NEW NUMBERS</b>Only what was never measured before and the old-base fix depends on. The bearing, rods, LM6UU and printed holes were measured on 23 Nov. Most important: <b>R1, R6, R12</b>.</div>
-      <div id="rSheet">Loading…</div>`;
+    I.innerHTML = `<div class="head"><span class="big">R</span><h2>Last measurements</h2></div><div id="rHead"></div><div id="rSheet">Loading…</div>`;
     try { data = data || await (await fetch("data/remeasure.json")).json(); } catch (e) { $("rSheet").textContent = "Couldn't load data/remeasure.json"; return; }
+    $("rHead").innerHTML = `<div class="lvl precise"><b>${data.rows.length} NUMBERS LEFT</b>${esc(data.note)}</div>` +
+      (data.done ? `<div class="box"><h3>Already measured</h3><small>${data.done.map(d => `${esc(d.id)} ${esc(d.what)}: <b>${esc(d.value)}</b>`).join(" · ")}</small></div>` : "");
     if (!steps[cur].remeasure) return;
     let h = "", last = "";
     for (const r of data.rows) {

@@ -18,32 +18,26 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "viewer", "data", "remeasure")
 RED, INK, PART, HORN, METAL, BASE = "#d00000", "#14181d", "#6b93db", "#f2f2f2", "#9aa3ad", "#c9d6ea"
 
+ROWS_DONE = [   # 2026-11-28 / 29: measured, applied (kept for the record, not shown as inputs)
+    ("R1", "MG996R horn hole spacing", "16.0"), ("R3", "MG996R horn top boss", "0 (flat)"), ("R4", "MG996R horn Ø", "20.75"),
+    ("R5", "bearing top -> spline / horn top", "7.2 / 7.6"), ("R9", "turret hub inside", "spacer fits"),
+    ("R11", "turret seat above the bearing", "1.94"), ("R10", "hub recess depth", "7.33"),
+]
 ROWS = [
-    # id, section, what, how, cad, lo, hi, kind, if outside
-    ("R1", "MG996R horn (the one you keep)", "Hole spacing across the centre", "Centre to centre of 2 opposite holes on one diagonal (the 4 the screws use)",
-     16.0, 15.5, 16.5, "num", "Tell me: the spacer and turret-plate holes are at 16.0"),
-    ("R2", "MG996R horn (the one you keep)", "Those holes' diameter", "Push small drill bits in: the biggest that fits", 1.8, 1.2, 2.0, "num",
-     "Bigger than 2.0: use #4 screws instead of #2"),
-    ("R3", "MG996R horn (the one you keep)", "Raised boss on the TOP face: its Ø (0 if flat)", "Big jaws across the boss, on the side away from the servo",
-     0.0, 0.0, 7.0, "num", "Over 7.0: tell me, I enlarge the spacer's centre hole"),
-    ("R4", "MG996R horn (the one you keep)", "Horn Ø after trimming", "Big jaws across the rim, 2 places", 21.0, 20.0, 21.0, "num",
-     "Over 21.0: trim more (the servo blocks start 10.7 mm out)"),
-    ("R5", "Height stack on the old base", "Base top → spline tip (D1)", "Servo screwed in, bearing in: depth rod from the bearing's top face down to the spline's tip",
-     7.0, 6.5, 7.5, "num", "Tell me"),
-    ("R6", "Height stack on the old base", "Base top → horn's TOP face (D2)", "Horn pressed on: depth rod from the bearing's top face to the horn's top face",
-     4.0, 3.7, 4.3, "num", "Spacer = D2 + 1.0. Off by more than 0.3: I print the spacer to your number"),
-    ("R7", "Height stack on the old base", "Base top → horn's UNDERSIDE at its rim (D3)", "Depth rod down beside the rim, to the horn's lower face",
-     7.0, 6.0, 7.5, "num", "7.5 or more: the horn is within 0.5 mm of the servo blocks (8.0 down): trim the rim more or tell me"),
-    ("R8", "Height stack on the old base", "Hand-turn test", "Turn the horn 180° each way: does it touch anything?", None, None, None, "yesno",
-     "Touches: trim the rim more"),
-    ("R9", "Turret plate (the one you have)", "Hub inside Ø (the spacer goes in here)", "Small inside jaws in the hub, 2 readings 90° apart (CAD 27.0; this printer makes holes ~1 mm small)",
-     26.0, 25.3, 27.5, "num", "Under 25.3: sand the spacer's rim (it is Ø24.8)"),
-    ("R10", "Turret plate (the one you have)", "Screw-hole spacing across the centre", "Centre to centre of 2 opposite holes on one diagonal",
-     16.0, 15.5, 16.5, "num", "Must match R1: tell me"),
-    ("R11", "Turret plate (the one you have)", "Plate thickness at the screw holes", "Big jaws over the plate next to a screw hole",
-     6.0, 5.5, 6.5, "num", "Screw length = this + spacer + ~3 into the horn (5/8″ for 6 + 5)"),
-    ("R12", "Lift servo horn (MG90S, single-arm)", "Centre → LAST hole", "Spline centre to the centre of the outermost hole",
-     14.0, 13.5, 14.5, "num", "Tell me: the new lift link (11.2 mm) and LIFT_UP were made for 14.0"),
+    # id, section, what, how, cad/typical, lo, hi, kind, if outside
+    ("S1", "SG90 single-arm horn (left finger v4)", "Hub outside Ø", "Big jaws across the round hub (the part the spline goes into)",
+     7.0, 6.0, 8.0, "num", "Any value is fine: the pocket is drawn to your number"),
+    ("S2", "SG90 single-arm horn (left finger v4)", "Total height: hub top to arm underside", "Lay it flat, arm down; jaws over the hub top",
+     4.0, 3.0, 5.5, "num", "Decides how deep the pocket and how long the spline grip"),
+    ("S3", "SG90 single-arm horn (left finger v4)", "Arm thickness", "Jaws across the flat arm, halfway along", 1.5, 1.0, 2.5, "num",
+     "Pocket depth"),
+    ("S4", "SG90 single-arm horn (left finger v4)", "Arm width next to the hub", "Jaws across the arm right where it leaves the hub",
+     5.5, 4.0, 7.0, "num", "Over 6: the finger's arm gets widened more"),
+    ("S5", "SG90 single-arm horn (left finger v4)", "Arm width at the tip", "Jaws across the rounded end", 4.0, 2.5, 5.5, "num", "Pocket shape"),
+    ("S6", "SG90 single-arm horn (left finger v4)", "Hub centre -> arm tip", "From the middle of the hub (the screw hole) to the very end of the arm",
+     15.0, 10.0, 22.0, "num", "Longer than ~16: I make the pocket shorter and you trim the tip"),
+    ("R12", "MG90S lift horn (picks the lift link)", "Single-arm horn: centre -> LAST hole", "Spline centre to the centre of the outermost hole",
+     14.0, 13.5, 14.5, "num", "13 -> link with 1 notch (LIFT_UP 102), 14 -> 2 notches (98), 15 -> 3 notches (94)"),
 ]
 
 
@@ -92,6 +86,16 @@ def stack(ax, horn=True):
     ax.text(-39, 53.2, "bearing / base top face", fontsize=6.5, ha="left")
     ax.set_xlim(-42, 42)
     ax.set_ylim(17, 60)
+
+
+def sh(ax):
+    """SG90 single-arm horn from above: round hub + tapered arm with holes."""
+    ax.add_patch(Polygon([(2.5, -2.75), (14.2, -2.0), (14.2, 2.0), (2.5, 2.75)], closed=True, fc=HORN, ec=INK, lw=1.2))
+    ax.add_patch(Circle((14.2, 0), 2.0, fc=HORN, ec=INK, lw=1.2))
+    ax.add_patch(Circle((0, 0), 3.5, fc=HORN, ec=INK, lw=1.2))
+    ax.add_patch(Circle((0, 0), 1.0, fc="white", ec=INK))
+    for x in (6, 8.5, 11, 13.5):
+        ax.add_patch(Circle((x, 0), 0.6, fc="white", ec=INK, lw=0.7))
 
 
 def draw(rid):
@@ -156,6 +160,28 @@ def draw(rid):
         dim(ax, (9, 0), (9, 6), "≈ 6.0", off=(5, 0))
         ax.text(0, 8.5, "plate section at a screw hole", fontsize=7, ha="center")
         ax.set_xlim(-22, 22); ax.set_ylim(-4, 11)
+    elif rid in ("S1", "S4", "S5", "S6"):
+        sh(ax)
+        if rid == "S1":
+            dim(ax, (-3.5, -6.0), (3.5, -6.0), "hub Ø (S1)", off=(0, -2.2))
+        elif rid == "S4":
+            dim(ax, (4.6, -2.75), (4.6, 2.75), "width at hub (S4)", off=(0, 5.0))
+        elif rid == "S5":
+            dim(ax, (14.2, -2.0), (14.2, 2.0), "width at tip (S5)", off=(0, 4.2))
+        else:
+            dim(ax, (0, -6.5), (15.0, -6.5), "centre -> tip (S6)", off=(0, -2.2))
+        ax.text(7, 6.8, "SG90 single-arm horn, from above", fontsize=7, ha="center")
+        ax.set_xlim(-6, 18); ax.set_ylim(-11, 9)
+    elif rid in ("S2", "S3"):
+        ax.add_patch(Rectangle((-3.5, 0), 7, 4.0, fc=HORN, ec=INK, lw=1.2))              # hub
+        ax.add_patch(Polygon([(3.5, 0), (15, 0), (15, 1.5), (3.5, 1.5)], closed=True, fc=HORN, ec=INK, lw=1.2))
+        ax.add_patch(Rectangle((-1.3, 0), 2.6, 4.0, fc="white", ec=INK, lw=0.6, ls="--"))   # spline hole
+        if rid == "S2":
+            dim(ax, (-5.2, 0), (-5.2, 4.0), "total (S2)", off=(-3.6, 0))
+        else:
+            dim(ax, (11, 0), (11, 1.5), "arm (S3)", off=(3.5, 1.6))
+        ax.text(6, 6.2, "side view, lying arm-down", fontsize=7, ha="center")
+        ax.set_xlim(-11, 18); ax.set_ylim(-2, 8)
     elif rid == "R12":
         ax.add_patch(Polygon([(-3.8, -3), (17, -2), (17, 2), (-3.8, 3)], closed=True, fc=HORN, ec=INK, lw=1.2))
         ax.add_patch(Circle((0, 0), 3.8, fc=HORN, ec=INK, lw=1.2))
@@ -177,9 +203,10 @@ def main():
     for rid, sec, what, how, cad, lo, hi, kind, fix in ROWS:
         draw(rid)
         rows.append(dict(id=rid, sec=sec, what=what, how=how, cad=cad, lo=lo, hi=hi, kind=kind, fix=fix))
-    json.dump(dict(rows=rows, title="Re-measure before printing reprint_g / h",
-                   note="Only what was never measured before and the old-base fix depends on. Round 1 (23 Nov) already covered "
-                        "the bearing, rods, LM6UU, the tolerance gauge and the printed holes."),
+    json.dump(dict(rows=rows, title="Last measurements: the SG90 single-arm horn + R12",
+                   done=[dict(id=a, what=b, value=c) for a, b, c in ROWS_DONE],
+                   note="Everything else is measured. S1-S6: the SG90 single-arm horn, for left finger v4 (horn along the finger's arm, "
+                        "no cutting). R12: the MG90S lift horn's last hole, which picks the lift link."),
               open(os.path.join(ROOT, "viewer", "data", "remeasure.json"), "w"), indent=1, ensure_ascii=False)
     print(f"wrote viewer/data/remeasure.json + {len(rows)} pictures")
 
