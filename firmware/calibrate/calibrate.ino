@@ -26,11 +26,11 @@
 const int PINS[4] = {9, 10, 6, 5};
 const char KEYS[4] = {'t', 'l', 'w', 'g'};
 const char *const NAMES[4] = {"turntable", "lift", "wrist", "gripper"};
-const int LO[4] = {0, 20, 0, 0}, HI[4] = {180, 115, 180, 180};   // the lift never beyond 20..115
+const int LO[4] = {0, 20, 0, 0}, HI[4] = {180, 100, 180, 180};   // the lift never beyond 20..100 (17.4 mm horn hole: 50 deg = 15 mm)
 const unsigned long IDLE_MS = 8000;
 
 // the 9 numbers concept_a.ino needs, starting from its current values
-int TURN_START = 135, TURN_TARGET = 45, LIFT_DOWN = 30, LIFT_UP = 98, WRIST_UP = 0, WRIST_FLIP = 180;
+int TURN_START = 135, TURN_TARGET = 45, LIFT_DOWN = 30, LIFT_UP = 80, WRIST_UP = 0, WRIST_FLIP = 180;
 int GRIP_OPEN = 20, GRIP_CLOSED = 95, GRIP_RELEASE = 70;
 
 Servo sv[4];

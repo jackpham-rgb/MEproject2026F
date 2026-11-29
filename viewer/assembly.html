@@ -195,9 +195,9 @@ if (!FILES.includes(DATA)) fetch("data/fixes_summary.json").then(r => r.json()).
 // ---------------- step list
 const LV = D.levels;
 const steps = [{ n: 0, title: D.fixes ? "What changed, and why" : D.redesign || D.hybrid || D.planc || D.plane || D.a3 || D.plang ? "The idea, and what it saves" : D.original ? "Before you start: known problems" : "Before you start", level: null, new: [], show: Object.keys(owners).filter(n => n !== "test_can" && !n.startsWith("old_")).concat(["test_can"]), screws: [], glue: [] },
-  ...(D.final ? [{ n: "R", title: "Last measurements: the lift (R12 + L1–L4)", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }] :
+  ...(D.final ? [{ n: "R", title: "Last checks: lift horn angle + servo heat", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }] :
     D.planb || D.fixes || D.redesign || D.hybrid || D.hybrid_build || D.planc || D.plane || D.a3 || D.plang ? [] : [{ n: "M", title: "Measure first: CAD vs real (calipers)", measure: true, level: null, new: [], show: [], screws: [], glue: [] },
-      { n: "R", title: "Last measurements: the lift (R12 + L1–L4)", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }]), ...D.steps,
+      { n: "R", title: "Last checks: lift horn angle + servo heat", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }]), ...D.steps,
   ...(D.motion ? [{ n: "▶", title: "Watch it run: the whole movement", run: true, level: null, new: [],
     show: Object.keys(owners).filter(n => !n.startsWith("old_")), screws: [], glue: [] }] : [])];
 const list = $("list");
@@ -250,7 +250,7 @@ function go(i) {
   renderer.domElement.style.visibility = isM ? "hidden" : "";
   if (isM) { for (const o of Object.values(owners)) o.group.visible = false; clearPaths(); anim = null; renderInfo(s);
     $("mbar").style.display = s.remeasure ? "none" : "";
-    if (s.remeasure) { M.stop(); $("mpic").src = "data/remeasure/R12.png"; $("measure").classList.add("pic"); } else M.start(0); return; }
+    if (s.remeasure) { M.stop(); $("mpic").src = "data/remeasure/L3.png"; $("measure").classList.add("pic"); } else M.start(0); return; }
   M.stop();
   const show = new Set(s.show), fresh = new Set([...s.new, ...s.screws, ...s.glue]);
   for (const [n, o] of Object.entries(owners)) { o.group.visible = show.has(n); o.group.position.set(0, 0, 0); o.group.rotation.set(0, 0, 0);

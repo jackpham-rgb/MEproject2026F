@@ -17,7 +17,7 @@
 //   b          FIND THE BOTTOM: creeps DOWN 1 deg every 0.4 s; press Enter as soon as the carriage rests on its
 //              lowest point -> it stops, steps back up 2 deg, prints the angle (D makes it LIFT_DOWN)
 //   d          down: slowly to LIFT_DOWN (30)
-//   u          up: slowly to LIFT_UP (98 until you set your own with U)
+//   u          up: slowly to LIFT_UP (80 until you set your own with U)
 //   75         slowly to 75 deg (any number; limited to MIN_SAFE..MAX_SAFE)
 //   + / -      nudge 1 deg up / down
 //   f          FIND THE TOP: creeps up 1 deg every 0.4 s from where it is; press Enter the moment the
@@ -33,8 +33,8 @@
 
 const int PIN_LIFT = 10;
 int LIFT_DOWN = 30;                          // set your own with "D" after "b"
-const int MIN_SAFE = 20, MAX_SAFE = 115;     // never drive the lift beyond these
-int liftUp = 98;                             // 2-notch link default; set your own with "U"
+const int MIN_SAFE = 20, MAX_SAFE = 100;     // never drive the lift beyond these (17.4 mm horn hole: 50 deg = 15 mm)
+int liftUp = 80;                             // 17.4 mm horn hole + CA-304: about 50 deg above LIFT_DOWN; set your own with "U"
 int angle = 30;
 Servo lift;
 unsigned long lastCmd = 0;

@@ -22,27 +22,18 @@ ROWS_DONE = [   # 2026-11-28 / 29: measured, applied (kept for the record, not s
     ("R1", "MG996R horn hole spacing", "16.0"), ("R3", "MG996R horn top boss", "0 (flat)"), ("R4", "MG996R horn Ø", "20.75"),
     ("R5", "bearing top -> spline / horn top", "7.2 / 7.6"), ("R9", "turret hub inside", "spacer fits"),
     ("R11", "turret seat above the bearing", "1.94"), ("R10", "hub recess depth", "7.33"),
+    ("R12 / L1 / L2", "lift horn hole / carriage by hand / free travel", "17.4 mm (keep CA-304) / slides freely / 27.8 mm"),
     ("S1-S6", "SG90 single-arm horn: hub Ø / height / arm / width hub / width tip / length", "7.0 / 3.9 / 1.4 / 5.3 / 4.24 / 16.15"),
 ]
 ROWS = [
     # id, section, what, how, cad/typical, lo, hi, kind, if outside  (kind "num" in mm or deg; "yesno": first option is OK)
-    ("R12", "Lift: picks the lift link (CA-303 / 304 / 305)", "MG90S lift horn: centre -> the hole the link uses",
-     "Horn off the servo. Spline centre (the screw hole) to the centre of the hole the link pin goes in",
-     14.0, 12.5, 15.5, "num", "Below 12.5 or above 15.5: tell me, I draw a link for it. 13 -> CA-303 (LIFT_UP 102), 14 -> CA-304 (98), 15 -> CA-305 (94)"),
-    ("L1", "Lift: why the servo got hot", "Carriage slides by hand, link OFF",
-     "Unhook the link. Push the carriage up and down the rods with one finger, bottom to top cap",
-     ["slides freely", "sticks / binds"], None, None, "yesno",
-     "Binds: the rods aren't parallel or the LM6UU bearings are tight. Loosen the top cap screws, slide it again, retighten; sand a tight bore"),
-    ("L2", "Lift: why the servo got hot", "Free travel, link OFF",
-     "Carriage at the very bottom, then pushed up to touch the top cap: how far it moved (mark the rod, measure the mark)",
-     16.0, 16.0, 40.0, "num", "Under 16: the lift (about 15 mm) runs into the cap or the bottom. Tell me the number"),
     ("L3", "Lift: why the servo got hot", "Horn angle at the bottom (servo at 30°)",
-     "lift_test: type a (holds at 30), carriage at the bottom, link ON. Phone level app on the horn arm: degrees below horizontal",
-     34.0, 25.0, 45.0, "num", "Pull the horn off, turn it one spline tooth (about 18°: the MG90S spline has 20 teeth) toward 34°, press it back on"),
+     "CA-304 in the 17.4 mm hole. lift_test: b (find the bottom), then a phone level app on the horn arm: degrees below horizontal",
+     20.0, 12.0, 28.0, "num", "Over 28: the knee is near (it locks at 52). Pull the horn off, turn it one spline tooth (18°) up, press it back on, b again"),
     ("L4", "Lift: why the servo got hot", "Servo temperature after 3 sweeps",
-     "lift_test: f to find the top, U, then s (3 slow sweeps). Touch the servo case right after",
+     "First with the horn OFF: lift_test a, then 40, 80, 40, 80 and wait 1 min. Then with the link on: b, D, f, U, s. Touch the case after each",
      ["warm or cool", "too hot to hold"], None, None, "yesno",
-     "Too hot: it's still pushing on an end. Run b and f again and stop 2-3° earlier; send me R12 + L2 + L3"),
+     "Too hot even with the horn OFF: the servo was damaged by the first burn, fit the new MG90S. Hot only with the link on: send me L3"),
 ]
 
 
@@ -205,16 +196,16 @@ def draw(rid):
     elif rid == "L3":
         import math as _m
         ax.add_patch(Circle((0, 0), 5, fc="#22346e", ec=INK))
-        t = _m.radians(-34)
+        t = _m.radians(-20)
         ax.plot([0, 14 * _m.cos(t)], [0, 14 * _m.sin(t)], color=INK, lw=7, solid_capstyle="round")
         ax.plot([0, 14 * _m.cos(t)], [0, 14 * _m.sin(t)], color=HORN, lw=5, solid_capstyle="round")
         ax.add_patch(Circle((0, 0), 2.5, fc=HORN, ec=INK))
         ax.plot([0, 18], [0, 0], color=INK, lw=0.8, ls="--")
-        ax.add_patch(Arc((0, 0), 26, 26, theta1=-34, theta2=0, color=RED, lw=1.6))
-        ax.text(14.5, -4.5, "≈ 34°", color=RED, fontsize=9, fontweight="bold")
+        ax.add_patch(Arc((0, 0), 26, 26, theta1=-20, theta2=0, color=RED, lw=1.6))
+        ax.text(14.5, -4.5, "≈ 20°", color=RED, fontsize=9, fontweight="bold")
         ax.plot([14 * _m.cos(t), 20], [14 * _m.sin(t), 4], color=METAL, lw=3)
         ax.text(20, 5.5, "link to carriage", fontsize=9.5, ha="center")
-        ax.text(0, 9, "lift servo at 30°, carriage at the bottom", fontsize=9.5, ha="center")
+        ax.text(0, 9, "carriage just resting at the bottom", fontsize=9.5, ha="center")
         ax.set_xlim(-8, 26); ax.set_ylim(-14, 12)
     elif rid == "L4":
         ax.add_patch(Rectangle((-8, -5), 16, 10, fc="#22346e", ec=INK))
@@ -243,10 +234,10 @@ def main():
     for rid, sec, what, how, cad, lo, hi, kind, fix in ROWS:
         draw(rid)
         rows.append(dict(id=rid, sec=sec, what=what, how=how, cad=cad, lo=lo, hi=hi, kind=kind, fix=fix))
-    json.dump(dict(rows=rows, title="Last measurements: the lift (R12 + 4 checks)",
+    json.dump(dict(rows=rows, title="Last checks: the lift horn angle + servo heat",
                    done=[dict(id=a, what=b, value=c) for a, b, c in ROWS_DONE],
-                   note="Everything else is measured (the claw and turret are in reprint_q). Only the lift is left: R12 picks which of the "
-                        "3 printed lift links to use, L1-L4 find why the lift servo got hot. Do L1 and L2 with the link unhooked."),
+                   note="R12 = 17.4 mm: the 14 mm link setup had the carriage pushing 3.7 mm into the bottom at LIFT_DOWN, near the knee. "
+                        "Keep CA-304, set the horn about 20° below horizontal at the bottom, LIFT_UP = LIFT_DOWN + 50 (15 mm)."),
               open(os.path.join(ROOT, "viewer", "data", "remeasure.json"), "w"), indent=1, ensure_ascii=False)
     print(f"wrote viewer/data/remeasure.json + {len(rows)} pictures")
 

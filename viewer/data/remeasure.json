@@ -1,57 +1,21 @@
 {
  "rows": [
   {
-   "id": "R12",
-   "sec": "Lift: picks the lift link (CA-303 / 304 / 305)",
-   "what": "MG90S lift horn: centre -> the hole the link uses",
-   "how": "Horn off the servo. Spline centre (the screw hole) to the centre of the hole the link pin goes in",
-   "cad": 14.0,
-   "lo": 12.5,
-   "hi": 15.5,
-   "kind": "num",
-   "fix": "Below 12.5 or above 15.5: tell me, I draw a link for it. 13 -> CA-303 (LIFT_UP 102), 14 -> CA-304 (98), 15 -> CA-305 (94)"
-  },
-  {
-   "id": "L1",
-   "sec": "Lift: why the servo got hot",
-   "what": "Carriage slides by hand, link OFF",
-   "how": "Unhook the link. Push the carriage up and down the rods with one finger, bottom to top cap",
-   "cad": [
-    "slides freely",
-    "sticks / binds"
-   ],
-   "lo": null,
-   "hi": null,
-   "kind": "yesno",
-   "fix": "Binds: the rods aren't parallel or the LM6UU bearings are tight. Loosen the top cap screws, slide it again, retighten; sand a tight bore"
-  },
-  {
-   "id": "L2",
-   "sec": "Lift: why the servo got hot",
-   "what": "Free travel, link OFF",
-   "how": "Carriage at the very bottom, then pushed up to touch the top cap: how far it moved (mark the rod, measure the mark)",
-   "cad": 16.0,
-   "lo": 16.0,
-   "hi": 40.0,
-   "kind": "num",
-   "fix": "Under 16: the lift (about 15 mm) runs into the cap or the bottom. Tell me the number"
-  },
-  {
    "id": "L3",
    "sec": "Lift: why the servo got hot",
    "what": "Horn angle at the bottom (servo at 30°)",
-   "how": "lift_test: type a (holds at 30), carriage at the bottom, link ON. Phone level app on the horn arm: degrees below horizontal",
-   "cad": 34.0,
-   "lo": 25.0,
-   "hi": 45.0,
+   "how": "CA-304 in the 17.4 mm hole. lift_test: b (find the bottom), then a phone level app on the horn arm: degrees below horizontal",
+   "cad": 20.0,
+   "lo": 12.0,
+   "hi": 28.0,
    "kind": "num",
-   "fix": "Pull the horn off, turn it one spline tooth (about 18°: the MG90S spline has 20 teeth) toward 34°, press it back on"
+   "fix": "Over 28: the knee is near (it locks at 52). Pull the horn off, turn it one spline tooth (18°) up, press it back on, b again"
   },
   {
    "id": "L4",
    "sec": "Lift: why the servo got hot",
    "what": "Servo temperature after 3 sweeps",
-   "how": "lift_test: f to find the top, U, then s (3 slow sweeps). Touch the servo case right after",
+   "how": "First with the horn OFF: lift_test a, then 40, 80, 40, 80 and wait 1 min. Then with the link on: b, D, f, U, s. Touch the case after each",
    "cad": [
     "warm or cool",
     "too hot to hold"
@@ -59,10 +23,10 @@
    "lo": null,
    "hi": null,
    "kind": "yesno",
-   "fix": "Too hot: it's still pushing on an end. Run b and f again and stop 2-3° earlier; send me R12 + L2 + L3"
+   "fix": "Too hot even with the horn OFF: the servo was damaged by the first burn, fit the new MG90S. Hot only with the link on: send me L3"
   }
  ],
- "title": "Last measurements: the lift (R12 + 4 checks)",
+ "title": "Last checks: the lift horn angle + servo heat",
  "done": [
   {
    "id": "R1",
@@ -100,10 +64,15 @@
    "value": "7.33"
   },
   {
+   "id": "R12 / L1 / L2",
+   "what": "lift horn hole / carriage by hand / free travel",
+   "value": "17.4 mm (keep CA-304) / slides freely / 27.8 mm"
+  },
+  {
    "id": "S1-S6",
    "what": "SG90 single-arm horn: hub Ø / height / arm / width hub / width tip / length",
    "value": "7.0 / 3.9 / 1.4 / 5.3 / 4.24 / 16.15"
   }
  ],
- "note": "Everything else is measured (the claw and turret are in reprint_q). Only the lift is left: R12 picks which of the 3 printed lift links to use, L1-L4 find why the lift servo got hot. Do L1 and L2 with the link unhooked."
+ "note": "R12 = 17.4 mm: the 14 mm link setup had the carriage pushing 3.7 mm into the bottom at LIFT_DOWN, near the knee. Keep CA-304, set the horn about 20° below horizontal at the bottom, LIFT_UP = LIFT_DOWN + 50 (15 mm)."
 }
