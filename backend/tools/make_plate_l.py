@@ -1,11 +1,11 @@
 """Plate l: the horn spacer of plate k on its own (9.54 mm, 2026-11-29 measurements), for the turret plate you already have.
-import os, re, shutil, subprocess, sys, tempfile
 
     python3.13 backend/tools/make_plate_l.py  ->  cad/print/stl/CA-108_horn_spacer_9.54mm.stl, cad/print/reprint/reprint_l.3mf
-Ø24.8 x 7.4 (inside the hub recess) + Ø20.4 x 2.14 step at the bottom (clears the old base servo blocks), 4 blind pilots
-at 16 mm on the straight lines from below (horn screws), 4 pilots on the diagonals from the top (optional screws through
+Ø24.8 x 7.4 (inside the hub recess) + Ø20.4 x 2.14 step at the bottom (clears the old base servo blocks), 4 recessed clearance holes
+at 16 mm on the straight lines (horn screws from the top, heads down in Ø5 bores, 3 mm above the horn), 4 pilots on the diagonals from the top (optional screws through
 the turret plate holes, or just epoxy). Printed big face down.
 """
+import os, re, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "backend", "tools")); sys.path.insert(0, os.path.join(ROOT, "backend", "cad"))
 import cadquery as cq
@@ -14,7 +14,10 @@ from model import cyl, TOL
 H, LOW = K.BOSS_H, K.SEAT_Z - K.HUB_BOTTOM_Z          # 9.54 total, 7.4 of it inside the recess
 s = cyl(0, 0, K.LOW_R, 0, H - LOW).union(cyl(0, 0, K.BOSS_R, H - LOW, H))                    # step down at the bottom
 for x, y in ((8, 0), (-8, 0), (0, 8), (0, -8)):
-    s = s.cut(cyl(x, y, TOL["servo_pilot"] / 2, -1, K.PILOT_DEPTH))                         # horn screws from below
+    # horn screws from the TOP, heads sunk below the surface (2026-11-29: heads standing proud kept the spacer from
+    # sitting flat): clearance through (prints ~2.4 for a ~2 mm servo-bag screw) + a deep recess: the head sits 3 mm above the horn,
+    # so a servo-bag screw (3 mm spacer + 2.25 horn) is long enough; a precision screwdriver fits the Ø5 bore
+    s = s.cut(cyl(x, y, (2.4 + 1.0) / 2, -1, H + 1)).cut(cyl(x, y, (5.0 + 1.0) / 2, 3.0, H + 1))   # head 3 mm above the horn: bag screws reach
 for x, y in ((5.66, 5.66), (-5.66, 5.66), (-5.66, -5.66), (5.66, -5.66)):
     s = s.cut(cyl(x, y, TOL["servo_pilot"] / 2, H - 4.0, H + 1))                            # optional: plate screws from above
 s = s.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, H))                                # big face on the bed

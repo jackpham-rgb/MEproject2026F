@@ -92,7 +92,7 @@ PLATES = [   # round 2 (2026-11-24). Round 1 plates 1, 4, 5, 6, 7, 9: archive/re
      ["CA-205"], "CA-201 + a 9.54 mm boss inside the hub (2026-11-29 measurements): the horn screws straight to the plate"),
     ("l  Horn spacer 9.54 mm (the boss of plate k on its own: keep your turret plate)", "STANDARD",
      {**FAST, **EASY_SUP, "perimeters": "3", "fill_density": "25%", "fill_pattern": "grid"},
-     ["CA-108"], "Ø24.8 x 7.4 in the hub + Ø20.4 x 2.14 step (clears the old servo blocks); 4 blind pilots at 16 mm from below"),
+     ["CA-108"], "Ø24.8 x 7.4 in the hub + Ø20.4 x 2.14 step (clears the old servo blocks); 4 recessed holes at 16 mm: horn screws from the top, heads below the surface"),
     ("2  Whole claw: gripper frame + both fingers", "DETAIL",
      {**FAST, **EASY_SUP, "perimeters": "5", "top_solid_layers": "5", "bottom_solid_layers": "5", "fill_density": "30%",
       "fill_pattern": "gyroid", "external_perimeter_speed": "25", "perimeter_speed": "35"},
