@@ -18,6 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "backend", "cad"))
 sys.path.insert(0, os.path.join(ROOT, "backend", "tools"))
 import claw_v2 as C  # noqa: E402
+import claw_v3 as C3  # noqa: E402
+import make_plate_k as K  # noqa: E402
 import make_plate_i as PI  # noqa: E402
 from model import P, cyl, cyl_dir  # noqa: E402
 
@@ -25,11 +27,11 @@ A = json.load(open(os.path.join(ROOT, "viewer", "data", "assembly.json")))
 O = json.load(open(os.path.join(ROOT, "viewer", "data", "original.json")))
 OUT = os.path.join(ROOT, "viewer", "data", "final.json")
 
-GONE_A = {"gripper_frame", "finger_L", "finger_R", "gripper_horn", "gripper_servo_SG90", "top_cap", "base",
+GONE_A = {"turret_plate", "gripper_frame", "finger_L", "finger_R", "gripper_horn", "gripper_servo_SG90", "top_cap", "base",
           "turntable_servo_MG996R", "turntable_horn", "screw_26", "screw_27", "screw_28", "screw_29",
           "screw_00", "screw_01", "screw_02", "screw_03", "screw_05", "screw_06", "screw_07", "screw_08"}
 FROM_O = {"base", "turntable_servo_MG996R", "screw_00", "screw_01", "screw_02", "screw_03"}
-SPACER_T, HORN_TOP = 7.2, 53.0 - 7.2                 # the measured guess; the guide picks 6.2 / 7.2 / 8.2
+HORN_TOP = K.SEAT_Z - K.BOSS_H                        # the horn's top on the turret plate's boss (CA-205, plate n / m)
 
 
 def mesh(owner, shape, kind, color):
@@ -50,19 +52,18 @@ def main():
     names = {**A["names"], **{k: v for k, v in O["names"].items() if k in FROM_O}}
     printed = set(A["printed"]) - {"gripper_frame", "finger_L", "finger_R", "top_cap"}
 
-    # horn (measured: 2.25 disc Ø20.75 + 3.10 hub below) + spacer, at the 7.2 mm guess
+    # turret plate with the horn boss (CA-205) + the horn (measured: 2.25 disc Ø20.75 + 3.10 hub below) on it
     horn = cyl(0, 0, 20.75 / 2, HORN_TOP - 2.25, HORN_TOP).union(cyl(0, 0, 4.5, HORN_TOP - 2.25 - 3.10, HORN_TOP - 2.25))
     for a in (0, 90, 180, 270):
         horn = horn.cut(cyl(8 * math.cos(math.radians(a)), 8 * math.sin(math.radians(a)), 0.8, 30, 60))
-    spacer = cyl(0, 0, 12.4, HORN_TOP, 53.0).cut(cyl(0, 0, 2.0, 40, 60))
-    meshes += [mesh("turntable_horn", horn.val(), "bought", "#f4f4f4"), mesh("horn_spacer", spacer.val(), "printed", "#2f72e0")]
-    names.update(turntable_horn="MG996R round horn (yours, Ø20.75)", horn_spacer="Horn spacer (plate i: 6.2 / 7.2 / 8.2)")
-    printed |= {"horn_spacer"}
+    meshes += [mesh("turntable_horn", horn.val(), "bought", "#f4f4f4"), mesh("turret_plate", K.build()[0].val(), "printed", "#2f72e0")]
+    names.update(turntable_horn="MG996R round horn (yours, Ø20.75)", turret_plate="Turret plate with the horn boss (plate n / m)")
+    printed |= {"turret_plate"}
     new_screws = []
     for k, a in enumerate((0, 90, 180, 270)):
         new_screws.append(dict(name=f"fs_h{k}", owner="turntable_horn", kind="sb", length=6, head_r=2.2, head_h=1.2,
                                head=[round(8 * math.cos(math.radians(a)), 2), round(8 * math.sin(math.radians(a)), 2), round(HORN_TOP - 2.25, 2)],
-                               axis=[0, 0, 1], hole="horn's middle holes (16 apart) → spacer pilots, from below"))
+                               axis=[0, 0, 1], hole="horn's middle holes (16 apart) → the boss's pilots, from below"))
     # top cap with through holes (plate i), in place
     rx, ry = P["rod_x"], P["rod_y"]
     from model import box
@@ -77,28 +78,29 @@ def main():
     for s in screws:
         if s["owner"] == "top_cap":
             s["owner"] = "top_cap_through"
-    # claw v2
-    parts, info, tab_z = C.build()
+    # claw v3: servo -> finger -> horn
+    parts, info, tab_z = C3.build()
     cols = {"gripper_frame_v2": ("printed", "#2f72e0"), "finger_L_v2": ("printed", "#2f72e0"), "finger_R_v2": ("printed", "#2f72e0"),
-            "gripper_servo_SG90": ("bought", "#22346e")}
+            "gripper_servo_SG90": ("bought", "#22346e"), "gripper_horn": ("bought", "#f4f4f4")}
     for n, (k, c) in cols.items():
         meshes.append(mesh(n, parts[n][1].val(), k, c))
-    names.update(gripper_frame_v2="Gripper frame v2 (plate j)", finger_L_v2="Left finger v2: spline socket (plate j)",
-                 finger_R_v2="Right finger v2 (plate j)", gripper_servo_SG90="SG90 gripper servo")
+    names.update(gripper_frame_v2="Gripper frame v3 (plate m; or plate j's with the front strip snipped)",
+                 finger_L_v2="Left finger v3: horn pocket (plate n / m)", finger_R_v2="Right finger (plate j / m)",
+                 gripper_servo_SG90="SG90 gripper servo", gripper_horn="SG90 double-arm horn, arms cut to 5.8 mm")
     printed |= {"gripper_frame_v2", "finger_L_v2", "finger_R_v2"}
     hx_c = -C.PVX - C.M.MICRO_HOLES_X
     for k, hx in enumerate((hx_c - 13.75, hx_c + 13.75)):
         new_screws.append(dict(name=f"fs_t{k}", owner="gripper_servo_SG90", kind="sb", length=8, head_r=2.2, head_h=1.2,
                                head=[round(hx, 2), C.PVY, round(tab_z + 2.5, 2)], axis=[0, 0, -1], hole="SG90 tab → post pilot"))
     new_screws.append(dict(name="fs_c", owner="finger_L_v2", kind="M3", length=4, head_r=2.1, head_h=1.2,
-                           head=[-C.PVX, C.PVY, C.CB[0] + 1.2], axis=[0, 0, 1], hole="SG90 centre screw from below, through the bottom plate's hole"))
+                           head=[-C.PVX, C.PVY, C3.H_Z0], axis=[0, 0, 1], hole="SG90 centre screw from below, through the horn into the spline"))
     for s in new_screws:
         meshes.append(mesh(s["name"], screw_mesh(s), "screw", "#d4d8de"))
     screws += new_screws
 
     groups = dict(A["motion"]["groups"])
     groups.update(gripper_frame_v2="wrist", gripper_servo_SG90="wrist", finger_L_v2="finger_L", finger_R_v2="finger_R",
-                  top_cap_through="turret", horn_spacer="turret", turntable_horn="turret", fs_c="finger_L", fs_t0="wrist", fs_t1="wrist")
+                  top_cap_through="turret", turntable_horn="turret", gripper_horn="finger_L", fs_c="finger_L", fs_t0="wrist", fs_t1="wrist")
     for k in range(4):
         groups[f"fs_h{k}"] = "turret"
     for s in screws:
@@ -117,32 +119,18 @@ def main():
     step("Bearing into the base", ["bearing_6807"], ["base"], st[16]["how"], level="precise", fit=st[16]["fit"], note=st[16]["note"])
     base += ["turntable_servo_MG996R", "screw_00", "screw_01", "screw_02", "screw_03"]
     step("Turntable servo (no sanding)", ["turntable_servo_MG996R"], base, so["Turntable servo"]["how"] +
-         " <b>Leave the 2 blocks as they are:</b> the spacer in step 4 makes up the 5 mm.",
+         " <b>Leave the 2 blocks as they are:</b> the turret plate's boss makes up the gap.",
          screws_=["screw_00", "screw_01", "screw_02", "screw_03"], dir_=(0, 0, -1), dist=60, hw=[[4, "#8-32 × ½″"]])
     base += ["ballast", "glue_00", "glue_01"]
     step("Weight + feet", ["ballast"], base, st[18]["how"], glue=st[18]["glue"], dir_=None, dist=0)
-    step("Horn on the spline, choose the spacer", ["turntable_horn", "horn_spacer", "turret_plate"], base, level="precise",
-         badge=["MG996R", "135°"], dir_=(0, 0, 1), dist=45,
-         hw=[[3, "horn spacers from plate i: 6.2 / 7.2 / 8.2 mm (1 / 2 / 3 notches)"], [1, "turret plate (yours, bare)"]],
-         note="Dry fit only: horn on the spline, a spacer on it, the bare turret plate on top",
-         how="Servo at 135° (laptop panel). 1) Press your round horn onto the spline, no screw. 2) Lay the <b>7.2 mm spacer</b> (2 notches) "
-             "on it. 3) Lower the bare turret plate so its hub goes into the bearing's inner ring, over the spacer. <b>The right "
-             "spacer:</b> the plate presses the spacer onto the horn and the horn is fully down on the spline, <b>while the plate "
-             "still turns freely</b> without rubbing the bearing. If it rubs the bearing, use the 6.2. If the horn isn't fully on, or "
-             "there's a gap above the spacer, use the 8.2. Sand the chosen one on flat sandpaper to fine-tune. 4) Turn it by hand: "
-             "the horn must not touch the servo blocks (trim its rim to Ø20 only if it does). 5) Lift everything off again: the "
-             "horn just pulls off the spline.",
-         fit="Your horn: Ø20.75, 2.25 mm disc + 3.10 mm hub, flat top. The spline sat ~7.2 mm below the bearing top, so the 7.2 should be "
-             "close. Drawn here at 7.2.")
-    turret = ["turret_plate", "horn_spacer", "turntable_horn", "fs_h0", "fs_h1", "fs_h2", "fs_h3"]
-    step("Turret plate + spacer + horn (on the table)", ["horn_spacer", "turntable_horn"], ["turret_plate"], level="easy",
-         screws_=["fs_h0", "fs_h1", "fs_h2", "fs_h3"], dir_=(0, 0, -1), dist=25,
-         hw=[[1, "superglue or 5-minute epoxy"], [4, "servo-bag screws (MG996R bag)"]],
-         note="Glue the chosen spacer under the plate, then screw the horn to it from below",
-         how="Turret plate upside down on the table. 1) Glue the chosen spacer centred in the hub, flat top on the plate. 2) Lay the "
-             "horn on it, flat face to the spacer. 3) Drive 4 servo-bag screws through the horn's <b>4 middle holes</b> (16 mm apart) "
-             "into the spacer's pilots. Plate, spacer and horn are now one piece. No centre screw: the plate covers it, and the hub "
-             "in the bearing holds it down.")
+    turret = ["turret_plate", "turntable_horn", "fs_h0", "fs_h1", "fs_h2", "fs_h3"]
+    step("Horn onto the turret plate's boss (on the table)", ["turntable_horn"], ["turret_plate"], level="easy",
+         screws_=["fs_h0", "fs_h1", "fs_h2", "fs_h3"], dir_=(0, 0, -1), dist=25, hw=[[4, "servo-bag screws (MG996R bag)"]],
+         note="4 screws from below through the horn's middle holes into the boss",
+         how="Turret plate (plate n / m) upside down on the table. Lay your round horn on the boss in the hub, flat face down. Drive 4 "
+             "servo-bag screws through the horn's <b>4 middle holes</b> (16 mm apart, on the straight lines) into the boss's pilots. No "
+             "spacer, no glue: the boss is exactly your measured 9.54 mm (7.6 horn depth + 1.94 seat height).",
+         fit="Pilots tight from the first layers: twist a 1/16″ bit through by hand first.")
     col = list(turret)
     for n_ in (1, 2):
         s = st[n_]
@@ -175,40 +163,40 @@ def main():
     # claw v2 on the table
     claw = ["gripper_frame_v2", "wrist_horn", "screw_21", "screw_22", "screw_23", "screw_24"]
     s = st[9]
-    step("Claw v2: frame onto the wrist horn (on the table)", ["gripper_frame_v2", "wrist_horn"], claw, s["how"].replace("frame's", "frame v2's"),
+    step("Claw: frame onto the wrist horn (on the table)", ["gripper_frame_v2", "wrist_horn"], claw, s["how"],
          screws_=s["screws"], dir_=None, dist=25, hw=s["hw"], per=s["per_part_dir"], note="Same flange as before: the wrist horn bolts on the same way")
-    step("Socket test, then both fingers in, open, meshed", ["finger_L_v2", "finger_R_v2"], claw, level="try", dir_=(0, 1, 0), dist=60,
-         hw=[[3, "socket test rings from plate j (5.4 / 5.6 / 5.8)"]],
-         note="Fingers go in BEFORE the servo: the spline drops into the left gear from above",
-         how="1) <b>Socket test:</b> push the SG90's spline into the 3 test rings. The finger's socket is the 2-notch size: snug on the "
-             "2-notch ring is right. Too tight: twist a 3/16″ bit by hand in the left finger's socket. Too loose: a drop of superglue goes "
-             "in the socket at step 16. 2) Slide both fingers in between the plates from the front, <b>wide open</b> (pads apart), gears "
-             "meshed so they open by the same angle. The left finger's socket goes under the round hole in the top plate.",
-         fit="Deep 12-tooth gears (3.4 mm): they mesh easily. Turn one finger by hand; the other must follow without skipping.")
-    claw += ["finger_L_v2", "finger_R_v2"]
+    unit = ["finger_L_v2", "gripper_horn", "gripper_servo_SG90", "fs_c"]
+    step("Servo + left finger + horn (on the table)", ["gripper_horn", "finger_L_v2", "gripper_servo_SG90"], ["fs_c"], level="try",
+         screws_=["fs_c"], badge=["SG90", "20° (open)"], dir_=(0, 0, 1), dist=30, hw=[[1, "SG90 double-arm horn"], [1, "SG90 centre screw (bag)"]],
+         note="Servo → finger → horn: the horn in the finger's pocket grips the spline with its own teeth",
+         how="1) Cut both arms of the SG90's <b>double-arm horn to 5.8 mm from the centre</b> (flush cutters, then sand). 2) Press it into "
+             "the pocket in the left finger's underside, hub pointing up into the hole. 3) SG90 at its open angle (20°). Push its spline "
+             "down through the finger's top into the horn's hub, with the finger pointing to its <b>wide-open</b> position. 4) Drive the "
+             "centre screw up from below through the horn into the spline. Servo, finger and horn are now one unit.",
+         fit="The arms carry the torque in the pocket; the centre screw holds it all on. Loose: a wrap of tape round the arms. Won't go in: "
+             "file the pocket's sides. The pocket is for a 5.5 mm wide arm: measure yours.")
+    step("Slide the unit into the frame, both tabs screwed", ["finger_L_v2", "gripper_horn", "gripper_servo_SG90"], claw, level="try",
+         screws_=["fs_t0", "fs_t1"], dir_=(0, 1, 0), dist=45, hw=[[2, "servo-bag screws (SG90 bag)"]],
+         note="From the front: the finger between the plates, the servo over the posts",
+         how="Slide the unit in from the front: the finger goes between the plates, the servo's body through the top plate's open window, "
+             "its tabs onto the 2 posts. (Plate j's frame: snip the thin strip in front of the servo window first.) Then <b>one servo-bag "
+             "screw in each tab</b>, so it can't pivot away.")
+    claw += unit + ["fs_t0", "fs_t1"]
+    step("Right finger in, meshed, open", ["finger_R_v2"], claw, level="try", dir_=(0, 1, 0), dist=60,
+         note="Slide it in from the front; it rolls into mesh with the left gear",
+         how="With the left finger wide open, slide the right finger in between the plates from the front. Its gear rolls into mesh; "
+             "both fingers should open by the same angle.", fit="Deep 12-tooth gears (3.4 mm): turn the servo horn side by hand, the "
+             "right finger must follow without skipping.")
+    claw += ["finger_R_v2"]
     s = st[11]
-    step("Right finger axle", ["axle_R"], claw, s["how"], level="try", dir_=s["dir"], dist=s["dist"], hw=s["hw"], fit=s["fit"],
-         note=s["note"])
+    step("Right finger axle", ["axle_R"], claw, s["how"], level="try", dir_=s["dir"], dist=s["dist"], hw=s["hw"], fit=s["fit"], note=s["note"])
     claw += ["axle_R"]
-    step("SG90 down into the left gear, both tabs screwed", ["gripper_servo_SG90"], claw, level="try", screws_=["fs_t0", "fs_t1"],
-         badge=["SG90", "20° (open)"], dir_=(0, 0, 1), dist=35, hw=[[2, "servo-bag screws (SG90 bag)"]],
-         note="Servo at its OPEN angle, fingers wide open: press the spline straight down into the socket",
-         how="Set the SG90 to its open angle (laptop panel: 20°). Fingers wide open. Lower the servo through the top plate's window so the "
-             "spline goes into the left gear's socket, and press it down until both tabs sit on the posts. Then <b>2 servo-bag screws, "
-             "one in each tab</b>: this is what stops it pivoting away and the gears skipping.")
-    claw += ["gripper_servo_SG90", "fs_t0", "fs_t1"]
-    step("Centre screw from below", [], claw, level="easy", screws_=["fs_c"], dir_=None, dist=0, hw=[[1, "SG90 centre screw (bag)"]],
-         note="Up through the bottom plate's hole, into the spline",
-         how="Turn the claw over. Through the round hole in the bottom plate under the left finger, drive the SG90's small centre screw up "
-             "through the finger into the spline. Its head sits in the recess. It clamps the finger onto the spline. Test: run open/close; "
-             "both fingers must move together.")
-    claw += ["fs_c"]
     s = st[13]
     step(s["title"], s["new"], column + column_tail(), s["how"], screws_=s["screws"], dir_=s["dir"], dist=s["dist"], hw=s["hw"], badge=s["badge"], note=s["note"])
     column += ["wrist_servo"] + s["screws"]
     s = st[14]
-    claw_parts = ["gripper_frame_v2", "wrist_horn", "finger_L_v2", "finger_R_v2", "axle_R", "gripper_servo_SG90"]
-    step("Claw v2 onto the wrist servo", claw_parts, column + claw, s["how"], dir_=s["dir"], dist=s["dist"], badge=s["badge"], note=s["note"])
+    claw_parts = ["gripper_frame_v2", "wrist_horn", "finger_L_v2", "finger_R_v2", "axle_R", "gripper_servo_SG90", "gripper_horn"]
+    step("Claw v3 onto the wrist servo", claw_parts, column + claw, s["how"], dir_=s["dir"], dist=s["dist"], badge=s["badge"], note=s["note"])
     column += claw
     s = st[15]
     step(s["title"], s["new"], column, s["how"], glue=s["glue"], dir_=s["dir"], dist=s["dist"], hw=s["hw"], note=s["note"])
@@ -218,8 +206,8 @@ def main():
          dir_=(0, 0, 1), dist=60, badge=["MG996R", "135°"],
          note="The horn under the turret plate goes onto the spline; the hub into the bearing",
          how="Servo at 135°. Lower the whole column so the hub enters the bearing's inner ring and the horn (under the plate) meets the "
-             "spline, column facing the can position. Press down evenly. With the spacer you chose in step 4, the plate floats just "
-             "above the bearing and turns freely.", fit="Turn the column by hand ±90°: nothing rubs, the horn clears the servo blocks.")
+             "spline, column facing the can position. Press down evenly. With the boss at your measured 9.54 mm, the plate floats "
+             "just above the bearing and turns freely.", fit="Turn the column by hand ±90°: nothing rubs, the horn clears the servo blocks.")
     allp = base + column
     for k in (20, 21, 22):
         s = st[k]
@@ -229,7 +217,7 @@ def main():
 
     data = dict(meshes=meshes, screws=screws, glue=A["glue"], steps=steps, printed=sorted(printed), names=names,
                 screw_names=A["screw_names"], levels=A["levels"], while_waiting=[], final=True,
-                title="★ Build now: your parts + plates i and j",
+                title="★ Build now: your parts + plates i and n (or m)",
                 motion=dict(A["motion"], groups=groups))
     json.dump(data, open(OUT, "w"), separators=(",", ":"))
     print(f"wrote viewer/data/final.json ({os.path.getsize(OUT) // 1024} KB), {len(steps)} steps")

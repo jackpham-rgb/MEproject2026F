@@ -129,10 +129,10 @@ $("loading").remove();
 if (D.title) { document.title = D.title; document.querySelector("#steps h1").textContent = D.title; }
 const other = document.querySelector("#steps .sub");
 // tabs: 1 original parts, 2 fixed (default), 3-7 plans B-F
-const TABS = [["final", "★ Build now (i + j)", ["final"]], ["original", "1 · Original", ["original"]], ["", "2 · Fixed", ["", null, "fixes"]], ["redesign", "3 · Plan F (A2)", ["redesign"]],
+const TABS = [["final", "★ Build now (i + n)", ["final"]], ["original", "1 · Original", ["original"]], ["", "2 · Fixed", ["", null, "fixes"]], ["redesign", "3 · Plan F (A2)", ["redesign"]],
   ["a3", "4 · A3 (reuse)", ["a3"]], ["planb", "5 · Plan B", ["planb"]], ["planc", "6 · Plan C", ["planc"]],
   ["hybrid_build", "7 · Plan D", ["hybrid_build", "hybrid"]], ["plane", "8 · Plan E", ["plane"]], ["plang", "9 · Plan G", ["plang"]]];
-const TIPS = { final: "Your parts + plates i and j, in the order to build them", original: "The parts you already printed: the original guide + how to make them work", "": "After the fixes: what changed, how it works, how to build it",
+const TIPS = { final: "Your parts + plates i and n (or m), in the order to build them", original: "The parts you already printed: the original guide + how to make them work", "": "After the fixes: what changed, how it works, how to build it",
   planb: "No printer: home materials + the parts you already have", planc: "Before 3D printers: plywood, aluminium, a shop",
   hybrid_build: "Printer + hardware-store metal (realistic hybrid)", plane: "Online designs + engineering advice, DUM-E style",
   redesign: "A2: redesigned from scratch for the least print time", a3: "A3: A2's idea on the parts you already printed (one new print)",
@@ -478,20 +478,19 @@ function renderInfo(s) {
       return;
     }
     if (D.final) {
-      I.innerHTML = `<div class="head"><span class="big">★</span><h2>Build now: your parts + plates i and j</h2></div>
-        <p>The robot exactly as it will be once plates <b>i</b> and <b>j</b> are printed: ${D.steps.length} steps, each animated, every screw on its dashed path.</p>
+      I.innerHTML = `<div class="head"><span class="big">★</span><h2>Build now: your parts + plates i and n</h2></div>
+        <p>The robot as it will be with plates <b>i</b> and <b>n</b> (or <b>m</b>) printed: ${D.steps.length} steps, each animated, every screw on its dashed path.</p>
         <div class="box fit"><h3>What you need</h3><ul style="padding-left:18px;margin:4px 0">
-          <li><b>Yours, already printed:</b> base (blocks <b>not</b> sanded), turret plate, spine, the 2 rods (uncut), wrist bits, tray.</li>
-          <li><b>Plate i:</b> carriage arm, top cap with through holes, 3 lift links (keep the one that matches R12), 3 horn spacers (keep the one that fits in step 4).</li>
-          <li><b>Plate j:</b> claw v2 frame, both fingers, 3 socket test rings.</li>
-          <li><b>Bought:</b> bearing, 4 LM6UU, the 4 servos with their bag horns and screws, #6 and #8 screws, superglue.</li></ul></div>
-        <div class="box"><h3>The order, and why</h3><ol style="margin:4px 0;padding-left:20px">
-          <li><b>Base first (1–3).</b> The spacer can only be chosen on the real servo.</li>
-          <li><b>Choose the spacer (4)</b>, then glue it under the turret plate and screw the horn to it (5).</li>
-          <li><b>Column on the table (6–12):</b> the same as the Fixed guide, with the link that matches your horn and the through-hole top cap.</li>
-          <li><b>Claw v2 on the table (13–17):</b> fingers in <b>before</b> the SG90, because its spline drops into the left gear from above. Both tabs screwed, centre screw from below.</li>
-          <li><b>Wrist, claw, column onto the base, electronics (18–24).</b></li></ol></div>
-        <div class="box"><h3>Before step 6</h3>Step <b>R</b>: measure the MG90S horn's last hole (R12). It decides which lift link you use and LIFT_UP (102 / 98 / 94).</div>`;
+          <li><b>Yours, already printed:</b> base (blocks <b>not</b> sanded), spine, the 2 rods (uncut), wrist bits, tray, and from plate j the gripper frame (snip its thin front strip) and right finger.</li>
+          <li><b>Plate i:</b> carriage arm, top cap with through holes, 3 lift links (keep the one that matches R12).</li>
+          <li><b>Plate n:</b> turret plate with the horn boss built in, left finger v3 (horn pocket). Plate m = n + a new frame and right finger.</li>
+          <li><b>Bought:</b> bearing, 4 LM6UU, the 4 servos with their bag horns and screws, #6 and #8 screws.</li></ul></div>
+        <div class="box"><h3>The order</h3><ol style="margin:4px 0;padding-left:20px">
+          <li><b>Base (1–3)</b>, then the horn screwed to the turret plate's boss (4).</li>
+          <li><b>Column on the table (5–11)</b>, with the link that matches your horn and the through-hole top cap.</li>
+          <li><b>Claw v3 (12–16): servo → finger → horn</b>, joined on the table, slid into the frame from the front, both tabs screwed, then the right finger.</li>
+          <li><b>Wrist, claw, column onto the base, electronics (17–23).</b></li></ol></div>
+        <div class="box"><h3>Before step 5</h3>Step <b>R</b>: measure the MG90S horn's last hole (R12). It decides which lift link you use and LIFT_UP (102 / 98 / 94).</div>`;
       return;
     }
     if (D.original) {
