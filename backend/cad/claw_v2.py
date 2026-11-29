@@ -97,6 +97,22 @@ def build():
     parts["axle_R"] = ("wrist", cyl(PVX, PVY, 1.75, pt[1] - 12.7, pt[1]))
     parts["can_bumper"] = ("wrist", box(-2.5, 2.5, py1, py1 + 1.6, pb[0], pt[1]))
     # ---- fingers: v1 arm + pad, deep gears, left one with the spline socket
+    arm, pad = arm_pad()
+    gR, info = deep_gear(PVX, PVY, FZ0, FZ1, 180.0)
+    gL, _ = deep_gear(-PVX, PVY, FZ0, FZ1, 180.0 / Z)                                     # half a tooth: they mesh
+    fR = arm.union(pad).union(gR).cut(cyl(PVX, PVY, TOL["run_bore"] / 2, FZ0 - 1, FZ1 + 1))
+    fL = arm.union(pad).mirror("YZ").union(gL)
+    fL = fL.cut(cyl(-PVX, PVY, SOCKET_CAD / 2, SOCK[0], SOCK[1] + 1))                      # spline socket (from the top)
+    fL = fL.cut(cyl(-PVX, PVY, (2.0 + 1.0 + 0.4) / 2, FZ0 - 1, SOCK[0] + 0.1))            # M2 centre screw, clear
+    fL = fL.cut(cyl(-PVX, PVY, (4.2 + 1.0) / 2, FZ0 - 1, CB[1]))                           # its head, recessed
+    parts["finger_R_v2"] = ("finger_R", fR)
+    parts["finger_L_v2"] = ("finger_L", fL)
+    return parts, info, tab_z
+
+
+def arm_pad():
+    """The right finger's arm + can pad (v1 path, pad top level with the finger top). Mirror for the left one."""
+    p = P
     cy, rc = p["can_y"], p["can_d"] / 2
     pts = [(PVX, PVY), (PVX + 9, PVY + 3), (rc + 4.5, 100.0), (rc + 4.5, 150.0)]
     arm = cyl(PVX, PVY, 5.0, FZ0, FZ1)
@@ -108,16 +124,7 @@ def build():
     wedge = cq.Workplane("XY").workplane(offset=pz0 - 1).polyline(
         [(0, cy), (200 * math.cos(ha), cy - 200 * math.sin(ha)), (200 * math.cos(ha), cy + 200 * math.sin(ha))]).close().extrude(pz1 - pz0 + 2)
     pad = ring.intersect(wedge).union(box(rc + 2, rc + 7, cy - 13, cy + 13, pz0, pz1)).cut(cyl(0, cy, rc, pz0 - 1, pz1 + 1))
-    gR, info = deep_gear(PVX, PVY, FZ0, FZ1, 180.0)
-    gL, _ = deep_gear(-PVX, PVY, FZ0, FZ1, 180.0 / Z)                                     # half a tooth: they mesh
-    fR = arm.union(pad).union(gR).cut(cyl(PVX, PVY, TOL["run_bore"] / 2, FZ0 - 1, FZ1 + 1))
-    fL = arm.union(pad).mirror("YZ").union(gL)
-    fL = fL.cut(cyl(-PVX, PVY, SOCKET_CAD / 2, SOCK[0], SOCK[1] + 1))                      # spline socket (from the top)
-    fL = fL.cut(cyl(-PVX, PVY, (2.0 + 1.0 + 0.4) / 2, FZ0 - 1, SOCK[0] + 0.1))            # M2 centre screw, clear
-    fL = fL.cut(cyl(-PVX, PVY, (4.2 + 1.0) / 2, FZ0 - 1, CB[1]))                           # its head, recessed
-    parts["finger_R_v2"] = ("finger_R", fR)
-    parts["finger_L_v2"] = ("finger_L", fL)
-    return parts, info, tab_z
+    return arm, pad
 
 
 def check(parts, info):

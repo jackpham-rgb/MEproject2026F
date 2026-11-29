@@ -1,0 +1,8 @@
+GEARS: 12 teeth, module 1.350, 25° pressure angle, centre distance 16.2; outside Ø 18.9, root Ø 12.0, tooth depth 3.44 mm (v1 m1: 2.25), tip land 0.42 mm
+TIP INTERFERENCE: tip r 9.45 vs limit 10.04 -> PASS
+CENTRE-DISTANCE MARGIN: still meshing up to 2.2 mm of opening (v1: ~0.5)
+MESH 0-75° open: worst gear overlap 0.00 mm3 -> PASS
+COLLISIONS fingers vs frame / servo / axle / bumper, 0-75°: PASS (none)
+CAN AT GRIP (closed): finger overlap with the can L 0 / R 0 mm3 (pads only: the silicone squeezes)
+HORN IN THE FINGER: horn x finger 0.00 mm3 (pocket 0.3 mm clear per side after the printer's shrink) -> PASS; spline in the horn's hub 3.0 mm; horn x servo 54.3 mm3 (the spline only)
+FRAME v3: servo x frame 0.0 mm3; window open to the front: servo + finger slide in assembled

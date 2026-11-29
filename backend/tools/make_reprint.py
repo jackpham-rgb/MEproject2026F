@@ -93,6 +93,12 @@ PLATES = [   # round 2 (2026-11-24). Round 1 plates 1, 4, 5, 6, 7, 9: archive/re
     ("l  Horn spacer 9.54 mm (the boss of plate k on its own: keep your turret plate)", "STANDARD",
      {**FAST, **EASY_SUP, "perimeters": "3", "fill_density": "25%", "fill_pattern": "grid"},
      ["CA-108"], "Ø24.8 x 7.4 in the hub + Ø20.4 x 2.14 step (clears the old servo blocks); 4 recessed holes at 16 mm: horn screws from the top, heads below the surface"),
+    ("m  Claw v3 (horn in the left gear) + turret plate with the horn boss", "STANDARD",
+     {**FAST, **EASY_SUP, "perimeters": "3", "fill_density": "15%", "fill_pattern": "cubic"},
+     ["CA-205", "CA-421", "CA-423", "CA-412"], "everything for the claw and the turret base in one run"),
+    ("n  Left finger v3 + turret plate with the horn boss (if plate j is printed: snip the frame's front strip)", "STANDARD",
+     {**FAST, **EASY_SUP, "perimeters": "3", "fill_density": "15%", "fill_pattern": "cubic"},
+     ["CA-205", "CA-423"], "only the 2 new parts"),
     ("2  Whole claw: gripper frame + both fingers", "DETAIL",
      {**FAST, **EASY_SUP, "perimeters": "5", "top_solid_layers": "5", "bottom_solid_layers": "5", "fill_density": "30%",
       "fill_pattern": "gyroid", "external_perimeter_speed": "25", "perimeter_speed": "35"},
@@ -108,6 +114,9 @@ PER_PART = {"CA-301_carriage_arm": {"perimeters": "5", "fill_density": "30%", "f
             **{n: {"perimeters": "3", "fill_density": "20%", "fill_pattern": "gyroid", "external_perimeter_speed": "30",
                    "perimeter_speed": "45", "support_material": "0"} for n in ("CA-412_finger_R_v2", "CA-413_finger_L_v2")},   # flat, no supports; teeth: slower outer wall
             "CA-411_gripper_frame_v2": {"perimeters": "3", "fill_density": "20%"},
+            "CA-421_gripper_frame_v3": {"perimeters": "3", "fill_density": "20%"},
+            "CA-423_finger_L_v3": {"perimeters": "3", "fill_density": "20%", "fill_pattern": "gyroid", "external_perimeter_speed": "30",
+                                   "perimeter_speed": "45", "support_material": "0"},
             "CA-914_spline_socket_test": {"perimeters": "3", "fill_density": "100%"},
             "CA-104_horn_spacer": {"perimeters": "3", "fill_density": "40%", "fill_pattern": "gyroid"},   # small disc, takes 4 screws
             "CA-101_base": {**BASE_FAST, "external_perimeter_speed": "45", "perimeter_speed": "60", "infill_speed": "90"},
