@@ -77,6 +77,26 @@ const CIRCUIT_QA = [
   "a": "12 V would burn the servos (rated 6.0 V max). A buck steps it down efficiently (~90 %): at 2 A it wastes ~1 W. A linear regulator (7805) would burn (12 − 5.8) × 2 A ≈ 12 W as heat and is limited to ~1 A. The buck is adjustable, so it's set to exactly 5.8 V, and it holds that under load (simulated: servos stay ≥ 5.5 V during a stall)."
  },
  {
+  "q": "A power source isn't just a voltage: why does current matter too?",
+  "a": "Every supply has two limits: the <b>voltage</b> it holds and the <b>current</b> it can deliver before that voltage collapses. The servos need 5–6 V <i>and</i> up to ~1.7 A (one MG996R stalled) plus millisecond start-up spikes. A source with the right voltage but too little current (a 9 V battery, the Arduino's 5 V pin, a weak USB port) sags as soon as the servos pull: they jitter, lose torque, and the Arduino may reset. So pick a supply by both numbers: voltage within the servos' rating, current rating above the worst case with margin (2–3 A here)."
+ },
+ {
+  "q": "Do we still need the buck if the LIZVOR adapter is adjustable?",
+  "a": "Not strictly. The buck was added when the plan was a fixed 12 V adapter. The LIZVOR (3.5–24 V, 2 A) can be set straight to 5.8 V. Without the buck: fewer parts, but only 2 A for the servos (worst case 1.7 A: tight) and a bumped knob sends the new voltage straight to every servo. With the buck from 12 V: ~3.5 A available (12 V × 2 A at ~85 %) and the buck keeps 5.8 V out even if the adapter knob moves anywhere from ~7 to 24 V. Test for dropping it: LIZVOR at 5.8 V, knob taped, 1000 µF cap on the rail, 5 full runs with a meter on the rail: never below ~5.5 V and no jitter or reset."
+ },
+ {
+  "q": "Is the buck there to smooth out the adapter's fluctuation?",
+  "a": "Only as a side effect. A buck regulates its output, so slow drift or ripple on its input is removed as long as the input stays ~2 V above the output. But the LIZVOR is already a regulated switching adapter. The fluctuation that actually causes trouble is the millisecond dip when a servo starts or stalls, which is faster than either the buck or the adapter can react: the <b>1000 µF capacitor</b> handles that, so it stays in every version of the circuit."
+ },
+ {
+  "q": "If we buy a fixed adapter, which one?",
+  "a": "With the buck: <b>12 V DC, 2 A minimum (3 A better)</b>, UL/ETL listed, either with bare 'pigtail' leads (CCTV / LED-strip supplies) or a normal 5.5 × 2.1 mm barrel plug + a $1–3 female barrel-to-screw-terminal adapter (easier to swap). Check polarity and ~12 V with the meter before connecting. Without the buck: a fixed <b>6 V 3 A</b> (or 5 V 3 A) adapter straight to the servo rail: no buck, no knob to bump."
+ },
+ {
+  "q": "Can a 9 V battery power the servos through the buck?",
+  "a": "No: it has the voltage but not the current. A 9 V (PP3) battery is comfortable at ~0.1 A and gives 0.5–1 A only briefly with big sag; the servos need 1.7 A worst case plus spikes. Under load it drops to 6–7 V, below the ~7.5 V the buck needs to hold 5.8 V, so the rail sags and the servos jitter; it would also be flat in minutes (~500 mAh). Sharing the Uno's 9 V battery is worse: every servo spike would reset the Arduino. Cordless options that work: a USB power bank (5 V 2–3 A, cut cable red + / black − straight to the rail, no buck), 4× AA NiMH (4.8 V, no buck), or 6× AA → buck."
+ },
+ {
   "q": "Why 5.8 V and not 5.0 or 6.0?",
   "a": "Servo torque and speed rise with voltage, so near the 6.0 V top is best, but 6.0 leaves no margin for ripple or a knob drifting. 5.8 V gives almost full torque with 0.2 V of headroom. Below ~4.8 V the servos get weak and jittery."
  },
