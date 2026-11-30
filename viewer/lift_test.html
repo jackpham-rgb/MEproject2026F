@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift Test Bench</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#14181d; --muted:#5d6670; --line:#d9dde3; --acc:#2f72e0; --ok:#1f8a4c; --bad:#c40000; --warn:#a86a00; --tint:#eef3fd; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121417; --card:#1c1f24; --ink:#e8eaed; --muted:#9aa3ad; --line:#2e333a; --acc:#5b93f0; --ok:#3cbf73; --bad:#ff5a5a; --warn:#e0a030; --tint:#1d2633; } }
+  :root[data-theme="dark"] { --bg:#121417; --card:#1c1f24; --ink:#e8eaed; --muted:#9aa3ad; --line:#2e333a; --acc:#5b93f0; --ok:#3cbf73; --bad:#ff5a5a; --warn:#e0a030; --tint:#1d2633; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width: 980px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:18px; margin:26px 0 8px; } h3 { font-size:15.5px; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+  nav a, .btn { font:inherit; font-size:14px; text-decoration:none; color:var(--ink); border:1px solid var(--line); background:var(--card); border-radius:8px; padding:6px 10px; cursor:pointer; }
+  nav a:hover, .btn:hover { border-color:var(--acc); }
+  .btn.pri { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  tr.pick td { background:var(--tint); font-weight:600; }
+  .num { font-variant-numeric: tabular-nums; }
+  ol.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+  ol.steps > li { counter-increment:s; display:grid; grid-template-columns: 34px 1fr; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  ol.steps > li:last-child { border-bottom:0; }
+  ol.steps > li::before { content: counter(s); width:28px; height:28px; border-radius:50%; background:var(--acc); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; }
+  .pass { color:var(--ok); font-weight:600; } .stop { color:var(--bad); font-weight:600; } .tip { color:var(--warn); }
+  label.chk { display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
+  label.chk input { margin-top:4px; width:18px; height:18px; accent-color: var(--ok); flex:none; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  input.f, select.f, textarea.f { width:100%; font:inherit; font-size:14px; padding:6px 7px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--ink); }
+  textarea.f { min-height:56px; resize:vertical; }
+  .kpi { display:flex; flex-wrap:wrap; gap:10px; }
+  .kpi div { flex:1 1 140px; background:var(--tint); border-radius:10px; padding:10px; }
+  .kpi b { display:block; font-size:22px; font-variant-numeric: tabular-nums; }
+  .kpi span { color:var(--muted); font-size:13px; }
+  svg { width:100%; height:auto; max-width:620px; display:block; margin:0 auto; }
+  .note { background:var(--tint); border-radius:8px; padding:8px 10px; font-size:14px; margin-top:8px; }
+  code { font-size:13px; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lift test bench</h1>
+  <p class="sub">Build only the lift column, test it with each carriage, write the numbers down. Horn hole measured at <b>17.4 mm</b>; lift target <b>10 mm</b> (the can flip needs ~6 mm).</p>
+  <nav>
+    <a href="#numbers">1 · Numbers</a><a href="#parts">2 · Parts</a><a href="#build">3 · Assemble</a>
+    <a href="#test">4 · Test</a><a href="#record">5 · Record</a><a href="control.html">Control panel ↗</a>
+  </nav>
+
+  <h2 id="numbers">1 · What to expect</h2>
+  <div class="card">
+    <div class="kpi">
+      <div><b>20°</b><span>horn below horizontal, carriage at the bottom (CA-304)</span></div>
+      <div><b>≈ 34°</b><span>servo swing for 10 mm of lift</span></div>
+      <div><b>≈ 51°</b><span>where the knee locks: stay away (30° of margin)</span></div>
+      <div><b>18 %</b><span>of MG90S torque used (LFD-01: 26 %)</span></div>
+    </div>
+    <svg viewBox="0 0 620 300" role="img" aria-label="Side view of the lift: servo horn 20 degrees below horizontal, link almost vertical up to the carriage pivot, tape mark 10 mm above the carriage">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f8a4c"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)">
+        <line x1="330" y1="20" x2="330" y2="280"/><line x1="350" y1="20" x2="350" y2="280"/>
+      </g>
+      <rect x="300" y="12" width="80" height="16" rx="3" fill="var(--line)"/><text x="390" y="25" font-size="13" fill="var(--muted)">top cap</text>
+      <rect x="290" y="120" width="100" height="40" rx="4" fill="#e8891c" opacity=".9"/><text x="340" y="145" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">carriage</text>
+      <line x1="300" y1="92" x2="380" y2="92" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="390" y="96" font-size="13" fill="var(--bad)" font-weight="700">tape: 10 mm above the carriage top</text>
+      <circle cx="300" cy="152" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+      <text x="290" y="118" font-size="12" text-anchor="end" fill="var(--muted)">link pivot (#6 + washer)</text>
+      <rect x="120" y="200" width="70" height="56" rx="4" fill="#22346e"/><text x="155" y="275" font-size="12" text-anchor="middle" fill="var(--muted)">lift servo</text>
+      <circle cx="155" cy="210" r="8" fill="#f2f2f2" stroke="var(--ink)"/>
+      <line x1="155" y1="210" x2="270" y2="252" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
+      <line x1="155" y1="210" x2="270" y2="252" stroke="#f2f2f2" stroke-width="6" stroke-linecap="round"/>
+      <line x1="270" y1="252" x2="300" y2="152" stroke="var(--acc)" stroke-width="7" stroke-linecap="round"/>
+      <text x="278" y="182" font-size="13" text-anchor="end" fill="var(--acc)" font-weight="700">link (nearly vertical)</text>
+      <line x1="155" y1="210" x2="285" y2="210" stroke="var(--muted)" stroke-dasharray="4 4"/>
+      <path d="M 235 210 A 80 80 0 0 1 230 237" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+      <text x="200" y="232" font-size="14" fill="var(--bad)" font-weight="700">20°</text>
+      <text x="215" y="285" font-size="12" fill="var(--muted)">horn: 17.4 mm hole</text>
+      <path d="M 405 150 L 405 112" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#ar)" style="color:var(--ok)"/>
+      <text x="412" y="134" font-size="13" fill="var(--ok)" font-weight="700">rises 10 mm</text>
+    </svg>
+    <div class="tablewrap" style="margin-top:10px">
+    <table>
+      <thead><tr><th>Link</th><th>Horn at bottom</th><th>Swing for 10 mm</th><th>Swing 15.7 mm</th><th>Horn ↔ link angle</th><th>Link lean</th><th>Knee at</th></tr></thead>
+      <tbody>
+        <tr><td>CA-303 (1 notch)</td><td>16° below</td><td class="num">33°</td><td class="num">52°</td><td>67–100°</td><td>3–6°</td><td>52° below</td></tr>
+        <tr class="pick"><td>CA-304 (2 notches) ← use</td><td>20° below</td><td class="num">34°</td><td class="num">52°</td><td>62–98°</td><td>3–8°</td><td>51° below</td></tr>
+        <tr><td>CA-305 (3 notches)</td><td>24° below</td><td class="num">34°</td><td class="num">53°</td><td>55–96°</td><td>3–11°</td><td>50° below</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Torque needed ≈ 0.37 kg·cm (140 g moving, ×1.5 for bearing friction). The old setup (horn at 34°) pushed the carriage 3.7 mm into the bottom next to the knee: that burned the servo.</p>
+  </div>
+
+  <h2 id="parts">2 · Parts for the lift test only</h2>
+  <div class="card grid2">
+    <div>
+      <h3>Printed</h3>
+      <label class="chk"><input type="checkbox" data-k="p1"> Turret plate (already on the base) + spine</label>
+      <label class="chk"><input type="checkbox" data-k="p2"> Carriage <b>old</b> and carriage <b>new</b> (plate i)</label>
+      <label class="chk"><input type="checkbox" data-k="p3"> Lift link CA-304 (2 notches), spares CA-303 / CA-305</label>
+      <label class="chk"><input type="checkbox" data-k="p4"> Top cap (rod holes through)</label>
+    </div>
+    <div>
+      <h3>Hardware + electronics</h3>
+      <label class="chk"><input type="checkbox" data-k="h1"> 2 rods, 4 LM6UU bearings</label>
+      <label class="chk"><input type="checkbox" data-k="h2"> Lift servo (MG90S, or the LFD-01) + its single-arm horn + screws</label>
+      <label class="chk"><input type="checkbox" data-k="h3"> #6 screw + nylon washer (link pivot), 1 small screw (crank)</label>
+      <label class="chk"><input type="checkbox" data-k="h4"> Arduino + buck at 5.8 V + <code>calibrate.ino</code> + control panel</label>
+      <label class="chk"><input type="checkbox" data-k="h5"> Ruler, tape, marker</label>
+    </div>
+  </div>
+
+  <h2 id="build">3 · Basic assembly (lift column only, no wrist or claw yet)</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><div><b>Bearings into the carriage.</b> 4 × LM6UU, 2 from below, 2 from above, flush. Each should slide in by hand.
+        <div class="tip">Loose: one wrap of electrical tape on the bearing. Tight: sandpaper on a dowel. Old carriage: clear any support bits from the pockets first.</div></div></li>
+      <li><div><b>Link onto the carriage.</b> #6 screw through the link's big hole + a nylon washer into the carriage's pivot boss. Snug, then back off ¼ turn.
+        <div class="pass">Pass: the link swings freely and does not rock sideways.</div></div></li>
+      <li><div><b>Lift servo into the spine.</b> Servo body through the bracket, 2 tab screws. <b>No horn yet.</b></div></li>
+      <li><div><b>Wire the servo only</b> (red/brown to the buck at 5.8 V, orange to <b>D10</b>, buck − to Arduino GND). In the <a href="control.html">control panel</a>: Lift card, <code>−5</code> / <code>+5</code> a few times, then wait 1 min.
+        <div class="stop">Hot with nothing attached: the servo is damaged. Swap in the LFD-01 or a new MG90S.</div></div></li>
+      <li><div><b>Spine onto the turret plate</b>, 2 screws from above.</div></li>
+      <li><div><b>Rods through the carriage into the plate.</b> Hold the carriage level, each rod down through both its bearings into its hole.
+        <div class="pass">Slide test: tilt the column, the carriage slides down by its own weight, no tight spot.</div></div></li>
+      <li><div><b>Top cap</b> over the rod tops onto the spine. Carriage still slides freely?</div></li>
+      <li><div><b>Mark the rod:</b> carriage resting at the bottom, a tape mark exactly <b>10 mm above the carriage's top edge</b>.</div></li>
+      <li><div><b>Crank:</b> screw the link's free end to the horn's <b>17.4 mm hole</b> first (the link turns on it, the screw bites the horn only). Carriage at the bottom, press the horn onto the spline at the tooth nearest <b>20° below horizontal</b>, then the centre screw.
+        <div class="pass">The link should look nearly vertical (3–8° lean).</div>
+        <div class="tip">The spline moves in 18° steps: if unsure, choose the tooth slightly <b>higher</b> (less below horizontal), never lower.</div></div></li>
+    </ol>
+  </div>
+
+  <h2 id="test">4 · Test (control panel, Lift card)</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><div><b>Find the bottom.</b> <code>−1</code> repeatedly until the carriage just sits on the bottom with the link slack, then <code>+1</code> once. <b>Save here → Down</b>.
+        <div class="tip">If it reaches 20 and still wants lower: the horn is a tooth too low, re-seat it one tooth up.</div></div></li>
+      <li><div><b>Find 10 mm.</b> <code>+5</code> / <code>+1</code> until the carriage's top edge reaches the tape. <b>Save here → Up</b>. Expect ≈ 34° above Down.</div></li>
+      <li><div><b>Sweep.</b> Go to Down / Go to Up, 3 times each.
+        <div class="pass">Smooth, no knock at either end, no jerk.</div></div></li>
+      <li><div><b>Heat.</b> Touch the servo case.
+        <div class="pass">Warm = OK.</div> <div class="stop">Too hot to hold: ALL LIMP, note it, stop.</div></div></li>
+      <li><div><b>Hold test.</b> At Up, push the carriage gently up and down with a finger.
+        <div class="pass">It holds: no slip, no buzzing, no droop.</div></div></li>
+      <li><div><b>Load test (optional).</b> Tape ~100 g (a phone, or coins) onto the carriage to stand in for the wrist + claw, repeat steps 3–5.</div></li>
+      <li><div><b>Swap carriage</b> (top cap off, rods out, link screw out), repeat sections 3 (steps 1–2, 6–9) and 4.</div></li>
+    </ol>
+  </div>
+
+  <h2 id="record">5 · Record (saved in this browser)</h2>
+  <div class="card">
+    <div class="tablewrap">
+    <table id="rec">
+      <thead><tr><th style="width:34%">Check</th><th>Old carriage</th><th>New carriage (plate i)</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn pri" id="copy">Copy results (paste them in the chat)</button>
+      <button class="btn" id="clear">Clear</button>
+    </div>
+    <p class="note" id="verdict">Fill both columns: the better carriage shows up here.</p>
+  </div>
+</main>
+<script>
+const ROWS = [
+  ["slide", "Slides by hand (link off)", "sel", ["smooth", "slight drag", "sticks"]],
+  ["rock", "Carriage rocks / wobbles on the rods", "sel", ["no", "a little", "a lot"]],
+  ["link", "Link used", "sel", ["CA-304", "CA-303", "CA-305"]],
+  ["lean", "Link at the bottom looks", "sel", ["nearly vertical", "leaning a lot"]],
+  ["ld", "Down (ld) servo angle", "num"],
+  ["lu", "Up (lu) servo angle", "num"],
+  ["rise", "Rise measured (mm)", "num"],
+  ["sweep", "3 sweeps", "sel", ["smooth", "knock / jerk"]],
+  ["heat", "Heat after 3 sweeps", "sel", ["cool", "warm", "too hot"]],
+  ["hold", "Holds at Up when pushed", "sel", ["yes", "slips / droops"]],
+  ["load", "With ~100 g taped on", "sel", ["not tried", "fine", "struggles / hot"]],
+  ["notes", "Notes (cracks, loose bearings, rubbing)", "txt"],
+];
+const KEY = "conceptA.liftbench.v1";
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const cell = (k, c, kind, opts) => {
+  const id = `${c}_${k}`, v = st[id] ?? "";
+  if (kind === "sel") return `<select class="f" data-id="${id}"><option value="">—</option>${opts.map(o => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  if (kind === "num") return `<input class="f" inputmode="decimal" data-id="${id}" value="${esc(v)}">`;
+  return `<textarea class="f" data-id="${id}">${esc(v)}</textarea>`;
+};
+document.querySelector("#rec tbody").innerHTML = ROWS.map(([k, label, kind, opts]) =>
+  `<tr><td>${label}</td><td>${cell(k, "old", kind, opts)}</td><td>${cell(k, "new", kind, opts)}</td></tr>`).join("") +
+  `<tr><td>Swing (lu − ld)</td><td class="num" id="sw_old">—</td><td class="num" id="sw_new">—</td></tr>`;
+function score(c) {
+  const g = k => st[`${c}_${k}`] || "";
+  let s = 0, n = 0;
+  const add = (k, good, ok) => { const v = g(k); if (!v) return; n++; s += v === good ? 2 : (ok && v === ok ? 1 : 0); };
+  add("slide", "smooth", "slight drag"); add("rock", "no", "a little"); add("sweep", "smooth"); add("heat", "cool", "warm"); add("hold", "yes");
+  return n ? s / (2 * n) : null;
+}
+function paint() {
+  for (const c of ["old", "new"]) {
+    const a = parseFloat(st[`${c}_ld`]), b = parseFloat(st[`${c}_lu`]);
+    document.getElementById("sw_" + c).textContent = isNaN(a) || isNaN(b) ? "—" : `${b - a}° (expect ≈ 34°)`;
+  }
+  const so = score("old"), sn = score("new"), V = document.getElementById("verdict");
+  if (so === null || sn === null) { V.textContent = "Fill both columns: the better carriage shows up here."; return; }
+  const hot = c => st[`${c}_heat`] === "too hot";
+  if (hot("old") && hot("new")) { V.innerHTML = '<b class="stop">Both too hot:</b> check the horn angle (link nearly vertical?) and the servo with the horn off. Send me the table.'; return; }
+  const pick = sn >= so ? "new" : "old";
+  V.innerHTML = `Better so far: <b>${pick === "new" ? "new carriage (plate i)" : "old carriage"}</b> (${Math.round(Math.max(so, sn) * 100)} % vs ${Math.round(Math.min(so, sn) * 100)} %)` + (sn === so ? ", a tie: use the new one, it is stronger." : ".");
+}
+document.addEventListener("input", e => {
+  const id = e.target.dataset.id, k = e.target.dataset.k;
+  if (id) { st[id] = e.target.value; save(); paint(); }
+  if (k) { st["chk_" + k] = e.target.checked; save(); }
+});
+document.querySelectorAll("input[data-k]").forEach(i => { i.checked = !!st["chk_" + i.dataset.k]; });
+document.getElementById("copy").onclick = async () => {
+  const lines = ["Lift bench (horn hole 17.4 mm): check | old | new"];
+  for (const [k, label] of ROWS) lines.push(`${label} | ${st["old_" + k] || "-"} | ${st["new_" + k] || "-"}`);
+  lines.push(`Swing | ${document.getElementById("sw_old").textContent} | ${document.getElementById("sw_new").textContent}`);
+  try { await navigator.clipboard.writeText(lines.join("\n")); document.getElementById("copy").textContent = "Copied ✔"; } catch (e) {}
+};
+document.getElementById("clear").onclick = () => { if (confirm("Clear the whole record?")) { st = {}; save(); location.reload(); } };
+paint();
+</script>
+</body>
+</html>
