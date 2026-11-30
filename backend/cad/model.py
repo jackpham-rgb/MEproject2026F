@@ -446,9 +446,13 @@ def build_parts():
     spine = spine.cut(box(-8, 8, -25, -17, tz1 + 12, tz1 + 50))                          # cable window
     # lift-servo bracket: frame behind the servo tabs (servo body x 2.8..25.5, tabs at x 7.1..9.6)
     ltx, lty, ltz = p["lift_servo_tip"]
-    brk = box(9.6, 13.6, -18, 0.1, ltz - 22, ltz + 11).cut(box(9, 14, -12.4, 0.4, ltz - 16.85 - 0.3, ltz + 5.95 + 0.3))
+    # 2026-11-30: the 4 mm bracket's top bar bent (it's a cantilever from the spine wall, printed with its layers across it):
+    # now 8 mm thick (x 9.6..17.6, ~8x stiffer in bending), both bars taller, and a gusset where it meets the spine wall.
+    # Still open at the front (the carriage passes 2 mm in front of it) so the servo slides in from the left, plug first.
+    brk = box(9.6, 17.6, -18, 0.1, ltz - 24, ltz + 11.8).cut(box(9, 18, -12.4, 0.4, ltz - 16.85 - 0.3, ltz + 5.95 + 0.3))
+    brk = brk.union(box(17.6, 21.0, -18, -14.5, ltz - 24, ltz + 11.8))                     # root gusset (clear of the servo body, y > -12.2)
     for hz in (ltz - (MICRO_HOLES_X - 13.75), ltz - (MICRO_HOLES_X + 13.75)):      # servo tab screws (M2)
-        brk = brk.cut(cyl_dir((9, -6, hz), (1, 0, 0), 0.85, 6))
+        brk = brk.cut(cyl_dir((9, -6, hz), (1, 0, 0), 0.85, 10))
     spine = spine.union(brk)
     add("spine", "turret", spine, "PETG", note="Back spine of the column + lift-servo bracket. 2x #6-32x1/2 into the "
         "turret plate, top cap screws thread into its top. Lift servo: 2 servo-bag screws.")

@@ -38,7 +38,7 @@ ENGINEERING CHECKS: 55 checks, 55 PASS, 0 FAIL
    Strength   LM6UU load vs static rating 206 N (EST)                    1.31 N                         ≤ 50 N                   PASS
    Function   carriage cannot jam on the rods (LM6UU, drawer rule)       0.010                          ≤ 0.5                    PASS
    Strength   turret plate at the hub (2× dynamic)                       0.40 MPa                       ≤ 20 MPa                 PASS
-   Strength   6807 bearing: load vs static rating (EST 3.5 kN)           5.2 N + 145 N·mm               ≤ 10 % of rating         PASS
+   Strength   6807 bearing: load vs static rating (EST 3.5 kN)           5.2 N + 144 N·mm               ≤ 10 % of rating         PASS
    Strength   lift link: buckling load / max link force                  734×                           ≥ 10×                    PASS
    Strength   SG90 horn screws: pilot-wall bearing at stall              2.05 MPa                       ≤ 20 MPa                 PASS
    Strength   #6/#8 screws in PETG: pull-out / worst load                615 N vs 19 N                  ≥ 10×                    PASS
