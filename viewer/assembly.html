@@ -121,7 +121,7 @@ ul{margin:4px 0;padding-left:18px} li{margin:2px 0}
 const $ = id => document.getElementById(id);
 let D;
 const DATA = new URLSearchParams(location.search).get("data");
-const FILES = ["planb", "fixes", "redesign", "hybrid", "hybrid_build", "original", "planc", "plane", "a3", "plang", "final"];
+const FILES = ["planb", "fixes", "redesign", "hybrid", "hybrid_build", "original", "planc", "plane", "a3", "plang", "final", "lift"];
 const PLANB = DATA === "planb", FIXES = DATA === "fixes", REDES = DATA === "redesign", HYB = DATA === "hybrid", HYBB = DATA === "hybrid_build";
 try { D = await (await fetch(`data/${FILES.includes(DATA) ? DATA : "assembly"}.json`)).json(); }
 catch (e) { $("loading").textContent = "Couldn't load data/assembly.json. Open this page from the project website (or a local web server), not as a file."; return; }
@@ -129,10 +129,10 @@ $("loading").remove();
 if (D.title) { document.title = D.title; document.querySelector("#steps h1").textContent = D.title; }
 const other = document.querySelector("#steps .sub");
 // tabs: 1 original parts, 2 fixed (default), 3-7 plans B-F
-const TABS = [["final", "★ Build now (i + o)", ["final"]], ["original", "1 · Original", ["original"]], ["", "2 · Fixed", ["", null, "fixes"]], ["redesign", "3 · Plan F (A2)", ["redesign"]],
+const TABS = [["final", "★ Build now (i + o)", ["final"]], ["lift", "▲ Lift test", ["lift"]], ["original", "1 · Original", ["original"]], ["", "2 · Fixed", ["", null, "fixes"]], ["redesign", "3 · Plan F (A2)", ["redesign"]],
   ["a3", "4 · A3 (reuse)", ["a3"]], ["planb", "5 · Plan B", ["planb"]], ["planc", "6 · Plan C", ["planc"]],
   ["hybrid_build", "7 · Plan D", ["hybrid_build", "hybrid"]], ["plane", "8 · Plan E", ["plane"]], ["plang", "9 · Plan G", ["plang"]]];
-const TIPS = { final: "Your parts + plates i and o, in the order to build them", original: "The parts you already printed: the original guide + how to make them work", "": "After the fixes: what changed, how it works, how to build it",
+const TIPS = { final: "Your parts + plates i and o, in the order to build them", lift: "Only the lift column: assemble it and test it with each carriage", original: "The parts you already printed: the original guide + how to make them work", "": "After the fixes: what changed, how it works, how to build it",
   planb: "No printer: home materials + the parts you already have", planc: "Before 3D printers: plywood, aluminium, a shop",
   hybrid_build: "Printer + hardware-store metal (realistic hybrid)", plane: "Online designs + engineering advice, DUM-E style",
   redesign: "A2: redesigned from scratch for the least print time", a3: "A3: A2's idea on the parts you already printed (one new print)",
@@ -195,7 +195,7 @@ if (!FILES.includes(DATA)) fetch("data/fixes_summary.json").then(r => r.json()).
 // ---------------- step list
 const LV = D.levels;
 const steps = [{ n: 0, title: D.fixes ? "What changed, and why" : D.redesign || D.hybrid || D.planc || D.plane || D.a3 || D.plang ? "The idea, and what it saves" : D.original ? "Before you start: known problems" : "Before you start", level: null, new: [], show: Object.keys(owners).filter(n => n !== "test_can" && !n.startsWith("old_")).concat(["test_can"]), screws: [], glue: [] },
-  ...(D.final ? [{ n: "R", title: "Last checks: lift horn angle + servo heat", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }] :
+  ...(D.final || D.lift ? [{ n: "R", title: "Last checks: lift horn angle + servo heat", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }] :
     D.planb || D.fixes || D.redesign || D.hybrid || D.hybrid_build || D.planc || D.plane || D.a3 || D.plang ? [] : [{ n: "M", title: "Measure first: CAD vs real (calipers)", measure: true, level: null, new: [], show: [], screws: [], glue: [] },
       { n: "R", title: "Last checks: lift horn angle + servo heat", remeasure: true, level: null, new: [], show: [], screws: [], glue: [] }]), ...D.steps,
   ...(D.motion ? [{ n: "▶", title: "Watch it run: the whole movement", run: true, level: null, new: [],
@@ -475,6 +475,17 @@ function renderInfo(s) {
         <div class="box fit"><h3>Print first</h3>The 1:1 cutting templates: <a href="../docs/planb_templates.pdf">docs/planb_templates.pdf</a> (3 pages, print at 100 %, check the 50 mm bar).</div>
         <div class="box"><h3>Shopping</h3><ul>${D.while_waiting.map(t => `<li>${t}</li>`).join("")}</ul></div>
         <div class="box"><h3>Column</h3>Build the column exactly as in the <a href="assembly.html">main guide</a>, steps 1–15; step 8 here drops it onto the wooden base.</div>`;
+      return;
+    }
+    if (D.lift) {
+      I.innerHTML = `<div class="head"><span class="big">▲</span><h2>Lift test: the lift column only</h2></div>
+        <p>${D.steps.length} steps cut from the full build: no wrist, no claw, no electronics. The base and turret plate are already done. The crank goes on <b>last</b>, with the carriage resting on the rods.</p>
+        <div class="box fit"><h3>The numbers (your 17.4 mm horn hole)</h3><ul style="padding-left:18px;margin:4px 0">
+          <li>Horn <b>~20° below horizontal</b> at the bottom with link CA-304 (CA-303: 16°, CA-305: 24°); the link stands nearly vertical.</li>
+          <li><b>10 mm of lift ≈ 34° of servo swing</b> (the can flip needs ~6 mm). The knee locks at ~51° below: 30° of margin.</li>
+          <li>Torque needed ≈ 0.37 kg·cm: 18 % of the MG90S, 26 % of the LFD-01.</li></ul></div>
+        <div class="box"><h3>Two carriages</h3>Do steps 1–2 and 5–7 with the old carriage, then with the new one (plate i). Write the results on the <a href="lift_test.html#record">lift test page</a>, which also has the test steps and the old-vs-new table. Servo moves: the <a href="control.html">control panel</a>.</div>
+        <div class="box"><h3>Step R</h3>The two open checks: horn angle at the bottom and servo heat.</div>`;
       return;
     }
     if (D.final) {
