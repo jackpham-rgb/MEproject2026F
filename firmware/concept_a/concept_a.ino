@@ -26,13 +26,14 @@
 // ---------- Debug ----------
 #define PRINT_ANGLES  0     // 1 = print the 4 servo angles (open the Serial Plotter to see the smooth moves)
 
-// ---------- Servo angles (degrees). Find the real values by testing. ----------
-const int TURN_START  = 135;   // arm pointing at the start spot
-const int TURN_TARGET = 45;    // 90 degrees later, pointing at the target spot
+// ---------- Servo angles (degrees): RAW values measured on the robot with calibrate.ino + control.html ----------
+// Measured 2026-11-30: turntable + wrist. Lift + gripper: still the design defaults (servos being replaced).
+const int TURN_START  = 180;   // MEASURED: arm pointing at the start spot
+const int TURN_TARGET = 87;    // MEASURED: pointing at the target spot (93 deg of servo travel)
 const int LIFT_DOWN   = 30;    // gripper at can mid-height (2.41 in, Coke can)
 const int LIFT_UP     = 98;    // 68 deg swing: 0.62 in higher with the bagged horn's last hole (14 mm crank)
-const int WRIST_UP    = 0;     // can upright
-const int WRIST_FLIP  = 180;   // can upside down
+const int WRIST_UP    = 0;     // MEASURED: can upright
+const int WRIST_FLIP  = 169;   // MEASURED: can upside down
 const int GRIP_OPEN   = 20;
 const int GRIP_CLOSED = 95;    // just past where the pads touch the can
 const int GRIP_RELEASE = 70;   // at the target the gripper is upside down: open only ~25 deg so the
@@ -95,9 +96,10 @@ Step manualSteps[5];                       // built on the fly for laptop moves
 // safe range per servo, whichever way round the calibrated numbers are (a mirrored servo turns the other way)
 #define LO2(a, b) ((a) < (b) ? (a) : (b))
 #define HI2(a, b) ((a) > (b) ? (a) : (b))
-const int LIM[4][2] = {{LO2(TURN_TARGET, TURN_START) - 10, HI2(TURN_TARGET, TURN_START) + 10},
-                       {LO2(LIFT_DOWN, LIFT_UP) - 5, HI2(LIFT_DOWN, LIFT_UP) + 5}, {0, 180},
-                       {LO2(LO2(GRIP_OPEN, GRIP_CLOSED), GRIP_RELEASE) - 10, HI2(HI2(GRIP_OPEN, GRIP_CLOSED), GRIP_RELEASE) + 5}};
+#define C180(x) ((x) < 0 ? 0 : ((x) > 180 ? 180 : (x)))
+const int LIM[4][2] = {{C180(LO2(TURN_TARGET, TURN_START) - 10), C180(HI2(TURN_TARGET, TURN_START) + 10)},
+                       {C180(LO2(LIFT_DOWN, LIFT_UP) - 5), C180(HI2(LIFT_DOWN, LIFT_UP) + 5)}, {0, 180},
+                       {C180(LO2(LO2(GRIP_OPEN, GRIP_CLOSED), GRIP_RELEASE) - 10), C180(HI2(HI2(GRIP_OPEN, GRIP_CLOSED), GRIP_RELEASE) + 5)}};
 
 // ---------- helpers ----------
 float ease(float s) {                      // slow - fast - slow (minimum-jerk curve)

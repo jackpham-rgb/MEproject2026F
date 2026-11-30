@@ -122,7 +122,8 @@ if _os.environ.get("CA_NOMINAL_HOLES"):
     TOL.update(n6_clear=3.9, n6_pilot=2.9, n6_head=7.2, n8_clear=4.6, n8_pilot=3.5, servo_pilot=1.7, servo_run=2.4,
                rod_press=6.0, lm_press=12.15, run_bore=3.9, peg=2.8, bear_shaft=34.95, bear_housing=47.1)
 
-# Firmware angles (kept equal to firmware/concept_a/concept_a.ino)
+# Firmware angles: the DESIGN nominal mapping used by the CAD motion checks. The robot's real (raw, measured) servo
+# angles live in firmware/concept_a/concept_a.ino and firmware/CALIBRATION.md; they differ because each horn sits on its own tooth.
 FW = dict(TURN_START=135, TURN_TARGET=45, LIFT_DOWN=30, LIFT_UP=98, WRIST_UP=0, WRIST_FLIP=180,
           GRIP_OPEN=20, GRIP_CLOSED=95, GRIP_RELEASE=70)   # release opens only 25 deg (gripper is upside down there)
 

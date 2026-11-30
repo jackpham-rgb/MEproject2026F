@@ -84,17 +84,17 @@
 
 <script>
 const SERVOS = [
-  { k: "t", name: "Turntable", pin: "D9 · MG996R", lo: 0, hi: 180, home: 135, saves: [["ts", "TURN_START", "Start spot"], ["tt", "TURN_TARGET", "Target spot"]] },
+  { k: "t", name: "Turntable", pin: "D9 · MG996R", lo: 0, hi: 180, home: 180, saves: [["ts", "TURN_START", "Start spot"], ["tt", "TURN_TARGET", "Target spot"]] },
   { k: "l", name: "Lift", pin: "D10 · MG90S", lo: 20, hi: 100, home: 30, saves: [["ld", "LIFT_DOWN", "Down (resting)"], ["lu", "LIFT_UP", "Up"]] },
   { k: "w", name: "Wrist", pin: "D6 · MG90S", lo: 0, hi: 180, home: 0, saves: [["wu", "WRIST_UP", "Can upright"], ["wf", "WRIST_FLIP", "Can flipped"]] },
   { k: "g", name: "Gripper", pin: "D5 · SG90", lo: 0, hi: 180, home: 20, saves: [["go", "GRIP_OPEN", "Open"], ["gc", "GRIP_CLOSED", "Closed on can"], ["gr", "GRIP_RELEASE", "Release"]] },
 ];
-const DEFAULTS = { ts: 135, tt: 45, ld: 30, lu: 80, wu: 0, wf: 180, go: 20, gc: 95, gr: 70 };
+const DEFAULTS = { ts: 180, tt: 87, ld: 30, lu: 80, wu: 0, wf: 169, go: 20, gc: 95, gr: 70 };   // turn + wrist: MEASURED raw values 2026-11-30
 const KEY = "conceptA.control.saved.v1";
 let saved = { ...DEFAULTS };
 try { Object.assign(saved, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
-const now = { t: 135, l: 30, w: 0, g: 20 };
+const now = { t: 180, l: 30, w: 0, g: 20 };
 const $ = id => document.getElementById(id);
 
 // ---- build the four servo cards
