@@ -140,41 +140,45 @@ const ROOMS = [
 ];
 
 // ---------------- breadboard: the circuit's nets placed hole by hole (same data for the 2D mock-up and the 3D tray)
-// Board: mini 170 (17 columns x rows a-e | gap | f-j; each half-column of 5 holes is one node) + a power-rail strip
-// (+ row and - row, 25 holes each, from any half-size breadboard) clipped along its top edge.
-// Nets come from the circuit (EE/ltspice/concept_a.asc, docs/04_wiring.md): 5V8 (servo +), GND, D4..D13 signals.
+// Board: HALF-SIZE 400-point breadboard (82.5 x 54.6 mm, like the user's): rows 1-30, columns a-e | gap | f-j
+// (each half-row of 5 holes is one node), + / - rails down both long sides (25 holes each, in groups of 5).
+// Nets from the circuit (EE/ltspice/concept_a.asc, docs/04_wiring.md): 5V8 (servo +), GND, D4, D5, D6, D9, D10, D13.
 const BB = {
-  cols: 17, pitch: 2.54,
-  // 3D placement on the tray (mm): column 1 / row a at (x0, yA); rows go toward -y; rail strip above row a
-  x0: 11.7, yA: -90.0, gap: 2.54 * 2, railY: { "+": -80.0, "-": -83.6 }, railX0: 9.0, railN: 25, z: 12.6,
-  rows: "abcdefghij",
-  // what sits in which hole
+  rowsN: 30, cols: "abcdefghij", pitch: 2.54, railN: 25,
+  // 3D placement on the tray (mm): long side along y, row 1 nearest the base; board outline x 15.5..70.1, y -164..-81.5
+  cx: 42.8, y1: -86.0, z: 12.6, outline: [15.5, 70.1, -164.0, -81.5],
+  rails: { "L-": -20.3, "L+": -17.8, "+": 19.1, "-": 21.6 },          // x offset from the centre line
   parts: [
-    { id: "button", kind: "switch", holes: ["e11", "e13", "f11", "f13"], label: "START (straddles the gap)" },
-    { id: "led_r", kind: "resistor", holes: ["c15", "h15"], label: "220 Ω (bridges the gap)" },
-    { id: "led", kind: "led", holes: ["i15", "i16"], label: "LED: anode col 15, cathode col 16" },
-    { id: "cap", kind: "cap", holes: ["+5", "-5"], label: "1000 µF: + rail / − rail (stripe to −)" },
+    { id: "button", holes: ["e16", "f16", "e18", "f18"], label: "START button, straddles the gap (rows 16-18)" },
+    { id: "led_r", holes: ["c22", "h22"], label: "220 Ω resistor, bridges the gap (row 22)" },
+    { id: "led", holes: ["j22", "-18"], label: "LED: long leg (anode) j22, short leg (cathode) in the − rail" },
+    { id: "cap", holes: ["+23", "-23"], label: "1000 µF capacitor across the right rails (stripe to −)" },
   ],
-  // wires: [net, from, to, colour]  (hole names: a1..j17, +1..+25, -1..-25, or a pin / terminal name)
+  // [net, from, to, colour]   holes: a1..j30, +1..+25 / -1..-25 (right rails), or a terminal / pin name
   wires: [
     ["5V8", "buck OUT+", "+1", "r"], ["GND", "buck OUT−", "-1", "k"],
-    ["5V8", "lift red", "+9", "r"], ["GND", "lift brown", "-9", "b"], ["D10", "lift orange", "a2", "o"],
-    ["5V8", "wrist red", "+12", "r"], ["GND", "wrist brown", "-12", "b"], ["D6", "wrist orange", "a4", "o"],
-    ["5V8", "gripper red", "+15", "r"], ["GND", "gripper brown", "-15", "b"], ["D5", "gripper orange", "a6", "o"],
-    ["D9", "turntable orange", "a8", "o"],
-    ["D10", "b2", "Uno D10", "o"], ["D6", "b4", "Uno D6", "o"], ["D5", "b6", "Uno D5", "o"], ["D9", "b8", "Uno D9", "o"],
-    ["D4", "a11", "Uno D4", "g"], ["GND", "j13", "-20", "k"],
-    ["D13", "a15", "Uno D13", "y"], ["GND", "j16", "-22", "k"],
-    ["GND", "-24", "Uno GND", "k"],
+    ["5V8", "lift red", "+3", "r"], ["GND", "lift brown", "-3", "b"], ["D10", "lift orange", "a3", "o"],
+    ["5V8", "wrist red", "+6", "r"], ["GND", "wrist brown", "-6", "b"], ["D6", "wrist orange", "a6", "o"],
+    ["5V8", "gripper red", "+9", "r"], ["GND", "gripper brown", "-9", "b"], ["D5", "gripper orange", "a9", "o"],
+    ["D9", "turntable orange", "a12", "o"],
+    ["D10", "b3", "Uno D10", "o"], ["D6", "b6", "Uno D6", "o"], ["D5", "b9", "Uno D5", "o"], ["D9", "b12", "Uno D9", "o"],
+    ["D4", "a16", "Uno D4", "g"], ["GND", "j18", "-15", "k"],
+    ["D13", "a22", "Uno D13", "y"],
+    ["GND", "-25", "Uno GND", "k"],
   ],
   notes: [
-    "The MG996R's red / brown go to the buck OUT terminals, not the breadboard (2.5 A stall > ~1 A per contact). Only its orange signal comes here (a8).",
-    "No 5 V from the Arduino anywhere on this board: the + rail is the servo supply (5.8 V) only. Only GND is shared.",
-    "Each signal has its own column: the servo's orange in row a, the jumper to the Uno in row b (same column = connected).",
+    "Right-hand rails = servo power: + is 5.8 V from the buck, − is GND. Nothing from the Arduino's 5 V goes on this board; only GND is shared (−25 → Uno GND).",
+    "One row per servo signal on the left half: the servo's orange in column a, the jumper to the Uno in column b (same half-row = connected).",
+    "The MG996R's red / brown go to the buck OUT terminals, not the breadboard (2.5 A stall > ~1 A per contact). Only its orange signal comes here (a12).",
+    "START straddles the gap so its two sides are separate nodes: D4 on row 16 (left), GND on row 18 (right → − rail).",
+    "LED chain: D13 → a22 → 220 Ω across the gap → row 22 right half → LED → − rail. The left rails are spare.",
   ],
 };
 function bbHole(h) {                       // hole name -> 3D position on the tray (x, y, z)
-  if (h[0] === "+" || h[0] === "-") return [BB.railX0 + (+h.slice(1) - 1) * BB.pitch, BB.railY[h[0]], BB.z];
-  const r = BB.rows.indexOf(h[0]), c = +h.slice(1);
-  return [BB.x0 + (c - 1) * BB.pitch, BB.yA - r * BB.pitch - (r >= 5 ? BB.gap : 0), BB.z];
+  const P = BB.pitch;
+  if (/^(L?[+-])\d+$/.test(h)) { const m = h.match(/^(L?[+-])(\d+)$/), k = +m[2], row = k + Math.floor((k - 1) / 5);   // groups of 5, one row gap
+    return [BB.cx + BB.rails[m[1]], BB.y1 - (row - 1) * P * 30 / 29, BB.z]; }
+  const ci = BB.cols.indexOf(h[0]), row = +h.slice(1);
+  const dx = ci < 5 ? -3.81 - (4 - ci) * P : 3.81 + (ci - 5) * P;
+  return [BB.cx + dx, BB.y1 - (row - 1) * P, BB.z];
 }
