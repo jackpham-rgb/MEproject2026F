@@ -70,7 +70,7 @@
           <li><button class="cmd" data-a="90">Go 90</button> moves to the middle and <b>stops</b></li>
           <li><button class="cmd" data-a="30">Go 30</button> turns ~60° one way, stops</li>
           <li><button class="cmd" data-a="150">Go 150</button> turns ~120° the other way, stops</li>
-          <li><button class="cmd" id="bSteps">+5 × 4</button> four small steps, same direction</li>
+          <li><button class="cmd" id="bSteps">+5 × 4</button> four separate 5° steps, 1.5 s apart, same direction (20° in all)</li>
           <li><button class="cmd" data-a="90">Go 90</button> then hold the horn gently: pushes back firmly, quiet when you let go</li>
           <li>Wait 8 s (it goes limp by itself), wait ~1 min in all, touch the case</li>
         </ol>
@@ -177,7 +177,9 @@ if (!("serial" in navigator)) { $("stat").innerHTML = '<b style="color:var(--bad
 $("bConn").onclick = connect;
 $("bLimp").onclick = () => send("x");
 document.querySelectorAll(".cmd[data-a]").forEach(b => b.onclick = () => send(`${ch()} ${b.dataset.a}`));
-$("bSteps").onclick = async () => { for (let i = 0; i < 4; i++) await send(`${ch()}++`); };
+$("bSteps").onclick = () => {                     // one +5 step every 1.5 s, so each step is a separate visible move
+  for (let i = 0; i < 4; i++) setTimeout(() => { send(`${ch()}++`); log(`  step ${i + 1} of 4`); }, i * 1500);
+};
 $("bAuto").onclick = () => { [90, 30, 150, 90].forEach((a, i) => setTimeout(() => send(`${ch()} ${a}`), i * 2000 + (i ? 3000 : 0))); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && on) send("x"); });
 
