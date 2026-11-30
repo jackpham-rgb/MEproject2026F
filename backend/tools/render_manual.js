@@ -11,7 +11,10 @@ const OUT = path.join(ROOT, "docs/manual"); fs.mkdirSync(OUT, { recursive: true 
 const mesh = JSON.parse(fs.readFileSync(path.join(ROOT, "backend/cad/build/viewer_mesh.json"), "utf8"));
 const steps = JSON.parse(fs.readFileSync(path.join(ROOT, "backend/cad/build/manual_steps.json"), "utf8")).steps;
 // realistic meshes per owner (backend/cad/visual.py): printed parts = the CAD, bought parts as they look, screws, glue
-const ASM = JSON.parse(fs.readFileSync(path.join(ROOT, "viewer/data/assembly.json"), "utf8"));
+// the assembly-step data was retired with the old 3D build guide; read it from the archive if it's not in viewer/data
+// inputs retired with the old build guide / print docs live in archive/retired_2026-11-30/: fall back to them
+const SRC = f => { const a = path.join(ROOT, f), b = path.join(ROOT, "archive/retired_2026-11-30", f); return fs.existsSync(a) || !fs.existsSync(b) ? a : b; };
+const ASM = JSON.parse(fs.readFileSync(SRC("viewer/data/assembly.json"), "utf8"));
 const parts = {}; for (const m of ASM.meshes) (parts[m.owner] = parts[m.owner] || []).push(m);
 const ASTEP = Object.fromEntries(ASM.steps.map(s => [s.n, s]));
 const SCREW = Object.fromEntries(ASM.screws.map(s => [s.name, s]));
@@ -216,13 +219,13 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   .ebody p{margin:0 0 2mm}.li{margin:0 0 1.5mm}.sec{position:absolute;right:14mm;top:10mm;font:700 16px Helvetica,Arial,sans-serif;border:2.4px solid #000;border-radius:2mm;padding:1mm 3mm}
   td,th{border:1.4px solid #000;padding:1.2mm 2mm;text-align:left}th{background:#e8e8e8}`;
   const img = f => `data:image/png;base64,${fs.readFileSync(path.join(OUT, f)).toString("base64")}`;
-  const imgAny = f => `data:image/png;base64,${fs.readFileSync(path.join(ROOT, f)).toString("base64")}`;
+  const imgAny = f => `data:image/png;base64,${fs.readFileSync(SRC(f)).toString("base64")}`;
 
   // ---- markdown (tables, paragraphs, lists) from the source docs, so the manual never drifts from them
   const inline = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
     .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
   const mdSection = (file, heading, tablesOnly) => {
-    const lines = fs.readFileSync(path.join(ROOT, file), "utf8").split("\n");
+    const lines = fs.readFileSync(SRC(file), "utf8").split("\n");
     const i0 = lines.findIndex(l => l.startsWith("## ") && l.includes(heading));
     if (i0 < 0) throw new Error(`${file}: no section "${heading}"`);
     let i = i0 + 1, out = "", tbl = [];
@@ -289,7 +292,7 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     `<h2 style="margin-top:6mm">Then: PART P, printing, and PART M, the mechanics</h2><p>Print plates A–E with the settings on the next page, fix up the fits, then follow steps 1–${steps.length}. Keep the bench-test wiring: it moves into the tray in step ${steps.length - 2}.</p>`);
   // ---------------- PART P: economy printing (only the quality each part needs) + fix-up
   {
-    const E = JSON.parse(fs.readFileSync(path.join(ROOT, "cad/print/settings/economy_plates.json"), "utf8"));
+    const E = JSON.parse(fs.readFileSync(SRC("cad/print/settings/economy_plates.json"), "utf8"));
     const md = t => inline(t);
     H += ePage("P0", "PrusaSlicer: where to find everything (quick map)",
       `<div style="display:grid;grid-template-columns:0.9fr 1.25fr;gap:6mm">
@@ -334,11 +337,11 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   }
   // ---------------- MEASURE FIRST: CAD vs real, before PART M step 1 (from docs/17_tolerance_recheck.md)
   H += ePage("M0", "Measure first: CAD file vs real part (calipers)", mdSection("docs/17_tolerance_recheck.md", "How to measure") +
-  `<div style="margin:4mm 0 0">${fs.readFileSync(path.join(ROOT, "docs/manual/measure_90.svg"), "utf8")}</div>`);
+  `<div style="margin:4mm 0 0">${fs.readFileSync(SRC("docs/manual/measure_90.svg"), "utf8")}</div>`);
   // measurement cards: picture of the feature (viewer/data/measure/<row>.png, from backend/tools/measure_pictures.py)
   // + CAD value + boxes to write in; rows parsed from docs/17 so the sheet never drifts from it
   const mRows = (() => { const out = []; let sec = null, hdr = null;
-    for (const l of fs.readFileSync(path.join(ROOT, "docs/17_tolerance_recheck.md"), "utf8").split("\n")) {
+    for (const l of fs.readFileSync(SRC("docs/17_tolerance_recheck.md"), "utf8").split("\n")) {
       if (l.startsWith("## ")) { sec = /^## ([ABC])\./.test(l) ? l.slice(3, 4) : null; hdr = null; continue; }
       if (!sec || !l.startsWith("|") || /^\|[\s|:-]+\|$/.test(l.trim())) continue;
       const c = l.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim().replace(/\*\*/g, ""));

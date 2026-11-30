@@ -34,6 +34,7 @@
   <h1>Design story: why it's built this way</h1>
   <p class="sub">Every part with the question behind it: <b>why this</b>, <b>why not the alternatives</b>, and what's worth knowing. The same cards open when you click a part on the <a href="robot.html">3D robot</a>.</p>
   <div class="big"><b>The idea in one line:</b> a turntable swings an arm 90°; the arm's carriage slides up a pair of rods; a wrist on the carriage rolls the can 180°; a geared claw holds it. One button runs it, an Arduino drives four servos, and two separate power paths keep the servos from disturbing the brain.</div>
+  <div class="big" style="margin-top:10px"><b>Design philosophy: repairable, replicable, easy to maintain.</b> Electronics are taped to the tray (breadboard, buck, 9 V battery, Uno), never glued; servos plug into jumpers; every servo cable carries a tape flag (<b>T</b> turntable, <b>L</b> lift, <b>W</b> wrist, <b>G</b> gripper) and a service card on the tray lists every connection. Printed parts come from repeatable print plates, the servo numbers from one calibration record. <a href="labels.html">Service card + labels ↗</a></div>
   <nav class="rooms" id="rooms"></nav>
   <div id="exhibits"></div>
   <h2 id="circuit">The circuit: design logic</h2>

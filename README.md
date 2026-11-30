@@ -1,4 +1,4 @@
-# ME 2331/L Project 2: Can-Inverting Robot
+# Can Flipping Robot Arm
 
 An Arduino Uno robot picks up an empty Coke can standing 5 in away, **turns it upside down and sets it
 down free-standing 90° around the robot**: grip → lift 0.6 in → wrist flips 180° → turntable turns 90° →

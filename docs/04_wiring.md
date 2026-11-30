@@ -99,3 +99,21 @@ through the spine with a loose loop for the 90° turn and the 15 mm lift.
 **Why a physical button?** The spec allows one start and then no human input. A button is one
 wire on one pin with nothing to pair or charge. An IR remote would add a receiver, a library and a
 battery, and stray IR could start it. A timer start couldn't be controlled at the demo.
+
+### Cable labels and tray (repairable, easy to maintain)
+
+The breadboard, buck converter, 9 V battery and Uno are **taped** to the tray (removable tape, no glue), so any of
+them lifts off and swaps. Each servo cable carries a **tape flag** at the breadboard end, and its orange signal
+jumper a small band with the same letter at the Uno end (the signal jumpers go straight to the Uno, so they can
+take a long way round). A **service card** with this table is taped next to the breadboard.
+Printable card + real-size flags: `viewer/labels.html`.
+
+| Tag | Servo | Signal (orange) | + (red) | − (brown) |
+|---|---|---|---|---|
+| **T** | Turntable MG996R | Uno **D9** | buck OUT+ | buck OUT− |
+| **L** | Lift MG90S | Uno **D10** | rail L+3 | rail L−3 |
+| **W** | Wrist MG90S | Uno **D6** | rail L+5 | rail L−5 |
+| **G** | Gripper SG90 | Uno **D5** | rail L+7 | rail L−7 |
+
+Bundle each servo's three wires loosely with tape; leave the loops at the turntable and spine free for the 90°
+turn and the lift.
