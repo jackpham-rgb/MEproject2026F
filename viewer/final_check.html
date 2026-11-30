@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Final Check</title>
+<title>Requirement Check</title>
 <style>
   :root { --bg:#f5f6f8; --card:#fff; --ink:#14181d; --muted:#5d6670; --line:#d9dde3; --acc:#2f72e0; --ok:#1f8a4c; --bad:#c40000; --warn:#a86a00; --tint:#eef3fd; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121417; --card:#1c1f24; --ink:#e8eaed; --muted:#9aa3ad; --line:#2e333a; --acc:#5b93f0; --ok:#3cbf73; --bad:#ff5a5a; --warn:#e0a030; --tint:#1d2633; } }
@@ -30,7 +30,7 @@
 </head>
 <body>
 <main>
-  <h1>Final check: recalibration + assignment requirements</h1>
+  <h1>Requirement check: recalibration + assignment requirements</h1>
   <p class="sub">Do it once at home and once at school after the drive. Ticks and numbers are saved in this browser. <a href="robot.html">3D robot ↗</a> · <a href="control.html">Calibrate ↗</a> · <a href="horn_setup.html">Horn setup ↗</a></p>
   <div class="sum"><div><b id="sDone">0/0</b><span>items done</span></div><div><b id="sPass">0</b><span>requirements passing</span></div><div><b id="sFail">0</b><span>failing</span></div><div><b id="sRate">—</b><span>success rate (trial runs)</span></div></div>
 
@@ -71,7 +71,7 @@ const CAL = [
   "Copy the 9 lines (control page) and paste them over the same lines at the top of concept_a.ino",
 ];
 const FLASH = [
-  "Upload firmware/concept_a/concept_a.ino (Board: Arduino Uno)",
+  "Upload the run program, firmware/concept_a/concept_a.ino (Board: Arduino Uno)",
   "Serial Monitor 9600 (optional): it prints the 9 numbers at boot: they match the control page",
   "Unplug the laptop (or keep it), 9 V battery on the Arduino if unplugged",
   "Press START once: full sequence. Remove the can, press again: goes home",
@@ -143,7 +143,7 @@ function paint() {
   $("rep").textContent = report();
 }
 function report() {
-  const L = ["# Final check", `Date: ${new Date().toLocaleString()}`, "", "## Checklists"];
+  const L = ["# Requirement check", `Date: ${new Date().toLocaleString()}`, "", "## Checklists"];
   [["Before power", "pre", PRE], ["Recalibration", "cal", CAL], ["Flash", "flash", FLASH]].forEach(([h, id, list]) => { L.push(`**${h}**`); list.forEach((t, i) => L.push(`- [${st[id + i] ? "x" : " "}] ${t}`)); });
   L.push("", "## Requirements", "| ID | Requirement | Measured | Target | Status |", "|---|---|---|---|---|");
   for (const [id, txt, , , tgt] of REQ) { const s = status(id); L.push(`| ${id} | ${txt} | ${st["r_" + id] || "-"} | ${tgt} | ${s === null ? "-" : s ? "PASS" : "FAIL"} |`); }
@@ -155,7 +155,7 @@ function report() {
 }
 document.addEventListener("input", e => { const k = e.target.dataset.k; if (!k) return; st[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; save(); paint(); });
 $("bCopy").onclick = async () => { try { await navigator.clipboard.writeText(report()); $("bCopy").textContent = "Copied ✔"; } catch (e) {} };
-$("bDl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([report()], { type: "text/markdown" })); a.download = `final_check_${new Date().toISOString().slice(0, 10)}.md`; a.click(); };
+$("bDl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([report()], { type: "text/markdown" })); a.download = `requirement_check_${new Date().toISOString().slice(0, 10)}.md`; a.click(); };
 $("bClr").onclick = () => { if (confirm("Clear every tick and number?")) { st = {}; save(); location.reload(); } };
 paint();
 </script>

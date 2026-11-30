@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Can Flipper 3D</title>
-<meta name="description" content="Concept A can flipper as built: 3D model with every cable, the one-button sequence animated, and a museum card for every part.">
+<title>Can-Inverting Robot 3D</title>
+<meta name="description" content="Can-inverting robot: 3D model with every cable, the one-button sequence animated, and a museum card for every part.">
 <style>
 :root{--ground:#eef1f4;--panel:#fff;--ink:#14181d;--muted:#56606c;--line:#cfd6de;--accent:#2f6fdb;--ok:#1f7a45;--bad:#c40000;--tint:#eef3fd;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#101317;--panel:#181c22;--ink:#e8ecf1;--muted:#9aa4b1;--line:#2c333c;--accent:#6b9cf0;--ok:#5fd08e;--bad:#ff5a5a;--tint:#1d2633;color-scheme:dark}}
@@ -52,9 +52,9 @@ nav a{display:inline-block;margin:0 6px 6px 0}
     <div id="phase"><b id="phTitle">Home</b><span id="phJoints"></span></div>
   </div>
   <aside id="side">
-    <h1>Can flipper, as built</h1>
+    <h1>Can-Inverting Robot</h1>
     <p class="sub"><b>Hover</b> a part to see its name, <b>click</b> it: its full story opens in its own tab (the animation keeps running here). Every cable is drawn and moves with the robot.</p>
-    <nav><a class="btn" href="design.html">Design story ↗</a><a class="btn" href="breadboard.html">Breadboard layout ↗</a><a class="btn" href="control.html">Calibrate / new can ↗</a><a class="btn" href="final_check.html">Final check ↗</a><a class="btn" href="horn_setup.html">Horn setup ↗</a></nav>
+    <nav><a class="btn" href="design.html">Design story ↗</a><a class="btn" href="breadboard.html">Breadboard layout ↗</a><a class="btn" href="control.html">Calibrate / new can ↗</a><a class="btn" href="final_check.html">Requirement check ↗</a><a class="btn" href="horn_setup.html">Horn setup ↗</a></nav>
     <div id="exhibit"><h3>Click any part</h3><p class="what">The arm, a servo, a cable, the battery, the breadboard…</p></div>
 
     <h2>Wiring</h2>
@@ -124,7 +124,7 @@ function showCard(n) {
 }
 
 // ---------------- parts (same meshes as the old build guide), grouped by motion group
-const HIDE = new Set(["start_button", "status_led", "ballast", "mini_breadboard", "capacitor_1000uF", "arduino_uno"]);   // re-drawn hole by hole below
+const HIDE = new Set(["start_button", "status_led", "ballast", "mini_breadboard", "capacitor_1000uF", "arduino_uno", "buck_XL4015"]);   // re-drawn hole by hole below
 const owners = {}, pickables = [];
 for (const m of D.meshes) {
   if (HIDE.has(m.owner) || m.owner.startsWith("glue")) continue;
@@ -200,22 +200,29 @@ const PPIN = { IOREF: 30.48, RESET: 33.02, "3V3": 35.56, "5V": 38.1, GND1: 40.64
   for (const [x, y, c] of [[24.5, 37, 0x33ff66], [24.5, 41.5, 0xffaa00], [24.5, 39.2, 0xffcc00], [27, 39.2, 0xffcc00]]) part(1.6, 0.9, 0.7, c, x, y, UZ + UT, { emissive: c, emissiveIntensity: .25 });
 }
 // Uno pin tops (where a male jumper goes in)
-const unoPin = n => { const [X, Y] = n in DPIN ? U(DPIN[n], 50.8) : U(PPIN[n === "GND" ? "GND1" : n], 2.54); return new THREE.Vector3(X, Y, UZ + UT + 8.5); };
+const unoPin = n => { const [X, Y] = n in DPIN ? U(DPIN[n], 50.8) : U(PPIN[n.startsWith("GND") ? "GND1" : n], 2.54); return new THREE.Vector3(X, Y, UZ + UT + 8.5); };
 // status LED + 220 Ω straight in the Uno's header (D13 and the GND next to it): no jumper, no breadboard
 { const [rx, ry] = U(DPIN.D13, 50.8), [gx, gy] = U(DPIN.GND, 50.8), top = UZ + UT + 8.5;
   const r = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 6, 12), mat(0xd8c39a)); r.rotation.x = Math.PI / 2; r.position.set(rx, ry, top + 5); addPart(r, "led");
   boxM(0.4, 0.4, 2, 0xaaaaaa, rx, ry, top, "led"); boxM(0.4, 0.4, 2, 0xaaaaaa, gx, gy, top, "led");
   const led = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 12), mat(0xffd400, { emissive: 0x332a00 })); led.position.set((rx + gx) / 2, ry, top + 10); addPart(led, "led");
   boxM(Math.abs(rx - gx) + 0.4, 0.4, 0.4, 0xaaaaaa, (rx + gx) / 2, ry, top + 8, "led"); }
-// buck moved to the strip behind the Uno (real size 54 x 23), so the half-size breadboard fits beside the Uno
-if (owners.buck_XL4015) owners.buck_XL4015.group.position.set(-78, 45, 0);
-// 9 V battery (Arduino supply): standing on its side between the Uno and the breadboard (48.5 x 26.5 x 17.5)
-boxM(17.5, 48.5, 26.5, 0x2a2f3a, 6.25, -136, 4, "battery");
-boxM(17.6, 30, 0.4, 0xf2c94c, 6.25, -140, 30.5, "battery");
-for (const dx of [-4, 4]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3, 12), mat(0xc0c0c0, { metalness: .6 })); t.rotation.x = Math.PI / 2; t.position.set(6.25 + dx, -159, 31.5); addPart(t, "battery"); }
+// buck (XL4015, 54 x 23 mm) standing on its edge between the Uno and the breadboard: OUT terminals ~2 cm from the power rails
+{ const bx = 4, y0 = -158, y1 = -104, z0 = 4, z1 = 27;
+  boxM(1.6, y1 - y0, z1 - z0, 0x1d4fa0, bx, (y0 + y1) / 2, z0, "buck_XL4015");
+  const tor = new THREE.Mesh(new THREE.TorusGeometry(5.5, 2.6, 10, 24), mat(0xd9b400)); tor.rotation.y = Math.PI / 2; tor.position.set(bx + 3.5, -131, 15); addPart(tor, "buck_XL4015");
+  for (const [y, z] of [[-147, 12], [-117, 12]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 9, 18), mat(0x2b2b2b)); c.rotation.z = Math.PI / 2; c.position.set(bx + 5.3, y, z); addPart(c, "buck_XL4015"); }
+  boxM(5, 10, 8, 0x8a8f96, bx + 3.3, -138, 18, "buck_XL4015");                                       // heatsink on the XL4015 chip
+  for (const yc of [-154, -108]) { boxM(8, 10, 9, 0x2e7dd1, bx + 4.8, yc, 18, "buck_XL4015");          // screw terminals (IN at the front, OUT at the back)
+    for (const dy of [-2.5, 2.5]) { const sc = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 1, 12), mat(0xcccccc, { metalness: .6 })); sc.rotation.x = Math.PI / 2; sc.position.set(bx + 4.8, yc + dy, 27.5); addPart(sc, "buck_XL4015"); } }
+  boxM(4, 4, 4, 0x2a6ad6, bx + 3, -124, 22, "buck_XL4015"); }                                          // trim pot (set 5.8 V)
+// 9 V battery (Arduino supply): lying flat in the strip behind the Uno (48.5 x 26.5 x 17.5), clip end toward the Uno's jack side
+boxM(48.5, 26.5, 17.5, 0x2a2f3a, -46, -93, 4, "battery");
+boxM(30, 26.6, 0.4, 0xf2c94c, -42, -93, 21.5, "battery");
+for (const dy of [-4, 4]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3, 12), mat(0xc0c0c0, { metalness: .6 })); t.rotation.z = Math.PI / 2; t.position.set(-71.5, -93 + dy, 13); addPart(t, "battery"); }
 const label = (txt, x, y, z) => { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const k = c.getContext("2d"); k.font = "bold 34px system-ui"; k.fillStyle = dark ? "#e8ecf1" : "#14181d"; k.fillText(txt, 6, 44);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(28, 7, 1); s.position.set(x, y, z); ensure("fixed").add(s); return s; };
-const labels = [label("START", 38, -126, 28), label("LED", -44, -108, 36), label("9 V", 2, -136, 40), label("+5.8V | GND", 64, -78, 24), label("BUCK", -44, -92, 34)];
+const labels = [label("START", 38, -126, 28), label("LED", -44, -108, 36), label("9 V", -46, -93, 30), label("+5.8V | GND", 24, -76, 24), label("BUCK", 4, -131, 38)];
 
 // ---------------- kinematics
 function rotAbout(p, axis, deg) {
@@ -242,7 +249,7 @@ const DOWN = dx => [A("turret", dx, -27.5, 92), A("turret", dx * .8, -28.5, 80),
   A("fixed", -5 + dx * .3, -44, 54.5), A("fixed", -18 + dx * .3, -47, 55), A("fixed", -29 + dx * .25, -42, 55), A("fixed", -33.5 + dx * .2, -36, 53),             // gentle loop on the base top
   A("fixed", -34 + dx * .2, -34, 48), A("fixed", -33 + dx * .2, -36, 38),                                                                                          // down into the Ø14 hole
   A("fixed", -26 + dx * .3, -50, 24), A("fixed", -10 + dx * .4, -66, 16), A("fixed", dx * .6, -77, 15), A("fixed", dx * .6, -82, 17)];                           // inside the base → front exit
-const SIDE = sx => [A("turret", sx * 30, -10, 100), A("turret", sx * 27, -20, 99), A("turret", sx * 18, -26.5, 97), A("turret", sx * 8, -27.5, 95)];   // round the spine's side to its back, no kink
+const SIDE = sx => [A("turret", sx * 31, -10, 100), A("turret", sx * 30, -21, 99), A("turret", sx * 20, -27.5, 97), A("turret", sx * 8, -28, 95)];   // clears the spine sides (x ±25) and back face (y -24)   // round the spine's side to its back, no kink
 const holeP = h => H(h).add(new THREE.Vector3(0, 0, 0.5));
 const endP = e => typeof e !== "string" ? new THREE.Vector3(...e) : e.startsWith("Uno ") ? unoPin(e.slice(4)) : holeP(e);
 const servoLead = (name, pts, ends) => ["o", "r", "b"].map((c, i) => {
@@ -251,12 +258,12 @@ const servoLead = (name, pts, ends) => ["o", "r", "b"].map((c, i) => {
   const over = last.clone().lerp(end, .55).setZ(Math.max(last.z, end.z) + 6);          // one gentle arc to the end, then straight down into it
   return { name, col: c, r: 0.75, pts: p.concat([{ g: "fixed", p: over }, { g: "fixed", p: end.clone().setZ(end.z + 7) }, { g: "fixed", p: end }]) };
 });
-const BUCK = { "OUT+": [-22, -84, 21], "OUT−": [-18, -84, 21] };
-const lead = (n, pin) => ({ o: `Uno ${pin}`, r: `+${n}`, b: `-${n}` });
+const BUCK = { "OUT+": [8.8, -110.5, 27], "OUT−": [8.8, -105.5, 27], "IN+": [8.8, -156.5, 27], "IN−": [8.8, -151.5, 27] };
+const lead = (n, pin) => ({ o: `Uno ${pin}`, r: `L+${n}`, b: `L-${n}` });
 const CABLES = [
   ...servoLead("lift", [A("turret", 14, -12, 126), A("turret", 7, -13, 116), A("turret", 2, -16, 106), A("turret", 0, -22, 100), ...DOWN(0), A("fixed", 2, -86, 20)], lead(3, "D10")),
-  ...servoLead("wrist", [A("lift", 6, 34, 42), A("lift", 16, 24, 48), A("lift", 26, 10, 66), A("lift", 30, 0, 84), ...SIDE(1), ...DOWN(5), A("fixed", 5, -86, 20)], lead(5, "D6")),
-  ...servoLead("grip", [A("wrist", -28, 82, 104), A("wrist", -16, 72, 98), A("wrist", -6, 64, 82), A("lift", -12, 54, 84), A("lift", -24, 32, 92), A("lift", -30, 10, 98),
+  ...servoLead("wrist", [A("lift", 6, 34, 42), A("lift", 16, 24, 48), A("lift", 29, 12, 66), A("lift", 31, 0, 84), ...SIDE(1), ...DOWN(5), A("fixed", 5, -86, 20)], lead(5, "D6")),
+  ...servoLead("grip", [A("wrist", -28, 82, 104), A("wrist", -16, 72, 98), A("wrist", -6, 64, 82), A("lift", -12, 54, 84), A("lift", -29, 32, 92), A("lift", -31, 10, 98),
     ...SIDE(-1), ...DOWN(-5), A("fixed", -1, -86, 20)], lead(7, "D5")),
   ...servoLead("turn", [A("fixed", 0, -30, 28), A("fixed", 6, -50, 18), A("fixed", 10, -70, 14), A("fixed", 10, -80, 15), A("fixed", 8, -86, 20)], { o: "Uno D9", r: BUCK["OUT+"], b: BUCK["OUT−"] }),
   // breadboard → Uno jumpers and the buck → rail feeds, straight from the layout table
@@ -265,10 +272,10 @@ const CABLES = [
     const a = P(from), b = P(to), up = Math.max(a.z, b.z) + 6 + a.distanceTo(b) * 0.05;
     return { name: net, col: c, r: 0.6, pts: [a, a.clone().setZ(a.z + 4), a.clone().lerp(b, .25).setZ(up), a.clone().lerp(b, .75).setZ(up), b.clone().setZ(b.z + 4), b].map(p => ({ g: "fixed", p })) };
   }),
-  { name: "12V+", col: "r", r: 0.9, part: "dc_jack", pts: [A("fixed", 62, -158, 16), A("fixed", 72, -150, 26), A("fixed", 72, -79, 26), A("fixed", 0, -78.5, 26), A("fixed", -62, -84, 22)] },
-  { name: "12V-", col: "k", r: 0.9, part: "dc_jack", pts: [A("fixed", 66, -158, 16), A("fixed", 73.5, -150, 28), A("fixed", 73.5, -78, 28), A("fixed", 0, -77.5, 28), A("fixed", -66, -84, 22)] },
-  { name: "9V+", col: "r", r: 0.9, part: "battery", pts: [A("fixed", 2.25, -159, 33), A("fixed", 1, -164, 30), A("fixed", -30, -165.5, 26), A("fixed", -66, -165, 22), A("fixed", -78, -158, 17), A("fixed", -74, -155.5, 17)] },
-  { name: "9V-", col: "k", r: 0.9, part: "battery", pts: [A("fixed", 10.25, -159, 33), A("fixed", 9, -165, 31), A("fixed", -30, -166.5, 28), A("fixed", -67, -166, 23), A("fixed", -79, -157, 18), A("fixed", -74, -154, 17)] },
+  { name: "12V+", col: "r", r: 0.9, part: "dc_jack", pts: [A("fixed", 62, -161, 16), A("fixed", 58, -166, 24), A("fixed", 30, -166, 28), A("fixed", 12, -162, 32), A("fixed", 8.8, -156.5, 31), A("fixed", 8.8, -156.5, 27)] },
+  { name: "12V-", col: "k", r: 0.9, part: "dc_jack", pts: [A("fixed", 66, -161, 16), A("fixed", 62, -166.5, 25), A("fixed", 30, -166.5, 29.5), A("fixed", 13, -160, 33), A("fixed", 8.8, -151.5, 31), A("fixed", 8.8, -151.5, 27)] },
+  { name: "9V+", col: "r", r: 0.9, part: "battery", pts: [A("fixed", -73, -97, 13), A("fixed", -71.5, -104, 22), A("fixed", -71.5, -125, 26), A("fixed", -76, -146, 22), A("fixed", -80, -155.5, 17), A("fixed", -74, -155.5, 17)] },
+  { name: "9V-", col: "k", r: 0.9, part: "battery", pts: [A("fixed", -73, -89, 13), A("fixed", -70, -104, 24), A("fixed", -70, -125, 28), A("fixed", -75, -146, 24), A("fixed", -80, -154, 18), A("fixed", -74, -154, 17)] },
 ];
 const TIES = [A("turret", 0, -27.6, 90), A("turret", 0, -29, 76), A("fixed", 2, -82, 17)];
 const cableMeshes = CABLES.map(c => { const m = new THREE.Mesh(new THREE.BufferGeometry(), mat(COL[c.col], { roughness: .55 })); m.userData.part = c.part || "cable"; pickables.push(m); scene.add(m); return m; });

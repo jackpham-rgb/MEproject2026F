@@ -32,13 +32,13 @@ const INFO = {
   wrist_servo: { t: "Wrist servo: MG90S", what: "Signal D6, on the carriage", why: "Rolls the whole claw 180° about the can's centre line: upright → upside down (WRIST_UP 7 → WRIST_FLIP 180).",
     not: "Flipping with the turntable or a second arm would need far more parts; a 360° servo can't hold a position.", also: "Its lead has a loop over to the spine so the lift can move it." },
   wrist_horn: { t: "Wrist horn", what: "Cross horn, long arms cut to 11 mm", why: "Bolts the claw frame's flange to the wrist servo." },
-  gripper_frame_v2: { t: "Gripper frame v4", what: "Printed (plate u)", why: "Holds the gripper servo over the left finger and the axle for the right finger.",
-    not: "Frame v3's outer tab post snapped when its support was pried off: v4 grows both posts from solid ribs so no support is needed.", also: "The servo window is open to the front so servo + finger slide in as one unit." },
+  gripper_frame_v2: { t: "Gripper frame", what: "Printed", why: "Holds the gripper servo over the left finger and the axle for the right finger.",
+    not: "An earlier frame's outer tab post snapped when its support was pried off: this one grows both posts from solid ribs so no support is needed.", also: "The servo window is open to the front so servo + finger slide in as one unit." },
   gripper_servo_SG90: { t: "Gripper servo: SG90", what: "Signal D5", why: "The squeeze needed is tiny (~0.4 N per arm to hold an empty can): an SG90 is plenty and light.",
     not: "An MG90S is stronger than needed and more likely to dent the can; a solenoid can't hold a partial position for the release." },
   gripper_horn: { t: "Single-arm horn in the finger", what: "SG90 bag horn, whole", why: "Servo → finger → horn: the horn's own moulded teeth grip the spline, and the arm sits in a pocket in the left finger that carries the torque.",
-    not: "A printed spline socket (v2) didn't grip: the spline's 0.3 mm teeth are smaller than the printer can make." },
-  finger_L_v2: { t: "Left finger v4 (driven)", what: "Printed flat, deep 12-tooth gear", why: "Driven by the servo; its gear drives the right finger so both close together.",
+    not: "A printed spline socket (an earlier try) didn't grip: the spline's 0.3 mm teeth are smaller than the printer can make." },
+  finger_L_v2: { t: "Left finger (driven)", what: "Printed flat, deep 12-tooth gear", why: "Driven by the servo; its gear drives the right finger so both close together.",
     not: "Two servos (one per finger) would double the wiring and need synchronising; a single moving finger pushes the can off-centre." },
   finger_R_v2: { t: "Right finger (follower)", what: "Printed flat, deep gear, #6 axle", why: "Deep 3.4 mm teeth stay meshed even with play; the first shallow gears skipped.",
     not: "Rubber-band linkages: no fixed opening, can't be calibrated." },
@@ -50,7 +50,7 @@ const INFO = {
     not: "Electronics on top of the base would be inside the arm's sweep." },
   arduino_uno: { t: "Arduino Uno", what: "Runs concept_a.ino · powered by the 9 V battery on its barrel jack", why: "Required by the assignment (Uno or similar). The Servo library drives 4 servos from any pins. Pins: D9 turntable, D10 lift, D6 wrist, D5 gripper (servo signals plugged straight in), D4 button, D13 LED; D0/D1 left free for USB serial.",
     not: "A servo driver board (PCA9685) isn't needed for 4 servos; an ESP32 adds Wi-Fi nobody asked for.", also: "Calibration numbers are pasted into the code and flashed once: then it runs on the button alone." },
-  buck_XL4015: { t: "Buck converter (XL4015)", what: "12 V in → 5.8 V out, 5 A", why: "Steady 5.8 V for the servos even when they stall (SPICE: servos stay ≥ 5.5 V).",
+  buck_XL4015: { t: "Buck converter (XL4015)", what: "12 V in → 5.8 V out, 5 A · stands on its edge next to the power rails", why: "Steady 5.8 V for the servos even when they stall (SPICE: servos stay ≥ 5.5 V).",
     not: "A 5 V 4 A adapter direct scored 6/9 vs 7/9; AA packs and 9 V batteries sag under servo current. The LIZVOR set to 5.8 V works for testing, the buck is safer for the demo." },
   mini_breadboard: { t: "Breadboard + power rails", what: "Half-size 400-point (82.5 × 54.6 mm): rows 1–30, columns a–j, + / − rails on both sides", why: "Power only: + rail = 5.8 V, − rail = GND; each servo's red / brown jumper goes in the rails, the capacitor across them, and the START button is the one part in the middle. Signals skip the board and go straight to the Uno. 13 jumpers in all.",
     not: "A panel-mounted button was the first plan: on the breadboard it's one less part. A soldered perfboard is neater but can't be changed while calibrating.", also: "The MG996R's power skips the breadboard (2.5 A stall > ~1 A per contact): only its orange signal comes here." },
@@ -145,36 +145,36 @@ const ROOMS = [
 // Nets from the circuit (EE/ltspice/concept_a.asc, docs/04_wiring.md): 5V8 (servo +), GND, D4, D5, D6, D9, D10, D13.
 const BB = {
   rowsN: 30, cols: "abcdefghij", pitch: 2.54, railN: 25,
-  // 3D placement on the tray (mm): long side along y, row 1 nearest the base; board outline x 15.5..70.1, y -164..-81.5
+  // 3D placement on the tray (mm): long side along y, row 1 nearest the base; board outline x 15.5..70.1, y -164..-81.5; the L rails face the Uno + buck
   cx: 42.8, y1: -86.0, z: 12.6, outline: [15.5, 70.1, -164.0, -81.5],
   rails: { "L-": -20.3, "L+": -17.8, "+": 19.1, "-": 21.6 },          // x offset from the centre line
   parts: [
     { id: "button", holes: ["e16", "f16", "e18", "f18"], label: "START button, straddles the gap (rows 16-18)" },
-    { id: "cap", holes: ["+23", "-23"], label: "1000 µF capacitor across the right rails (stripe to −)" },
+    { id: "cap", holes: ["L+23", "L-23"], label: "1000 µF capacitor across the power rails (stripe to −)" },
   ],
   // [net, from, to, colour, how]   holes: a1..j30, +1..+25 / -1..-25 (right rails), or a terminal / pin name
   // Each servo plug is FEMALE: a male-to-male jumper goes into each of its 3 sockets (red → + rail, brown → − rail,
   // orange → its Uno pin). Only the START button uses the middle of the board. The LED + 220 Ω plug straight into the Uno.
   wires: [
-    ["5V8", "buck OUT+", "+1", "r", "wire in the screw terminal"], ["GND", "buck OUT−", "-1", "k", "wire in the screw terminal"],
-    ["5V8", "lift red", "+3", "r", "M-M jumper"], ["GND", "lift brown", "-3", "b", "M-M jumper"], ["D10", "lift orange", "Uno D10", "o", "M-M jumper"],
-    ["5V8", "wrist red", "+5", "r", "M-M jumper"], ["GND", "wrist brown", "-5", "b", "M-M jumper"], ["D6", "wrist orange", "Uno D6", "o", "M-M jumper"],
-    ["5V8", "gripper red", "+7", "r", "M-M jumper"], ["GND", "gripper brown", "-7", "b", "M-M jumper"], ["D5", "gripper orange", "Uno D5", "o", "M-M jumper"],
+    ["5V8", "buck OUT+", "L+1", "r", "short wire from the screw terminal"], ["GND", "buck OUT−", "L-1", "k", "short wire from the screw terminal"],
+    ["5V8", "lift red", "L+3", "r", "M-M jumper"], ["GND", "lift brown", "L-3", "b", "M-M jumper"], ["D10", "lift orange", "Uno D10", "o", "M-M jumper"],
+    ["5V8", "wrist red", "L+5", "r", "M-M jumper"], ["GND", "wrist brown", "L-5", "b", "M-M jumper"], ["D6", "wrist orange", "Uno D6", "o", "M-M jumper"],
+    ["5V8", "gripper red", "L+7", "r", "M-M jumper"], ["GND", "gripper brown", "L-7", "b", "M-M jumper"], ["D5", "gripper orange", "Uno D5", "o", "M-M jumper"],
     ["D9", "turntable orange", "Uno D9", "o", "M-M jumper"],
-    ["D4", "a16", "Uno D4", "g", "M-M jumper"], ["GND", "j18", "-15", "k", "M-M jumper"],
-    ["GND", "-25", "Uno GND", "k", "M-M jumper"],
+    ["D4", "a16", "Uno D4", "g", "M-M jumper"], ["GND", "a18", "L-15", "k", "M-M jumper"],
+    ["GND", "L-25", "Uno GND (power header)", "k", "M-M jumper"],
   ],
   offboard: [
     "LED + 220 Ω straight in the Uno's header: resistor leg in D13, LED long leg on the resistor, short leg in the GND next to D13 (they're neighbours): no jumper, no breadboard.",
     "Turntable MG996R red / brown → buck OUT+ / OUT− screw terminals (its lead is cut for this); only its orange gets a jumper (D9).",
-    "9 V battery snap → barrel plug in the Uno's jack.",
+    "9 V battery (lying flat behind the Uno) → snap → barrel plug in the Uno's jack.",
   ],
   notes: [
     "Fewest wires: 13 male-to-male jumpers in all (3 per small servo, 1 for the turntable signal, 2 for the button, 1 ground link) + 2 wires from the buck terminals.",
     "Each servo's plug is female, so a male-to-male jumper goes into each socket: red → + rail, brown → − rail, orange → straight to its Uno pin (D10 lift, D6 wrist, D5 gripper, D9 turntable).",
-    "The rails do the power: right + rail = 5.8 V from the buck, right − rail = GND. Nothing from the Arduino's 5 V goes on the board; only GND is shared (−25 → Uno GND).",
-    "Only the START button uses the middle: it straddles the gap, D4 on row 16, GND on row 18 → − rail.",
-    "The MG996R's red / brown go to the buck terminals (2.5 A stall > ~1 A per breadboard contact). The left rails are spare.",
+    "The power rails are the pair on the Uno side, right next to the buck: + = 5.8 V, − = GND. The buck stands on its edge between the Uno and the breadboard, so its OUT terminals are ~2 cm from the rails. Nothing from the Arduino's 5 V goes on the board; only GND is shared (rail − → Uno GND on the power header).",
+    "Only the START button uses the middle: it straddles the gap; D4 on row 16, GND on row 18 → − rail (both jumpers on the Uno side).",
+    "The MG996R's red / brown go to the buck terminals (2.5 A stall > ~1 A per breadboard contact). The far-side rails are spare.",
   ],
 };
 function bbHole(h) {                       // hole name -> 3D position on the tray (x, y, z)
