@@ -485,6 +485,7 @@ function renderInfo(s) {
           <li><b>10 mm of lift ≈ 34° of servo swing</b> (the can flip needs ~6 mm). The knee locks at ~51° below: 30° of margin.</li>
           <li>Torque needed ≈ 0.37 kg·cm: 18 % of the MG90S, 26 % of the LFD-01.</li></ul></div>
         <div class="box"><h3>Two carriages</h3>Do steps 1–2 and 5–7 with the old carriage, then with the new one (plate i). Write the results on the <a href="lift_test.html#record">lift test page</a>, which also has the test steps and the old-vs-new table. Servo moves: the <a href="control.html">control panel</a>.</div>
+        <div class="box"><h3>Fit the horn at 60</h3>Send <b>l 60</b> first (<a href="horn_setup.html">horn setup page</a>), carriage resting at the bottom, then the horn on ~20° below horizontal. Bigger numbers lift: 10 mm ≈ 94.</div>
         <div class="box"><h3>Step R</h3>The two open checks: horn angle at the bottom and servo heat.</div>`;
       return;
     }
@@ -502,7 +503,12 @@ function renderInfo(s) {
           <li><b>Column on the table (5–11)</b>, with the link that matches your horn and the through-hole top cap.</li>
           <li><b>Claw v3 (12–16): servo → finger → horn</b>, joined on the table, slid into the frame from the front, both tabs screwed, then the right finger.</li>
           <li><b>Wrist, claw, column onto the base, electronics (17–23).</b></li></ol></div>
-        <div class="box"><h3>Before step 5</h3>Step <b>R</b>: measure the MG90S horn's last hole (R12). It decides which lift link you use and LIFT_UP (102 / 98 / 94).</div>`;
+        <div class="box fit"><h3>Servo number → horn position (fit every horn this way)</h3><table style="width:100%;font-size:13.5px;border-collapse:collapse">
+          <tr><td><b>Turntable</b> MG996R</td><td><b>180</b></td><td>arm over the start spot (measured; target = 87)</td></tr>
+          <tr><td><b>Lift</b> MG90S</td><td><b>60</b></td><td>carriage resting at the bottom, horn ~20° below horizontal (bigger = up; 10 mm ≈ 94)</td></tr>
+          <tr><td><b>Wrist</b> MG90S</td><td><b>0</b></td><td>can upright (measured; flipped = 169)</td></tr>
+          <tr><td><b>Gripper</b> SG90</td><td><b>20</b></td><td>fingers wide open (bigger = close; on the can ≈ 95)</td></tr></table>
+          <small>Send the number first (control panel or <a href="horn_setup.html">horn setup page</a>), then press the horn on with the part in that position. Each step shows its number in "Servo angle first".</small></div>`;
       return;
     }
     if (D.original) {

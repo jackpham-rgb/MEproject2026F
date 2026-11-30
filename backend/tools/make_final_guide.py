@@ -157,7 +157,8 @@ def main():
          fit="<b>The link must turn on the crank screw</b> (open the link's small hole to 3/32″ so the screw bites the horn only). "
              "With your <b>17.4 mm</b> hole the horn sits <b>~20° below horizontal</b> with the carriage at the bottom (CA-304), the link "
              "nearly vertical. <b>10 mm of lift ≈ 34° of servo swing</b>; the knee locks at ~51° below, so never a tooth lower than 20°.",
-         note="Link's free end onto the horn's 17.4 mm hole FIRST, then the horn onto the spline ~20° below horizontal + centre screw")
+         note="Link's free end onto the horn's 17.4 mm hole FIRST, then the horn onto the spline ~20° below horizontal + centre screw",
+         badge=["MG90S lift", "60 → carriage resting at the bottom, horn ~20° below horizontal (bigger numbers lift; 10 mm ≈ 94)"])
     column += ["lift_crank", "screw_16", "screw_17"]
     s = st[6]
     step(s["title"], s["new"], turret + column, s["how"], screws_=s["screws"], level=s["level"], dir_=s["dir"], dist=s["dist"], hw=s["hw"], fit=s["fit"], note=s["note"])
@@ -177,7 +178,7 @@ def main():
          screws_=s["screws"], dir_=None, dist=25, hw=s["hw"], per=s["per_part_dir"], note="Same flange as before: the wrist horn bolts on the same way")
     unit = ["finger_L_v2", "gripper_horn", "gripper_servo_SG90", "fs_c"]
     step("Servo + left finger + horn (on the table)", ["gripper_horn", "finger_L_v2", "gripper_servo_SG90"], ["fs_c"], level="try",
-         screws_=["fs_c"], badge=["SG90", "20° (open)"], dir_=(0, 0, 1), dist=30, hw=[[1, "SG90 single-arm horn (whole, not cut)"], [1, "SG90 centre screw (bag)"]],
+         screws_=["fs_c"], badge=["SG90 gripper", "20 → fingers wide open (bigger numbers close; pads on the can ≈ 95)"], dir_=(0, 0, 1), dist=30, hw=[[1, "SG90 single-arm horn (whole, not cut)"], [1, "SG90 centre screw (bag)"]],
          note="Servo → finger → horn: the horn in the finger's pocket grips the spline with its own teeth",
          how="1) Take the SG90's <b>single-arm horn</b>, whole: no cutting. 2) Press it into the pocket in the left finger's underside, "
              "hub pointing up into the hole, arm along the pocket (it points forward and outward, away from the right finger). 3) SG90 at its open angle (20°). Push its spline "
@@ -202,20 +203,20 @@ def main():
     step("Right finger axle", ["axle_R"], claw, s["how"], level="try", dir_=s["dir"], dist=s["dist"], hw=s["hw"], fit=s["fit"], note=s["note"])
     claw += ["axle_R"]
     s = st[13]
-    step(s["title"], s["new"], column + column_tail(), s["how"], screws_=s["screws"], dir_=s["dir"], dist=s["dist"], hw=s["hw"], badge=s["badge"], note=s["note"])
+    step(s["title"], s["new"], column + column_tail(), s["how"], screws_=s["screws"], dir_=s["dir"], dist=s["dist"], hw=s["hw"], badge=["MG90S wrist", "0 → can upright (measured; flipped = 169)"], note=s["note"])
     column += ["wrist_servo"] + s["screws"]
     s = st[14]
     claw_parts = ["gripper_frame_v2", "wrist_horn", "finger_L_v2", "finger_R_v2", "axle_R", "gripper_servo_SG90", "gripper_horn"]
-    step("Claw v3 onto the wrist servo", claw_parts, column + claw, s["how"], dir_=s["dir"], dist=s["dist"], badge=s["badge"], note=s["note"])
+    step("Claw v4 onto the wrist servo", claw_parts, column + claw, s["how"], dir_=s["dir"], dist=s["dist"], badge=["MG90S wrist", "0 → can upright (measured; flipped = 169)"], note=s["note"])
     column += claw
     s = st[15]
     step(s["title"], s["new"], column, s["how"], glue=s["glue"], dir_=s["dir"], dist=s["dist"], hw=s["hw"], note=s["note"])
     column += ["can_bumper", "glue_bumper"]
     s = st[19]
     step("Column onto the turntable servo", [n for n in column if not n.startswith(("screw", "glue", "fs_"))], base + column, level="precise",
-         dir_=(0, 0, 1), dist=60, badge=["MG996R", "135°"],
+         dir_=(0, 0, 1), dist=60, badge=["MG996R turntable", "180 → arm over the start spot (measured; target = 87)"],
          note="The horn under the turret plate goes onto the spline; the hub into the bearing",
-         how="Servo at 135°. Lower the whole column so the hub enters the bearing's inner ring and the horn (under the plate) meets the "
+         how="Servo at 180 (your measured start). Lower the whole column so the hub enters the bearing's inner ring and the horn (under the plate) meets the "
              "spline, column facing the can position. Press down evenly. With the boss at your measured 9.54 mm, the plate floats "
              "just above the bearing and turns freely.", fit="Turn the column by hand ±90°: nothing rubs, the horn clears the servo blocks.")
     allp = base + column

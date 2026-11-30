@@ -44,7 +44,7 @@ def main():
         s["screws"] = [x for x in s["screws"] if x not in CRANK]
     crank = copy.deepcopy(by_n[8])
     crank.update(CRANK_TEXT)
-    crank.pop("badge", None)                                      # no preset servo angle: the horn goes on at the bottom, then find Down
+    crank["badge"] = ["MG90S lift", "60 → carriage resting at the bottom, horn ~20° below horizontal (bigger numbers lift; 10 mm ≈ 94)"]
     crank["show"] = sorted(set(by_n[11]["show"]) | {"lift_crank", "screw_16", "screw_17"})
     crank["level"] = "try"
     keep.append(crank)
