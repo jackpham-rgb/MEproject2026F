@@ -146,9 +146,10 @@ function drawBenchLift(cmd) {               // bench: the servo lying horizontal
       <text x="${xt}" y="${yt + 1.3}" font-size="3.6" text-anchor="middle" fill="${c === L_REF ? "var(--ok)" : "var(--muted)"}">${c}</text>`; }).join("");
   const [hx, hy] = pt(cmd, r);
   $("lSvg").innerHTML = `
-    <rect x="${ox - 6}" y="${Y(oz) - 6}" width="32.5" height="12.2" rx="1.5" fill="var(--servo)" opacity=".9"/>
-    <rect x="${ox - 11}" y="${Y(oz) - 6}" width="5" height="12.2" rx="1" fill="var(--servo)" opacity=".6"/><rect x="${ox + 26.5}" y="${Y(oz) - 6}" width="5" height="12.2" rx="1" fill="var(--servo)" opacity=".6"/>
-    <text x="${ox + 18}" y="${Y(oz) - 8}" font-size="3.4" text-anchor="middle" fill="var(--muted)">servo body, lying flat</text>
+    <rect x="${ox - 6.1}" y="${Y(oz) - 6}" width="12.2" height="32.5" rx="1.5" fill="var(--servo)" opacity=".9"/>
+    <rect x="${ox - 6.1}" y="${Y(oz) - 11}" width="12.2" height="5" rx="1" fill="var(--servo)" opacity=".6"/><rect x="${ox - 6.1}" y="${Y(oz) + 26.5}" width="12.2" height="5" rx="1" fill="var(--servo)" opacity=".6"/>
+    <text x="${ox - 9}" y="${Y(oz) + 20}" font-size="3.4" text-anchor="end" fill="var(--muted)">servo standing,</text>
+    <text x="${ox - 9}" y="${Y(oz) + 24.5}" font-size="3.4" text-anchor="end" fill="var(--muted)">shaft near the top</text>
     <line x1="${ox}" y1="${Y(oz)}" x2="${ox - 26}" y2="${Y(oz)}" stroke="var(--muted)" stroke-width=".4" stroke-dasharray="1.5 1"/>
     <line x1="${ox}" y1="${Y(oz)}" x2="${ox + 30}" y2="${Y(oz)}" stroke="var(--muted)" stroke-width=".4" stroke-dasharray="1.5 1"/>
     ${ticks}
@@ -156,13 +157,13 @@ function drawBenchLift(cmd) {               // bench: the servo lying horizontal
     <line x1="${ox}" y1="${Y(oz)}" x2="${hx}" y2="${hy}" stroke="var(--horn)" stroke-width="2.4" stroke-linecap="round"/>
     <circle cx="${ox}" cy="${Y(oz)}" r="2.2" fill="var(--horn)" stroke="#555" stroke-width=".5"/>
     <text x="-38" y="107" font-size="4.6" font-weight="700" fill="var(--ink)">BENCH · horn ${phi < 0 ? (-phi).toFixed(0) + "° below" : phi.toFixed(0) + "° above"} horizontal</text>
-    <text x="-38" y="176" font-size="3.4" fill="var(--muted)">horn side view, as in the spine (rods to the right) · green 60 = reference</text>`;
-  $("lSvg").setAttribute("viewBox", "-40 101 110 78");
+    <text x="-38" y="184" font-size="3.4" fill="var(--muted)">horn side, as in the spine (rods right) · green = reference</text>`;
+  $("lSvg").setAttribute("viewBox", "-40 101 110 86");
   $("lA").textContent = cmd; $("lTxt").textContent = cmd === L_REF ? "reference: horn ~20° below horizontal, toward the rods" : "";
 }
 function drawLift(cmd) {
   if ($("lBench").checked) return drawBenchLift(cmd);
-  $("lSvg").setAttribute("viewBox", "-40 108 110 62");
+  $("lSvg").setAttribute("viewBox", "-40 108 110 72");
   const phi = -20 + hs.lDir * (cmd - L_REF), [tx, tz, zp] = tipPiv(phi);
   const knee = zp === null || phi < -45, below = !knee && zp < Z0 - 0.3, cz = knee || below ? Z0 : zp, rise = cz - Z0;
   const Y = z => 280 - z;
@@ -173,13 +174,14 @@ function drawLift(cmd) {
     <rect x="10" y="${Y(cz + 2)}" width="36" height="9" rx="1.5" fill="var(--car)" opacity=".9"/>
     <text x="28" y="${Y(cz + 2) + 6}" font-size="4" text-anchor="middle" fill="#fff" font-weight="700">carriage</text>
     <line x1="${tx}" y1="${Y(tz)}" x2="${PX}" y2="${Y(cz)}" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round"/>
-    <rect x="${CX - 8}" y="${Y(CZ) - 5}" width="16" height="10" rx="1.5" fill="var(--servo)" opacity=".9"/>
+    <rect x="${CX - 6.1}" y="${Y(CZ) - 6}" width="12.2" height="32.5" rx="1.5" fill="var(--servo)" opacity=".9"/>
+    <text x="${CX - 8}" y="${Y(CZ) + 22}" font-size="3.4" text-anchor="end" fill="var(--muted)">lift servo</text>
     <line x1="${CX}" y1="${Y(CZ)}" x2="${CX + 22}" y2="${Y(CZ)}" stroke="var(--muted)" stroke-width=".4" stroke-dasharray="1.5 1"/>
     <line x1="${CX}" y1="${Y(CZ)}" x2="${tx}" y2="${Y(tz)}" stroke="#555" stroke-width="3.6" stroke-linecap="round"/>
     <line x1="${CX}" y1="${Y(CZ)}" x2="${tx}" y2="${Y(tz)}" stroke="var(--horn)" stroke-width="2.4" stroke-linecap="round"/>
     <circle cx="${CX}" cy="${Y(CZ)}" r="2" fill="var(--horn)" stroke="#555" stroke-width=".5"/>
     <text x="-38" y="113" font-size="4.6" font-weight="700" fill="${knee || below ? "var(--bad)" : "var(--ink)"}">${knee ? "NEAR THE KNEE / LOCK: Esc!" : below ? "PUSHING INTO THE BOTTOM: Esc!" : `horn ${phi < 0 ? (-phi).toFixed(0) + "° below" : phi.toFixed(0) + "° above"} horizontal · carriage up ${rise.toFixed(1)} mm`}</text>
-    <text x="-38" y="168" font-size="3.6" fill="var(--muted)">side view · servo left · white = horn (17.4 mm hole) · blue = link</text>`;
+    <text x="-38" y="176" font-size="3.6" fill="var(--muted)">side view · servo left · white = horn (17.4 mm hole) · blue = link</text>`;
   $("lA").textContent = cmd; $("lTxt").textContent = cmd === L_REF ? "reference: carriage at the bottom" : `expect 10 mm up at ≈ ${L_REF + hs.lDir * 34}`;
 }
 function paintAll() {
