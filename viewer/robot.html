@@ -54,7 +54,7 @@ nav a{display:inline-block;margin:0 6px 6px 0}
   <aside id="side">
     <h1>Can flipper, as built</h1>
     <p class="sub"><b>Hover</b> a part to see its name, <b>click</b> it for its story: why this, why not the alternatives, what it's for. Every cable is drawn and moves with the robot.</p>
-    <nav><a class="btn" href="control.html">Calibrate / new can ↗</a><a class="btn" href="final_check.html">Final check ↗</a><a class="btn" href="horn_setup.html">Horn setup ↗</a></nav>
+    <nav><a class="btn" href="design.html">Design story ↗</a><a class="btn" href="breadboard.html">Breadboard layout ↗</a><a class="btn" href="control.html">Calibrate / new can ↗</a><a class="btn" href="final_check.html">Final check ↗</a><a class="btn" href="horn_setup.html">Horn setup ↗</a></nav>
     <div id="exhibit"><h3>Click any part</h3><p class="what">The arm, a servo, a cable, the battery, the breadboard…</p></div>
 
     <h2>Wiring</h2>
@@ -71,23 +71,7 @@ nav a{display:inline-block;margin:0 6px 6px 0}
     <h2>The circuit: why it's built this way</h2>
     <a href="../docs/wiring/wiring_diagram.png" target="_blank" title="Open the full wiring diagram"><img src="../docs/wiring/wiring_diagram.png" alt="Wiring diagram: 12 V adapter to buck to servo rail, 9 V battery to the Arduino, signals on D9, D10, D6, D5, button D4, LED D13" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"></a>
     <p class="sub" style="margin-top:4px">Two separate power paths that only share ground: <b>servos</b> (12 V → buck → 5.8 V rail) and <b>logic</b> (9 V → Arduino). Click a question.</p>
-    <div class="qa">
-      <details><summary>Why not plug the robot straight into the wall outlet?</summary><p>The outlet is 120 V AC; servos need 4.8–6.0 V DC and the Arduino 7–12 V DC on its jack. The 12 V adapter does the dangerous part (isolates mains, rectifies to DC) in a closed, certified box, so nothing on the robot ever carries mains.</p></details>
-      <details><summary>Why a buck converter, not the 12 V straight to the servos?</summary><p>12 V would burn the servos (rated 6.0 V max). A buck steps it down efficiently (~90 %): at 2 A it wastes ~1 W. A linear regulator (7805) would burn (12 − 5.8) × 2 A ≈ 12 W as heat and is limited to ~1 A. The buck is adjustable, so it's set to exactly 5.8 V, and it holds that under load (simulated: servos stay ≥ 5.5 V during a stall).</p></details>
-      <details><summary>Why 5.8 V and not 5.0 or 6.0?</summary><p>Servo torque and speed rise with voltage, so near the 6.0 V top is best, but 6.0 leaves no margin for ripple or a knob drifting. 5.8 V gives almost full torque with 0.2 V of headroom. Below ~4.8 V the servos get weak and jittery.</p></details>
-      <details><summary>Why not power the servos from the Arduino's 5 V pin?</summary><p>That pin can give ~0.5 A on USB (~0.8 A from its regulator). One MG996R can pull 2.5 A when it stalls; four servos starting together pull more. The 5 V line would sag, the Arduino would reset mid-run, and its regulator or the laptop's USB port could be damaged.</p></details>
-      <details><summary>Why a separate 9 V battery for the Arduino?</summary><p>So a servo stall can never brown out the brain. If the Arduino shared the servo supply, a dip during a stall restarts the sequence half-way. The battery is also why it runs without the laptop (assignment: operated by the microcontroller). ~9 h of use.</p></details>
-      <details><summary>Why the barrel jack, not the 5 V or VIN pins?</summary><p>9 V must go through the Arduino's on-board regulator, which needs ≥ 7 V: the barrel jack (or VIN) feeds it, with reverse-polarity protection on the jack. The 5 V pin bypasses the regulator: 9 V there destroys the board. The jack + snap-clip plug can't be put in backwards.</p></details>
-      <details><summary>Why join the grounds if the supplies are separate?</summary><p>A servo signal is a voltage measured against ground. Without a shared ground the servo can't read the Arduino's pulses: they twitch or ignore commands. Only the grounds are joined; the + sides stay separate.</p></details>
-      <details><summary>Why the 1000 µF capacitor?</summary><p>When a servo starts it pulls a big current spike for milliseconds, faster than the buck can react, and the wires add resistance. The capacitor is a small local reservoir right on the servo rail: it supplies the spike so the rail doesn't dip and make the other servos twitch. Striped leg to −; 16 V+ rating for the 5.8 V rail.</p></details>
-      <details><summary>Why does the MG996R go straight to the buck terminals?</summary><p>It's the biggest load (up to 2.5 A stalled). Breadboard contacts are rated ~1 A and have resistance; that current through them drops voltage and heats the contacts. The small servos (≤ 0.7 A each) are fine on the breadboard rail.</p></details>
-      <details><summary>Why those pins: D9, D10, D6, D5, D4, D13?</summary><p>The Servo library can drive any digital pin. D0/D1 are avoided: they're the USB serial line to the laptop. D9/D10 lose analogWrite when Servo runs (same timer), which this robot doesn't need. D13 has the on-board LED, so the status LED is mirrored on the board. D4 is a plain input for the button. D5/D6 are spare digital pins next to each other for the claw servos.</p></details>
-      <details><summary>Why is the button wired D4 → button → GND with no resistor?</summary><p>The code turns on the Arduino's internal pull-up (INPUT_PULLUP): D4 reads HIGH when idle and LOW when pressed. No external resistor, no floating input, and it's debounced in software so one press = one start.</p></details>
-      <details><summary>Why 220 Ω for the LED?</summary><p>(5 V − ~2 V LED drop) / 220 Ω ≈ 14 mA: bright, under the LED's 20 mA and the pin's 20 mA comfort limit. Without it the LED and the pin would be overloaded.</p></details>
-      <details><summary>Why do the servos switch on one at a time?</summary><p>At power-up each servo jumps to its start angle at full current. All four at once ≈ 4.7 A, over the 2 A adapter. The firmware attaches them 0.3 s apart (≈ 1.5 A peak), and the moves are eased (slow start/stop) so the current stays low and the can isn't shaken.</p></details>
-      <details><summary>Why a breadboard and jumpers, no soldering?</summary><p>Everything can be changed or fixed at school with no tools: swap a servo, move a wire, replace the button. The rails make the servo power bus; tape and zip ties keep it from shaking loose in the car.</p></details>
-      <details><summary>What wasn't added, and why?</summary><p><b>Fuse:</b> the 2 A adapter limits current itself. <b>Servo driver board (PCA9685):</b> not needed for 4 servos. <b>Power switch:</b> unplugging the jack and clip does the same, one less part. <b>Wireless start:</b> rejected (see the START button card).</p></details>
-    </div>
+    <div class="qa" id="qa"></div>
 
     <h2>Neat, for the car</h2>
     <ul>
@@ -104,6 +88,7 @@ nav a{display:inline-block;margin:0 6px 6px 0}
 </div>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
+<script src="design_data.js"></script>
 <script>
 (async () => {
 const $ = id => document.getElementById(id), D2R = Math.PI / 180;
@@ -130,74 +115,7 @@ function fitView() { camera.position.set(-300, -380, 300); controls.target.set(0
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(view); fitView();
 
-// ---------------- museum cards: why this, why not the alternatives
-const SCREW = { t: "Screws", what: "#6-32 and #8-32 machine screws, M2 servo screws", why: "Machine screws straight into printed pilot holes: they cut their own thread in PETG.", not: "No nuts or heat-set inserts: fewer parts, nothing to melt in, and every screw can be reached with a screwdriver in the build order (checked in CAD)." };
-const INFO = {
-  base: { t: "Base with bearing tower", what: "Printed PETG, 152 mm wide, ballast pockets in the corners",
-    why: "Holds the turntable servo AND a 6807 ball bearing in a 28 mm tower. The sector where the arm and can sweep is cut away so nothing collides.",
-    not: "A flat plate with the servo carrying the arm was rejected: the MG996R's output shaft would take the bending load of the whole column.",
-    also: "Holes: a cable hole beside the tower and a cable exit in the front wall, so the wires go inside instead of around." },
-  bearing_6807: { t: "6807 ball bearing (35 × 47 × 7)", what: "Bought", why: "Carries the turret's weight and tipping moment, so the turntable servo only has to turn it.",
-    not: "A lazy-Susan bearing is bigger and wobblier; a printed bushing would add friction and play at 127 mm reach.", also: "It's why a single horn screw pattern can drive the turret without breaking the servo." },
-  turntable_servo_MG996R: { t: "Turntable servo: MG996R", what: "Metal gears, ~10 kg·cm, signal D9", why: "Turns the whole column ~90° (TURN_START 180 → TURN_TARGET 87). Its torque swings the column's inertia smoothly and holds it against the can's reach.",
-    not: "An MG90S here would be at its limit; a stepper would need a driver board and homing; a DC motor + encoder needs feedback code.", also: "It's powered straight from the buck terminals, not the breadboard: it draws the most current." },
-  turntable_horn: { t: "MG996R round horn", what: "From the servo bag, screwed to the turret plate's boss", why: "The turret plate has a 9.54 mm boss built in, so the horn sits flat at the right height: no separate spacer, no glue.",
-    not: "Printing a spline into the plate: printed teeth this small don't grip." },
-  turret_plate: { t: "Turret plate", what: "Printed, D-shaped", why: "Joins everything that turns: hub in the bearing, horn underneath, rods and spine on top.",
-    also: "The notch at the back is the cable path: the bundle drops through it and loops to the base hole, so the 90° turn bends the loop instead of pulling the plugs." },
-  spine: { t: "Spine", what: "Printed column behind the rods", why: "Holds the lift servo and the top cap, and ties the rod tops together so they stay parallel.",
-    also: "The rectangular window in its back wall is for the lift servo's lead and the other bundles: they go through it and down the back.", not: "A spine-less design (rods only) would let the rods splay and the carriage bind." },
-  rod_L: { t: "Guide rods (6 mm steel, uncut)", what: "Two rods, ~10 cm sticking out above the cap", why: "Steel rods + linear bearings give a straight, low-friction lift with almost no play.",
-    not: "Cutting them to length needs a hacksaw and deburring: the top cap's holes go all the way through instead, so the uncut rods just poke out.", also: "Tape or foam on the tops for transport." },
-  top_cap_through: { t: "Top cap (through holes)", what: "Printed", why: "Clamps the rod tops to the spine. Its holes go through so the rods don't have to be cut.",
-    not: "Blind holes (the first version) needed rods cut to exactly 112 mm." },
-  carriage_arm: { t: "Carriage arm", what: "Printed on its side for strength, 5 walls, gussets", why: "Slides on the rods and holds the wrist servo out over the can.",
-    not: "The first carriage snapped at the arm: this one is printed on its side so the layers run along the arm, not across it.", also: "Bearings: 3 of 4 is fine: keep a full pair (top + bottom) on one rod so it can't tip." },
-  LM6UU_L1: { t: "LM6UU linear bearings", what: "Bought, pressed into the carriage", why: "Rolling balls on the rods: friction ~10× lower than a printed slide.",
-    not: "A printed slide was analysed and rejected: with the arm's load 41 mm in front of the rods it would jam (drawer effect, 2μe/L = 0.55 vs 0.018).", also: "One lost? Keep the pair on one rod, one on the other." },
-  lift_servo_MG90S: { t: "Lift servo: MG90S", what: "Metal gears, signal D10", why: "Small enough to sit in the spine, metal gears for the constant load of the carriage.",
-    not: "A rack and pinion would need a printed rack and more height; a leadscrew + stepper is slow and needs a driver.", also: "It overheated once: the horn was on a tooth that drove the carriage into the top. The fix was the horn position, not a new servo." },
-  lift_crank: { t: "Lift crank (single-arm horn)", what: "Bagged horn, link in the 17.4 mm hole", why: "Servo + crank + link = a slider-crank: the servo's rotation becomes the carriage's straight lift.",
-    not: "Too far down (past ~51° below horizontal) the crank and link line up and lock like a straight knee: that's why it sits ~20° below at the bottom.", also: "~34° of servo swing = ~10 mm of lift: enough to flip the can (~6 mm needed)." },
-  lift_link: { t: "Lift link", what: "Printed, 2 notches = the 11.2 mm one", why: "Connects the crank to the carriage; turns freely on both screws.",
-    not: "Three lengths were printed because the horn hole hadn't been measured; with the 17.4 mm hole all three work at a slightly different horn angle." },
-  wrist_servo: { t: "Wrist servo: MG90S", what: "Signal D6, on the carriage", why: "Rolls the whole claw 180° about the can's centre line: upright → upside down (WRIST_UP 7 → WRIST_FLIP 180).",
-    not: "Flipping with the turntable or a second arm would need far more parts; a 360° servo can't hold a position.", also: "Its lead has a loop over to the spine so the lift can move it." },
-  wrist_horn: { t: "Wrist horn", what: "Cross horn, long arms cut to 11 mm", why: "Bolts the claw frame's flange to the wrist servo." },
-  gripper_frame_v2: { t: "Gripper frame v4", what: "Printed (plate u)", why: "Holds the gripper servo over the left finger and the axle for the right finger.",
-    not: "Frame v3's outer tab post snapped when its support was pried off: v4 grows both posts from solid ribs so no support is needed.", also: "The servo window is open to the front so servo + finger slide in as one unit." },
-  gripper_servo_SG90: { t: "Gripper servo: SG90", what: "Signal D5", why: "The squeeze needed is tiny (~0.4 N per arm to hold an empty can): an SG90 is plenty and light.",
-    not: "An MG90S is stronger than needed and more likely to dent the can; a solenoid can't hold a partial position for the release." },
-  gripper_horn: { t: "Single-arm horn in the finger", what: "SG90 bag horn, whole", why: "Servo → finger → horn: the horn's own moulded teeth grip the spline, and the arm sits in a pocket in the left finger that carries the torque.",
-    not: "A printed spline socket (v2) didn't grip: the spline's 0.3 mm teeth are smaller than the printer can make." },
-  finger_L_v2: { t: "Left finger v4 (driven)", what: "Printed flat, deep 12-tooth gear", why: "Driven by the servo; its gear drives the right finger so both close together.",
-    not: "Two servos (one per finger) would double the wiring and need synchronising; a single moving finger pushes the can off-centre." },
-  finger_R_v2: { t: "Right finger (follower)", what: "Printed flat, deep gear, #6 axle", why: "Deep 3.4 mm teeth stay meshed even with play; the first shallow gears skipped.",
-    not: "Rubber-band linkages: no fixed opening, can't be calibrated." },
-  axle_R: { t: "Right finger axle", what: "#6-32 screw", why: "A screw as an axle: cheap, and the finger's bore is printed oversize so it turns freely." },
-  can_bumper: { t: "Can bumper", what: "Silicone strip", why: "The can is placed against it, so every grip starts from the same spot." },
-  test_can: { t: "The can", what: "12 oz Coke can, empty (122 × 66 mm)", why: "Start upright at the start mark, end upside down at the target ~90° away at ~5 in.",
-    also: "New can? The calibration page works out the grip height and lift for any can size." },
-  electronics_tray: { t: "Electronics tray", what: "Printed, slides under the base", why: "Everything electrical in one tray: Arduino, buck, breadboard, battery. Lifts out for fixing, two screws.",
-    not: "Electronics on top of the base would be inside the arm's sweep." },
-  arduino_uno: { t: "Arduino Uno", what: "Runs concept_a.ino · powered by the 9 V battery on its barrel jack", why: "Required by the assignment (Uno or similar). The Servo library drives 4 servos from any pins. Pins: D9 turntable, D10 lift, D6 wrist, D5 gripper, D4 button, D13 LED; D0/D1 left free for USB serial.",
-    not: "A servo driver board (PCA9685) isn't needed for 4 servos; an ESP32 adds Wi-Fi nobody asked for.", also: "Calibration numbers are pasted into the code and flashed once: then it runs on the button alone." },
-  buck_XL4015: { t: "Buck converter (XL4015)", what: "12 V in → 5.8 V out, 5 A", why: "Steady 5.8 V for the servos even when they stall (SPICE: servos stay ≥ 5.5 V).",
-    not: "A 5 V 4 A adapter direct scored 6/9 vs 7/9; AA packs and 9 V batteries sag under servo current. The LIZVOR set to 5.8 V works for testing, the buck is safer for the demo." },
-  mini_breadboard: { t: "Breadboard", what: "Mini, on the tray", why: "One place for everything small: servo power rails, the START button, the LED + resistor, the capacitor. No soldering, easy to fix at school.",
-    not: "A panel-mounted button was the first plan: on the breadboard it's one less part and nothing to wire through the front panel." },
-  capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail, striped leg to −", why: "A local reservoir: servo start-up spikes last milliseconds, faster than the buck reacts, so the capacitor supplies them and the rail doesn't dip and twitch the other servos.", not: "Bigger isn't better here: 1000 µF covers the spikes; a 100 µF would be too small for the MG996R. Optional while testing, fitted for the final runs." },
-  dc_jack: { t: "12 V power jack", what: "On the front panel", why: "Servo power in, to the buck. Unplug it for transport." },
-  battery: { t: "9 V battery (Arduino only)", what: "With a snap clip + 5.5 × 2.1 mm barrel plug", why: "The Arduino gets its own supply, so a servo stall can never brown it out or reset it mid-run. ~9 h of use.",
-    not: "Running the Uno from the servo supply: a stall drops the rail and resets the sequence. USB only: then it can't run away from the laptop.", also: "Grounds are still joined (rail − to Arduino GND): the servo signals need a common reference." },
-  button: { t: "START button", what: "12 mm tactile switch on the breadboard, D4 → GND", why: "The assignment allows one start and no other human input: one press runs everything, a second press (can removed) goes home.",
-    not: "An IR remote needs a receiver, a library and a battery, and stray IR could start it; a timer start can't be controlled at the demo." },
-  led: { t: "Status LED", what: "D13 → 220 Ω → LED", why: "Off = waiting, blinking = moving, on = done: you can see the state without a laptop." },
-  cable: { t: "Servo cables", what: "Orange signal, red +, brown −", why: "Each lead goes through the holes made for it: spine window → turret notch → base hole → inside the base → front exit → tray.",
-    not: "Running them outside the robot: they snag on the arm's sweep and get pulled during transport.", also: "Loops at every moving joint; zip ties on the spine." },
-  tie: { t: "Zip ties", what: "Small, black", why: "Hold the bundle to the back of the spine and at the tray so a tug can't pull a plug." },
-};
-["LM6UU_L2", "LM6UU_R1", "LM6UU_R2"].forEach(k => INFO[k] = INFO.LM6UU_L1); INFO.rod_R = INFO.rod_L;
+document.getElementById("qa").innerHTML = CIRCUIT_QA.map(x => `<details><summary>${x.q}</summary><p>${x.a}</p></details>`).join("");
 const infoFor = n => INFO[n] || (/^(screw|fs_)/.test(n) ? SCREW : { t: n.replace(/_/g, " "), what: "", why: "" });
 function showCard(n) {
   const c = infoFor(n);
@@ -205,7 +123,7 @@ function showCard(n) {
 }
 
 // ---------------- parts (same meshes as the old build guide), grouped by motion group
-const HIDE = new Set(["start_button", "status_led", "ballast"]);
+const HIDE = new Set(["start_button", "status_led", "ballast", "mini_breadboard", "capacitor_1000uF"]);   // re-drawn hole by hole below
 const owners = {}, pickables = [];
 for (const m of D.meshes) {
   if (HIDE.has(m.owner) || m.owner.startsWith("glue")) continue;
@@ -225,20 +143,33 @@ const mat = (c, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ co
 const boxM = (w, d, h, c, x, y, z, part, g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), mat(c)); m.position.set(x, y, z + h / 2); return addPart(m, part, g); };
 // uncut rods: ~10 cm above the cap
 for (const sx of [-1, 1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 104, 24), mat(0xc9ced4, { metalness: .25, roughness: .35 })); c.rotation.x = Math.PI / 2; c.position.set(sx * 17, 12, 219); addPart(c, sx < 0 ? "rod_L" : "rod_R", "turret"); }
-// breadboard: START button, LED + resistor
-const BBZ = 12.6;
-boxM(12, 12, 3.5, 0x2b2b2b, 20, -100, BBZ, "button");
-const cap = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 4, 24), mat(0xd42020)); cap.rotation.x = Math.PI / 2; cap.position.set(20, -100, BBZ + 5.5); addPart(cap, "button");
-const led = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 12), mat(0xffd400, { emissive: 0x332a00 })); led.position.set(38, -114, BBZ + 6); addPart(led, "led");
-boxM(1.6, 1.6, 5, 0x888888, 38, -114, BBZ, "led");
-const res = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 6, 12), mat(0xd8c39a)); res.rotation.z = Math.PI / 2; res.position.set(31, -114, BBZ + 2); addPart(res, "led");
+// breadboard: mini 170 + power-rail strip, every part in its hole (layout in design_data.js, same as the 2D mock-up)
+const BBZ = BB.z, H = h => new THREE.Vector3(...bbHole(h));
+boxM(47, 35, 8.5, 0xf4f4f0, 31.5, -104.5, 4.1, "mini_breadboard");
+boxM(65, 9.5, 8.5, 0xf4f4f0, 40.5, -81.8, 4.1, "mini_breadboard");
+{ const holes = []; for (const r of BB.rows) for (let c = 1; c <= BB.cols; c++) holes.push(H(r + c));
+  for (const k of ["+", "-"]) for (let i = 1; i <= BB.railN; i++) holes.push(H(k + i));
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.2), mat(0x333333), holes.length), m4 = new THREE.Matrix4();
+  holes.forEach((v, i) => im.setMatrixAt(i, m4.makeTranslation(v.x, v.y, BBZ + 0.05))); addPart(im, "mini_breadboard");
+  for (const [k, c, dy] of [["+", 0xd42020, 1.6], ["-", 0x2050d0, -1.6]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(62, 0.5, 0.15), mat(c)); l.position.set(40.5, BB.railY[k] + dy, BBZ + 0.1); addPart(l, "mini_breadboard"); }
+  const gap = new THREE.Mesh(new THREE.BoxGeometry(45, 1.6, 0.3), mat(0xcfcfc8)); gap.position.set(31.5, (H("e1").y + H("f1").y) / 2, BBZ + 0.05); addPart(gap, "mini_breadboard"); }
+const mid = (...hs) => hs.map(H).reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / hs.length);
+{ const c = mid("e11", "e13", "f11", "f13"); boxM(6.5, 6.5, 3.5, 0x2b2b2b, c.x, c.y, BBZ, "button");
+  const k = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 2.5, 20), mat(0xd42020)); k.rotation.x = Math.PI / 2; k.position.set(c.x, c.y, BBZ + 4.7); addPart(k, "button"); }
+{ const a = H("c15"), b2 = H("h15"), c = a.clone().add(b2).multiplyScalar(.5), len = a.distanceTo(b2);
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 6, 12), mat(0xd8c39a)); r.position.set(c.x, c.y, BBZ + 2.2); addPart(r, "led");
+  const lg = new THREE.Mesh(new THREE.BoxGeometry(0.4, len, 0.4), mat(0xaaaaaa)); lg.position.set(c.x, c.y, BBZ + 1.2); addPart(lg, "led");
+  const l = mid("i15", "i16"); const led = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 12), mat(0xffd400, { emissive: 0x332a00 })); led.position.set(l.x, l.y, BBZ + 6); addPart(led, "led");
+  boxM(1.2, 1.2, 4.5, 0x888888, l.x, l.y, BBZ, "led"); }
+{ const c = mid("+5", "-5"); const cp = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 16, 24), mat(0x1c2c6c)); cp.rotation.x = Math.PI / 2; cp.position.set(c.x, c.y, BBZ + 8); addPart(cp, "capacitor_1000uF");
+  const st = new THREE.Mesh(new THREE.BoxGeometry(2, 10.2, 15), mat(0xdddddd)); st.position.set(c.x, c.y - 0, BBZ + 8); st.translateX(4.2); addPart(st, "capacitor_1000uF"); }
 // 9 V battery (Arduino supply) on the tray, between the Uno and the base
 boxM(48.5, 26.5, 17.5, 0x2a2f3a, -36, -92, 4, "battery");
 boxM(30, 26.7, 0.4, 0xf2c94c, -40, -92, 21.5, "battery");
 for (const dx of [-6, 6]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 3, 12), mat(0xc0c0c0, { metalness: .6 })); t.rotation.x = Math.PI / 2; t.position.set(-60.5 - 2, -92 + dx, 13); addPart(t, "battery"); }
 const label = (txt, x, y, z) => { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const k = c.getContext("2d"); k.font = "bold 34px system-ui"; k.fillStyle = dark ? "#e8ecf1" : "#14181d"; k.fillText(txt, 6, 44);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(28, 7, 1); s.position.set(x, y, z); ensure("fixed").add(s); return s; };
-const labels = [label("START", 22, -96, 30), label("LED", 40, -118, 26), label("9 V", -30, -92, 30)];
+const labels = [label("START", 40, -96, 30), label("LED", 52, -116, 26), label("9 V", -30, -92, 30), label("+ 5.8 V", 66, -76, 22), label("− GND", 66, -88, 22)];
 
 // ---------------- kinematics
 function rotAbout(p, axis, deg) {
@@ -261,31 +192,39 @@ function mats4(q) {
 //   base hole (Ø14 at x -34, y -34, through the top z 48..52) · base front exit (x ±15, y -76, z 8..22) → tray
 const COL = { o: 0xf39200, r: 0xd42020, b: 0x6b3e1f, k: 0x222222, g: 0x1f9d55, y: 0xe3c400 };
 const A = (g, x, y, z) => ({ g, p: new THREE.Vector3(x, y, z) });
-const DOWN = dx => [A("turret", dx, -27, 96), A("turret", dx, -28, 74), A("turret", dx * .5, -37, 62), A("turret", dx * .5, -37, 50),   // back of the spine → notch
-  A("fixed", -14 + dx * .3, -46, 45), A("fixed", -30 + dx * .3, -38, 50), A("fixed", -34 + dx * .3, -34, 44),                        // loop over to the base hole
-  A("fixed", -30 + dx * .3, -40, 26), A("fixed", -8 + dx * .5, -66, 16), A("fixed", dx * .6, -80, 15)];                               // inside the base → front exit
-const servoBundle = (name, pts, hub) => [["o", 0], ["r", 1], ["b", 2]].map(([c, i]) => ({ name, col: c, r: 0.75,
-  pts: pts.map(a => ({ g: a.g, p: a.p.clone().add(new THREE.Vector3((i - 1) * 1.6, 0, 0)) })).concat([A("fixed", hub[0] + i * 2.6, hub[1], BBZ + 0.5)]) }));
+const DOWN = dx => [A("turret", dx, -27, 96), A("turret", dx, -28, 74), A("turret", dx * .4, -37, 64), A("turret", dx * .4, -37.5, 56),  // back of the spine → down through the notch
+  A("fixed", -6 + dx * .3, -46, 55.5), A("fixed", -22 + dx * .3, -46, 55.5), A("fixed", -33 + dx * .25, -37, 56),                     // service loop on the base top (turret turns 90°)
+  A("fixed", -34 + dx * .2, -34, 51), A("fixed", -34 + dx * .2, -34, 42),                                                             // down INTO the Ø14 base hole
+  A("fixed", -28 + dx * .3, -48, 24), A("fixed", -8 + dx * .5, -66, 15), A("fixed", dx * .6, -80, 15)];                               // inside the base → front exit
+const UNO = { D13: -55, D10: -47.4, D9: -44.9, D6: -37.3, D5: -34.7, D4: -32.2, GND: -58 };
+const unoPin = n => new THREE.Vector3(UNO[n], -111, 23);
+const holeP = h => H(h).add(new THREE.Vector3(0, 0, 0.5));
+// a servo lead: the 3 wires ride together, then split to their holes (orange → its column, red → + rail, brown → − rail or a terminal)
+const servoLead = (name, pts, ends) => ["o", "r", "b"].map((c, i) => {
+  const e = ends[c], end = typeof e === "string" ? holeP(e) : new THREE.Vector3(...e);
+  const p = pts.map(a => ({ g: a.g, p: a.p.clone().add(new THREE.Vector3((i - 1) * 1.6, 0, 0)) }));
+  return { name, col: c, r: 0.75, pts: p.concat([A("fixed", end.x, end.y + 3, end.z + 7), { g: "fixed", p: end }]) };
+});
+const BUCK = { "OUT+": [55, -130, 21], "OUT−": [59, -130, 21] };
+const lead = (n, x) => ({ o: `a${x}`, r: `+${n}`, b: `-${n}` });
 const CABLES = [
-  ...servoBundle("lift", [A("turret", 14, -12, 126), A("turret", 4, -14, 112), A("turret", 0, -21, 100), ...DOWN(0), A("fixed", 4, -88, 20)], [14, -92]),
-  ...servoBundle("wrist", [A("lift", 6, 34, 42), A("lift", 18, 20, 48), A("lift", 28, 2, 76), A("turret", 30, -14, 98), A("turret", 6, -27, 100), ...DOWN(5), A("fixed", 9, -88, 20)], [14, -95]),
-  ...servoBundle("grip", [A("wrist", -28, 82, 104), A("wrist", -14, 70, 96), A("wrist", -6, 64, 80), A("lift", -10, 54, 84), A("lift", -24, 30, 92), A("lift", -28, 6, 100),
-    A("turret", -30, -14, 104), A("turret", -6, -27, 102), ...DOWN(-5), A("fixed", 0, -88, 20)], [14, -98]),
-  ...servoBundle("turn", [A("fixed", 0, -30, 28), A("fixed", 6, -50, 18), A("fixed", 10, -70, 14), A("fixed", 10, -80, 15), A("fixed", 12, -88, 20)], [14, -101]),
-  ...[["D10", 14, -92, -47], ["D6", 14, -95, -37], ["D5", 14, -98, -34], ["D9", 14, -101, -44]].map(([n, x, y, px]) =>
-    ({ name: n, col: "o", r: 0.6, pts: [A("fixed", x, y - 1.5, BBZ + 0.5), A("fixed", x - 6, y - 4, BBZ + 9), A("fixed", px + 8, -108, 30), A("fixed", px, -111, 23)] })),
-  { name: "D4", col: "g", r: 0.6, pts: [A("fixed", 16, -104, BBZ + .5), A("fixed", 6, -106, 22), A("fixed", -24, -108, 30), A("fixed", -32, -111, 23)] },
-  { name: "D13", col: "y", r: 0.6, pts: [A("fixed", 28, -116, BBZ + .5), A("fixed", 10, -116, 24), A("fixed", -40, -110, 34), A("fixed", -55, -111, 23)] },
-  { name: "GND", col: "k", r: 0.6, pts: [A("fixed", 10, -119, BBZ + .5), A("fixed", 0, -120, 22), A("fixed", -50, -114, 30), A("fixed", -60, -111, 23)] },
+  ...servoLead("lift", [A("turret", 14, -12, 126), A("turret", 4, -14, 112), A("turret", 0, -21, 100), ...DOWN(0), A("fixed", 4, -86, 22)], lead(9, 2)),
+  ...servoLead("wrist", [A("lift", 6, 34, 42), A("lift", 18, 20, 48), A("lift", 28, 2, 76), A("turret", 30, -14, 98), A("turret", 6, -27, 100), ...DOWN(5), A("fixed", 9, -86, 22)], lead(12, 4)),
+  ...servoLead("grip", [A("wrist", -28, 82, 104), A("wrist", -14, 70, 96), A("wrist", -6, 64, 80), A("lift", -10, 54, 84), A("lift", -24, 30, 92), A("lift", -28, 6, 100),
+    A("turret", -30, -14, 104), A("turret", -6, -27, 102), ...DOWN(-5), A("fixed", 0, -86, 22)], lead(15, 6)),
+  ...servoLead("turn", [A("fixed", 0, -30, 28), A("fixed", 6, -50, 18), A("fixed", 10, -70, 14), A("fixed", 10, -80, 15), A("fixed", 14, -86, 22)], { o: "a8", r: BUCK["OUT+"], b: BUCK["OUT−"] }),
+  // breadboard → Uno jumpers and the buck → rail feeds, straight from the layout table
+  ...BB.wires.filter(w => !/ (red|brown|orange)$/.test(w[1])).map(([net, from, to, c]) => {
+    const P = x => x.startsWith("Uno ") ? unoPin(x.slice(4)) : x.startsWith("buck ") ? new THREE.Vector3(...BUCK[x.slice(5)]) : holeP(x);
+    const a = P(from), b = P(to), up = Math.max(a.z, b.z) + 8 + a.distanceTo(b) * 0.08;
+    return { name: net, col: c, r: 0.6, pts: [a, a.clone().setZ(a.z + 5), a.clone().lerp(b, .5).setZ(up), b.clone().setZ(b.z + 5), b].map(p => ({ g: "fixed", p })) };
+  }),
   { name: "12V+", col: "r", r: 0.9, pts: [A("fixed", 62, -158, 16), A("fixed", 60, -150, 24), A("fixed", 52, -146, 21)] },
   { name: "12V-", col: "k", r: 0.9, pts: [A("fixed", 66, -158, 16), A("fixed", 64, -150, 24), A("fixed", 56, -146, 21)] },
-  { name: "5V8+", col: "r", r: 0.9, pts: [A("fixed", 50, -128, 21), A("fixed", 52, -122, 24), A("fixed", 52, -90, 16), A("fixed", 50, -88, BBZ + .5)] },
-  { name: "5V8-", col: "k", r: 0.9, pts: [A("fixed", 56, -128, 21), A("fixed", 56, -122, 24), A("fixed", 55, -92, 16), A("fixed", 53, -90, BBZ + .5)] },
-  // 9 V battery clip -> barrel plug in the Uno's jack (left side of the board)
   { name: "9V+", col: "r", r: 0.9, part: "battery", pts: [A("fixed", -62.5, -86, 13), A("fixed", -70, -88, 20), A("fixed", -74, -105, 24), A("fixed", -76, -118, 18), A("fixed", -80, -125, 17)] },
   { name: "9V-", col: "k", r: 0.9, part: "battery", pts: [A("fixed", -62.5, -98, 13), A("fixed", -68, -100, 18), A("fixed", -72, -110, 22), A("fixed", -76, -120, 18), A("fixed", -80, -127, 17)] },
 ];
-const TIES = [A("turret", 0, -27, 92), A("turret", 0, -28, 76), A("fixed", 2, -86, 19)];
+const TIES = [A("turret", 0, -27, 92), A("turret", 0, -28, 76), A("fixed", 4, -84, 20)];
 const cableMeshes = CABLES.map(c => { const m = new THREE.Mesh(new THREE.BufferGeometry(), mat(COL[c.col], { roughness: .55 })); m.userData.part = c.part || "cable"; pickables.push(m); scene.add(m); return m; });
 const tieMeshes = TIES.map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(5, 0.8, 6, 18), mat(0x111111)); m.userData.part = "tie"; pickables.push(m); scene.add(m); return m; });
 // Ø14 base hole + front exit drawn as dark rims so the path is readable

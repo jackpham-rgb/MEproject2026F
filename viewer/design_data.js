@@ -1,0 +1,180 @@
+// Shared design story: museum cards (3D page clicks + design page) and the circuit Q&A.
+const SCREW = { t: "Screws", what: "#6-32 and #8-32 machine screws, M2 servo screws", why: "Machine screws straight into printed pilot holes: they cut their own thread in PETG.", not: "No nuts or heat-set inserts: fewer parts, nothing to melt in, and every screw can be reached with a screwdriver in the build order (checked in CAD)." };
+const INFO = {
+  base: { t: "Base with bearing tower", what: "Printed PETG, 152 mm wide, ballast pockets in the corners",
+    why: "Holds the turntable servo AND a 6807 ball bearing in a 28 mm tower. The sector where the arm and can sweep is cut away so nothing collides.",
+    not: "A flat plate with the servo carrying the arm was rejected: the MG996R's output shaft would take the bending load of the whole column.",
+    also: "Holes: a cable hole beside the tower and a cable exit in the front wall, so the wires go inside instead of around." },
+  bearing_6807: { t: "6807 ball bearing (35 × 47 × 7)", what: "Bought", why: "Carries the turret's weight and tipping moment, so the turntable servo only has to turn it.",
+    not: "A lazy-Susan bearing is bigger and wobblier; a printed bushing would add friction and play at 127 mm reach.", also: "It's why a single horn screw pattern can drive the turret without breaking the servo." },
+  turntable_servo_MG996R: { t: "Turntable servo: MG996R", what: "Metal gears, ~10 kg·cm, signal D9", why: "Turns the whole column ~90° (TURN_START 180 → TURN_TARGET 87). Its torque swings the column's inertia smoothly and holds it against the can's reach.",
+    not: "An MG90S here would be at its limit; a stepper would need a driver board and homing; a DC motor + encoder needs feedback code.", also: "It's powered straight from the buck terminals, not the breadboard: it draws the most current." },
+  turntable_horn: { t: "MG996R round horn", what: "From the servo bag, screwed to the turret plate's boss", why: "The turret plate has a 9.54 mm boss built in, so the horn sits flat at the right height: no separate spacer, no glue.",
+    not: "Printing a spline into the plate: printed teeth this small don't grip." },
+  turret_plate: { t: "Turret plate", what: "Printed, D-shaped", why: "Joins everything that turns: hub in the bearing, horn underneath, rods and spine on top.",
+    also: "The notch at the back is the cable path: the bundle drops through it and loops to the base hole, so the 90° turn bends the loop instead of pulling the plugs." },
+  spine: { t: "Spine", what: "Printed column behind the rods", why: "Holds the lift servo and the top cap, and ties the rod tops together so they stay parallel.",
+    also: "The rectangular window in its back wall is for the lift servo's lead and the other bundles: they go through it and down the back.", not: "A spine-less design (rods only) would let the rods splay and the carriage bind." },
+  rod_L: { t: "Guide rods (6 mm steel, uncut)", what: "Two rods, ~10 cm sticking out above the cap", why: "Steel rods + linear bearings give a straight, low-friction lift with almost no play.",
+    not: "Cutting them to length needs a hacksaw and deburring: the top cap's holes go all the way through instead, so the uncut rods just poke out.", also: "Tape or foam on the tops for transport." },
+  top_cap_through: { t: "Top cap (through holes)", what: "Printed", why: "Clamps the rod tops to the spine. Its holes go through so the rods don't have to be cut.",
+    not: "Blind holes (the first version) needed rods cut to exactly 112 mm." },
+  carriage_arm: { t: "Carriage arm", what: "Printed on its side for strength, 5 walls, gussets", why: "Slides on the rods and holds the wrist servo out over the can.",
+    not: "The first carriage snapped at the arm: this one is printed on its side so the layers run along the arm, not across it.", also: "Bearings: 3 of 4 is fine: keep a full pair (top + bottom) on one rod so it can't tip." },
+  LM6UU_L1: { t: "LM6UU linear bearings", what: "Bought, pressed into the carriage", why: "Rolling balls on the rods: friction ~10× lower than a printed slide.",
+    not: "A printed slide was analysed and rejected: with the arm's load 41 mm in front of the rods it would jam (drawer effect, 2μe/L = 0.55 vs 0.018).", also: "One lost? Keep the pair on one rod, one on the other." },
+  lift_servo_MG90S: { t: "Lift servo: MG90S", what: "Metal gears, signal D10", why: "Small enough to sit in the spine, metal gears for the constant load of the carriage.",
+    not: "A rack and pinion would need a printed rack and more height; a leadscrew + stepper is slow and needs a driver.", also: "It overheated once: the horn was on a tooth that drove the carriage into the top. The fix was the horn position, not a new servo." },
+  lift_crank: { t: "Lift crank (single-arm horn)", what: "Bagged horn, link in the 17.4 mm hole", why: "Servo + crank + link = a slider-crank: the servo's rotation becomes the carriage's straight lift.",
+    not: "Too far down (past ~51° below horizontal) the crank and link line up and lock like a straight knee: that's why it sits ~20° below at the bottom.", also: "~34° of servo swing = ~10 mm of lift: enough to flip the can (~6 mm needed)." },
+  lift_link: { t: "Lift link", what: "Printed, 2 notches = the 11.2 mm one", why: "Connects the crank to the carriage; turns freely on both screws.",
+    not: "Three lengths were printed because the horn hole hadn't been measured; with the 17.4 mm hole all three work at a slightly different horn angle." },
+  wrist_servo: { t: "Wrist servo: MG90S", what: "Signal D6, on the carriage", why: "Rolls the whole claw 180° about the can's centre line: upright → upside down (WRIST_UP 7 → WRIST_FLIP 180).",
+    not: "Flipping with the turntable or a second arm would need far more parts; a 360° servo can't hold a position.", also: "Its lead has a loop over to the spine so the lift can move it." },
+  wrist_horn: { t: "Wrist horn", what: "Cross horn, long arms cut to 11 mm", why: "Bolts the claw frame's flange to the wrist servo." },
+  gripper_frame_v2: { t: "Gripper frame v4", what: "Printed (plate u)", why: "Holds the gripper servo over the left finger and the axle for the right finger.",
+    not: "Frame v3's outer tab post snapped when its support was pried off: v4 grows both posts from solid ribs so no support is needed.", also: "The servo window is open to the front so servo + finger slide in as one unit." },
+  gripper_servo_SG90: { t: "Gripper servo: SG90", what: "Signal D5", why: "The squeeze needed is tiny (~0.4 N per arm to hold an empty can): an SG90 is plenty and light.",
+    not: "An MG90S is stronger than needed and more likely to dent the can; a solenoid can't hold a partial position for the release." },
+  gripper_horn: { t: "Single-arm horn in the finger", what: "SG90 bag horn, whole", why: "Servo → finger → horn: the horn's own moulded teeth grip the spline, and the arm sits in a pocket in the left finger that carries the torque.",
+    not: "A printed spline socket (v2) didn't grip: the spline's 0.3 mm teeth are smaller than the printer can make." },
+  finger_L_v2: { t: "Left finger v4 (driven)", what: "Printed flat, deep 12-tooth gear", why: "Driven by the servo; its gear drives the right finger so both close together.",
+    not: "Two servos (one per finger) would double the wiring and need synchronising; a single moving finger pushes the can off-centre." },
+  finger_R_v2: { t: "Right finger (follower)", what: "Printed flat, deep gear, #6 axle", why: "Deep 3.4 mm teeth stay meshed even with play; the first shallow gears skipped.",
+    not: "Rubber-band linkages: no fixed opening, can't be calibrated." },
+  axle_R: { t: "Right finger axle", what: "#6-32 screw", why: "A screw as an axle: cheap, and the finger's bore is printed oversize so it turns freely." },
+  can_bumper: { t: "Can bumper", what: "Silicone strip", why: "The can is placed against it, so every grip starts from the same spot." },
+  test_can: { t: "The can", what: "12 oz Coke can, empty (122 × 66 mm)", why: "Start upright at the start mark, end upside down at the target ~90° away at ~5 in.",
+    also: "New can? The calibration page works out the grip height and lift for any can size." },
+  electronics_tray: { t: "Electronics tray", what: "Printed, slides under the base", why: "Everything electrical in one tray: Arduino, buck, breadboard, battery. Lifts out for fixing, two screws.",
+    not: "Electronics on top of the base would be inside the arm's sweep." },
+  arduino_uno: { t: "Arduino Uno", what: "Runs concept_a.ino · powered by the 9 V battery on its barrel jack", why: "Required by the assignment (Uno or similar). The Servo library drives 4 servos from any pins. Pins: D9 turntable, D10 lift, D6 wrist, D5 gripper, D4 button, D13 LED; D0/D1 left free for USB serial.",
+    not: "A servo driver board (PCA9685) isn't needed for 4 servos; an ESP32 adds Wi-Fi nobody asked for.", also: "Calibration numbers are pasted into the code and flashed once: then it runs on the button alone." },
+  buck_XL4015: { t: "Buck converter (XL4015)", what: "12 V in → 5.8 V out, 5 A", why: "Steady 5.8 V for the servos even when they stall (SPICE: servos stay ≥ 5.5 V).",
+    not: "A 5 V 4 A adapter direct scored 6/9 vs 7/9; AA packs and 9 V batteries sag under servo current. The LIZVOR set to 5.8 V works for testing, the buck is safer for the demo." },
+  mini_breadboard: { t: "Breadboard + power rails", what: "Mini 170 (17 columns, rows a–e | gap | f–j) + a + / − rail strip", why: "The servo power bus (+ rail = 5.8 V, − rail = GND), one column per servo signal, the START button straddling the gap, the LED + 220 Ω, the capacitor across the rails. Every hole is planned: see the breadboard layout page. No soldering, fixable at school.",
+    not: "A panel-mounted button was the first plan: on the breadboard it's one less part. A soldered perfboard is neater but can't be changed while calibrating.", also: "The MG996R's power skips the breadboard (2.5 A stall > ~1 A per contact): only its orange signal comes here." },
+  capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail, striped leg to −", why: "A local reservoir: servo start-up spikes last milliseconds, faster than the buck reacts, so the capacitor supplies them and the rail doesn't dip and twitch the other servos.", not: "Bigger isn't better here: 1000 µF covers the spikes; a 100 µF would be too small for the MG996R. Optional while testing, fitted for the final runs." },
+  dc_jack: { t: "12 V power jack", what: "On the front panel", why: "Servo power in, to the buck. Unplug it for transport." },
+  battery: { t: "9 V battery (Arduino only)", what: "With a snap clip + 5.5 × 2.1 mm barrel plug", why: "The Arduino gets its own supply, so a servo stall can never brown it out or reset it mid-run. ~9 h of use.",
+    not: "Running the Uno from the servo supply: a stall drops the rail and resets the sequence. USB only: then it can't run away from the laptop.", also: "Grounds are still joined (rail − to Arduino GND): the servo signals need a common reference." },
+  button: { t: "START button", what: "12 mm tactile switch on the breadboard, D4 → GND", why: "The assignment allows one start and no other human input: one press runs everything, a second press (can removed) goes home.",
+    not: "An IR remote needs a receiver, a library and a battery, and stray IR could start it; a timer start can't be controlled at the demo." },
+  led: { t: "Status LED", what: "D13 → 220 Ω → LED", why: "Off = waiting, blinking = moving, on = done: you can see the state without a laptop." },
+  cable: { t: "Servo cables", what: "Orange signal, red +, brown −", why: "Each lead goes through the holes made for it: spine window → turret notch → base hole → inside the base → front exit → tray.",
+    not: "Running them outside the robot: they snag on the arm's sweep and get pulled during transport.", also: "Loops at every moving joint; zip ties on the spine." },
+  tie: { t: "Zip ties", what: "Small, black", why: "Hold the bundle to the back of the spine and at the tray so a tug can't pull a plug." },
+};
+["LM6UU_L2", "LM6UU_R1", "LM6UU_R2"].forEach(k => INFO[k] = INFO.LM6UU_L1); INFO.rod_R = INFO.rod_L;
+
+const CIRCUIT_QA = [
+ {
+  "q": "Why not plug the robot straight into the wall outlet?",
+  "a": "The outlet is 120 V AC; servos need 4.8–6.0 V DC and the Arduino 7–12 V DC on its jack. The 12 V adapter does the dangerous part (isolates mains, rectifies to DC) in a closed, certified box, so nothing on the robot ever carries mains."
+ },
+ {
+  "q": "Why a buck converter, not the 12 V straight to the servos?",
+  "a": "12 V would burn the servos (rated 6.0 V max). A buck steps it down efficiently (~90 %): at 2 A it wastes ~1 W. A linear regulator (7805) would burn (12 − 5.8) × 2 A ≈ 12 W as heat and is limited to ~1 A. The buck is adjustable, so it's set to exactly 5.8 V, and it holds that under load (simulated: servos stay ≥ 5.5 V during a stall)."
+ },
+ {
+  "q": "Why 5.8 V and not 5.0 or 6.0?",
+  "a": "Servo torque and speed rise with voltage, so near the 6.0 V top is best, but 6.0 leaves no margin for ripple or a knob drifting. 5.8 V gives almost full torque with 0.2 V of headroom. Below ~4.8 V the servos get weak and jittery."
+ },
+ {
+  "q": "Why not power the servos from the Arduino's 5 V pin?",
+  "a": "That pin can give ~0.5 A on USB (~0.8 A from its regulator). One MG996R can pull 2.5 A when it stalls; four servos starting together pull more. The 5 V line would sag, the Arduino would reset mid-run, and its regulator or the laptop's USB port could be damaged."
+ },
+ {
+  "q": "Why a separate 9 V battery for the Arduino?",
+  "a": "So a servo stall can never brown out the brain. If the Arduino shared the servo supply, a dip during a stall restarts the sequence half-way. The battery is also why it runs without the laptop (assignment: operated by the microcontroller). ~9 h of use."
+ },
+ {
+  "q": "Why the barrel jack, not the 5 V or VIN pins?",
+  "a": "9 V must go through the Arduino's on-board regulator, which needs ≥ 7 V: the barrel jack (or VIN) feeds it, with reverse-polarity protection on the jack. The 5 V pin bypasses the regulator: 9 V there destroys the board. The jack + snap-clip plug can't be put in backwards."
+ },
+ {
+  "q": "Why join the grounds if the supplies are separate?",
+  "a": "A servo signal is a voltage measured against ground. Without a shared ground the servo can't read the Arduino's pulses: they twitch or ignore commands. Only the grounds are joined; the + sides stay separate."
+ },
+ {
+  "q": "Why the 1000 µF capacitor?",
+  "a": "When a servo starts it pulls a big current spike for milliseconds, faster than the buck can react, and the wires add resistance. The capacitor is a small local reservoir right on the servo rail: it supplies the spike so the rail doesn't dip and make the other servos twitch. Striped leg to −; 16 V+ rating for the 5.8 V rail."
+ },
+ {
+  "q": "Why does the MG996R go straight to the buck terminals?",
+  "a": "It's the biggest load (up to 2.5 A stalled). Breadboard contacts are rated ~1 A and have resistance; that current through them drops voltage and heats the contacts. The small servos (≤ 0.7 A each) are fine on the breadboard rail."
+ },
+ {
+  "q": "Why those pins: D9, D10, D6, D5, D4, D13?",
+  "a": "The Servo library can drive any digital pin. D0/D1 are avoided: they're the USB serial line to the laptop. D9/D10 lose analogWrite when Servo runs (same timer), which this robot doesn't need. D13 has the on-board LED, so the status LED is mirrored on the board. D4 is a plain input for the button. D5/D6 are spare digital pins next to each other for the claw servos."
+ },
+ {
+  "q": "Why is the button wired D4 → button → GND with no resistor?",
+  "a": "The code turns on the Arduino's internal pull-up (INPUT_PULLUP): D4 reads HIGH when idle and LOW when pressed. No external resistor, no floating input, and it's debounced in software so one press = one start."
+ },
+ {
+  "q": "Why 220 Ω for the LED?",
+  "a": "(5 V − ~2 V LED drop) / 220 Ω ≈ 14 mA: bright, under the LED's 20 mA and the pin's 20 mA comfort limit. Without it the LED and the pin would be overloaded."
+ },
+ {
+  "q": "Why do the servos switch on one at a time?",
+  "a": "At power-up each servo jumps to its start angle at full current. All four at once ≈ 4.7 A, over the 2 A adapter. The firmware attaches them 0.3 s apart (≈ 1.5 A peak), and the moves are eased (slow start/stop) so the current stays low and the can isn't shaken."
+ },
+ {
+  "q": "Why a breadboard and jumpers, no soldering?",
+  "a": "Everything can be changed or fixed at school with no tools: swap a servo, move a wire, replace the button. The rails make the servo power bus; tape and zip ties keep it from shaking loose in the car."
+ },
+ {
+  "q": "What wasn't added, and why?",
+  "a": "<b>Fuse:</b> the 2 A adapter limits current itself. <b>Servo driver board (PCA9685):</b> not needed for 4 servos. <b>Power switch:</b> unplugging the jack and clip does the same, one less part. <b>Wireless start:</b> rejected (see the START button card)."
+ }
+];
+
+// Groups for the design page (museum rooms)
+const ROOMS = [
+  ["Motion: turn", ["base", "bearing_6807", "turntable_servo_MG996R", "turntable_horn", "turret_plate"]],
+  ["Motion: lift", ["spine", "rod_L", "top_cap_through", "carriage_arm", "LM6UU_L1", "lift_servo_MG90S", "lift_crank", "lift_link"]],
+  ["Motion: flip + grip", ["wrist_servo", "wrist_horn", "gripper_frame_v2", "gripper_servo_SG90", "gripper_horn", "finger_L_v2", "finger_R_v2", "axle_R", "can_bumper", "test_can"]],
+  ["Electronics", ["electronics_tray", "arduino_uno", "buck_XL4015", "dc_jack", "battery", "mini_breadboard", "capacitor_1000uF", "button", "led"]],
+  ["Wiring", ["cable", "tie"]],
+];
+
+// ---------------- breadboard: the circuit's nets placed hole by hole (same data for the 2D mock-up and the 3D tray)
+// Board: mini 170 (17 columns x rows a-e | gap | f-j; each half-column of 5 holes is one node) + a power-rail strip
+// (+ row and - row, 25 holes each, from any half-size breadboard) clipped along its top edge.
+// Nets come from the circuit (EE/ltspice/concept_a.asc, docs/04_wiring.md): 5V8 (servo +), GND, D4..D13 signals.
+const BB = {
+  cols: 17, pitch: 2.54,
+  // 3D placement on the tray (mm): column 1 / row a at (x0, yA); rows go toward -y; rail strip above row a
+  x0: 11.7, yA: -90.0, gap: 2.54 * 2, railY: { "+": -80.0, "-": -83.6 }, railX0: 9.0, railN: 25, z: 12.6,
+  rows: "abcdefghij",
+  // what sits in which hole
+  parts: [
+    { id: "button", kind: "switch", holes: ["e11", "e13", "f11", "f13"], label: "START (straddles the gap)" },
+    { id: "led_r", kind: "resistor", holes: ["c15", "h15"], label: "220 Ω (bridges the gap)" },
+    { id: "led", kind: "led", holes: ["i15", "i16"], label: "LED: anode col 15, cathode col 16" },
+    { id: "cap", kind: "cap", holes: ["+5", "-5"], label: "1000 µF: + rail / − rail (stripe to −)" },
+  ],
+  // wires: [net, from, to, colour]  (hole names: a1..j17, +1..+25, -1..-25, or a pin / terminal name)
+  wires: [
+    ["5V8", "buck OUT+", "+1", "r"], ["GND", "buck OUT−", "-1", "k"],
+    ["5V8", "lift red", "+9", "r"], ["GND", "lift brown", "-9", "b"], ["D10", "lift orange", "a2", "o"],
+    ["5V8", "wrist red", "+12", "r"], ["GND", "wrist brown", "-12", "b"], ["D6", "wrist orange", "a4", "o"],
+    ["5V8", "gripper red", "+15", "r"], ["GND", "gripper brown", "-15", "b"], ["D5", "gripper orange", "a6", "o"],
+    ["D9", "turntable orange", "a8", "o"],
+    ["D10", "b2", "Uno D10", "o"], ["D6", "b4", "Uno D6", "o"], ["D5", "b6", "Uno D5", "o"], ["D9", "b8", "Uno D9", "o"],
+    ["D4", "a11", "Uno D4", "g"], ["GND", "j13", "-20", "k"],
+    ["D13", "a15", "Uno D13", "y"], ["GND", "j16", "-22", "k"],
+    ["GND", "-24", "Uno GND", "k"],
+  ],
+  notes: [
+    "The MG996R's red / brown go to the buck OUT terminals, not the breadboard (2.5 A stall > ~1 A per contact). Only its orange signal comes here (a8).",
+    "No 5 V from the Arduino anywhere on this board: the + rail is the servo supply (5.8 V) only. Only GND is shared.",
+    "Each signal has its own column: the servo's orange in row a, the jumper to the Uno in row b (same column = connected).",
+  ],
+};
+function bbHole(h) {                       // hole name -> 3D position on the tray (x, y, z)
+  if (h[0] === "+" || h[0] === "-") return [BB.railX0 + (+h.slice(1) - 1) * BB.pitch, BB.railY[h[0]], BB.z];
+  const r = BB.rows.indexOf(h[0]), c = +h.slice(1);
+  return [BB.x0 + (c - 1) * BB.pitch, BB.yA - r * BB.pitch - (r >= 5 ? BB.gap : 0), BB.z];
+}
