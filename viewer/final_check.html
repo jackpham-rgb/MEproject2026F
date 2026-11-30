@@ -44,9 +44,10 @@
   <div class="card" id="flash"></div>
 
   <h2>4 · Assignment requirements (measured)</h2>
-  <div class="card"><table><thead><tr><th style="width:70px">ID</th><th>Requirement</th><th style="width:190px">Measure</th><th style="width:110px">Target</th><th style="width:70px">Status</th></tr></thead><tbody id="req"></tbody></table></div>
+  <div class="card"><table><thead><tr><th style="width:60px">ID</th><th>Requirement · <span style="font-weight:400">how and where to measure</span></th><th style="width:170px">Measured</th><th style="width:110px">Target</th><th style="width:70px">Status</th></tr></thead><tbody id="req"></tbody></table></div>
 
   <h2>5 · Trial runs (button only, no touching)</h2>
+  <p class="sub">Landing distance: ruler from the centre of the target mark to the centre of the can's top (it's upside down). Time: phone stopwatch from the press to the claw opening.</p>
   <div class="card"><table><thead><tr><th>#</th><th>Inverted?</th><th>Free-standing?</th><th>Landing distance from target mark (mm)</th><th>Time (s)</th><th>Notes</th></tr></thead><tbody id="runs"></tbody></table></div>
 
   <h2>6 · Report</h2>
@@ -55,8 +56,8 @@
 <script>
 const PRE = [
   "Wires: every servo plug seated, orange to D9 turntable · D10 lift · D6 wrist · D5 gripper; button D4 → GND; LED D13 → 220 Ω → GND",
-  "Power: supply at 5.8 V (meter, no load), knob taped; supply − joined to Arduino GND; 1000 µF across the servo rail",
-  "Cables: service loops at the turret base, carriage→spine and over the wrist; zip ties on the spine; nothing pulls at either end of a motion (move each joint by hand, power off)",
+  "Power: servo supply at 5.8 V (meter on the buck OUT / LIZVOR, no load), knob taped; supply − joined to Arduino GND; 1000 µF across the servo rail; 9 V battery for the Arduino ≥ 8 V (meter on the clip), plug in the Uno's jack",
+  "Cables: through the spine window → turret notch → base hole → front exit; service loops at the turret notch, carriage→spine and over the wrist; zip ties on the spine; nothing pulls at either end of a motion (move each joint by hand, power off)",
   "Mechanics: all horn centre screws tight; lift carriage slides by hand (3 bearings OK: both on one rod + one on the other); gripper fingers open/close freely by hand",
   "Table: start spot and target spot marked (tape), 5.0 in (127 mm) from the turret axis, 90° apart",
 ];
@@ -95,6 +96,25 @@ const REQ = [
   ["DR10", "Robot doesn't tip or slide during the run", "sel", ["stable", "tips / slides"], "stable", v => v === "stable"],
   ["H", "Servos after 3 runs: temperature", "sel", ["cool / warm", "hot"], "warm", v => v === "cool / warm"],
 ];
+const HOW = {
+  R1: "Run the full sequence with the button only. Pass = all of TO1–TO3 below pass in the same run.",
+  R2: "Look at the board: Arduino Uno (or a compatible clone).",
+  R3: "Unplug the USB, power the Arduino from the 9 V battery, press START: it must still run.",
+  R4a: "Tape measure on the table, robot at home with the can on the start mark: longest side (tray to can) × widest side. Write as L × W.",
+  R4b: "Ruler standing next to the robot: table to the highest point (the rod tops, ~10 cm above the cap).",
+  R5: "Count every human touch from START to the can standing at the target: only the one press. The second press (going home) doesn't count.",
+  TO1: "Before START: can upright on the start mark (tape), against the bumper position, nothing holding it.",
+  TO2a: "Phone level app (angle mode) held flat on the can's side at the end of FLIP (Pause in the walk-through), or on the claw frame: read the tilt from vertical, report 180 − tilt.",
+  TO2b: "Tape a line on the table from the turret centre (the bearing) through the start mark and another through the target mark; protractor at the turret centre between the two lines (or measure both marks' distance d and use angle = 2·asin(d/2r)).",
+  TO2c: "Ruler from the turret centre (centre of the bearing / turret plate hub) to the centre of the can on its mark.",
+  TO3: "After RELEASE: can upside down, on the target mark, standing on its own for 5 s with nothing touching it.",
+  DR1: "Walk-through on the control page: mark the rod at the carriage top at LIFT (Down), step to Up, ruler between the two marks.",
+  DR4: "Lift the gripped can at Up and shake the robot gently: no slip. Then look at the can: no dents where the pads were.",
+  DR6: "Multimeter on the servo rail (breadboard + and −) while the turntable swings (t 87 ↔ 180): read the lowest value.",
+  DR8: "After a run, remove the can and press START again: it goes home. With the can still there, don't press.",
+  DR10: "Pencil marks round the base's corners on the table before a run: after 3 runs the base hasn't moved off them.",
+  H: "Touch each servo case right after 3 runs: warm is fine, too hot to hold is a FAIL (stall).",
+};
 const KEY = "conceptA.finalcheck.v1";
 let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
@@ -105,7 +125,7 @@ $("req").innerHTML = REQ.map(([id, txt, kind, opts, tgt]) => {
   const v = st["r_" + id] ?? "";
   const inp = kind === "sel" ? `<select data-k="r_${id}"><option value="">—</option>${opts.map(o => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
     : `<input type="${kind === "num" ? "number" : "text"}" step="any" data-k="r_${id}" value="${esc(v)}">`;
-  return `<tr><td><b>${id}</b></td><td>${txt}</td><td>${inp}</td><td>${tgt}</td><td class="st" id="s_${id}"></td></tr>`;
+  return `<tr><td><b>${id}</b></td><td>${txt}<div style="font-size:12.5px;color:var(--muted);margin-top:2px">📏 ${HOW[id] || ""}</div></td><td>${inp}</td><td>${tgt}</td><td class="st" id="s_${id}"></td></tr>`;
 }).join("");
 const RUNS = 5;
 $("runs").innerHTML = Array.from({ length: RUNS }, (_, i) => `<tr><td>${i + 1}</td>
