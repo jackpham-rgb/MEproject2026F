@@ -32,6 +32,7 @@ nav a{display:inline-block;margin:0 6px 6px 0}
 #exhibit{background:var(--tint);border-radius:12px;padding:12px;margin:8px 0}
 #exhibit h3{margin:0 0 2px;font-size:17px} #exhibit .what{color:var(--muted);font-size:13px;margin:0 0 6px}
 #exhibit dl{margin:0} #exhibit dt{font-weight:700;font-size:13px;margin-top:8px;color:var(--accent)} #exhibit dd{margin:2px 0 0;font-size:13.5px}
+.qa details{border-bottom:1px solid var(--line);padding:6px 0}.qa summary{cursor:pointer;font-weight:600;font-size:13.5px}.qa p{margin:6px 0 2px;font-size:13.5px}
 #loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 @media (max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}#side{border-left:0;border-top:1px solid var(--line)}}
 </style>
@@ -66,6 +67,27 @@ nav a{display:inline-block;margin:0 6px 6px 0}
       <tr><td><i class="sw" style="background:#1f9d55"></i>START · <i class="sw" style="background:#e3c400"></i>LED</td><td>on the breadboard: D4 → button → GND · D13 → 220 Ω → LED → GND</td></tr>
       <tr><td><i class="sw" style="background:#d42020"></i><i class="sw" style="background:#222"></i>Power</td><td>12 V jack → buck IN; buck OUT 5.8 V → servo rails; <b>9 V battery → Arduino jack</b> (logic only); grounds joined</td></tr>
     </table>
+
+    <h2>The circuit: why it's built this way</h2>
+    <a href="../docs/wiring/wiring_diagram.png" target="_blank" title="Open the full wiring diagram"><img src="../docs/wiring/wiring_diagram.png" alt="Wiring diagram: 12 V adapter to buck to servo rail, 9 V battery to the Arduino, signals on D9, D10, D6, D5, button D4, LED D13" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"></a>
+    <p class="sub" style="margin-top:4px">Two separate power paths that only share ground: <b>servos</b> (12 V → buck → 5.8 V rail) and <b>logic</b> (9 V → Arduino). Click a question.</p>
+    <div class="qa">
+      <details><summary>Why not plug the robot straight into the wall outlet?</summary><p>The outlet is 120 V AC; servos need 4.8–6.0 V DC and the Arduino 7–12 V DC on its jack. The 12 V adapter does the dangerous part (isolates mains, rectifies to DC) in a closed, certified box, so nothing on the robot ever carries mains.</p></details>
+      <details><summary>Why a buck converter, not the 12 V straight to the servos?</summary><p>12 V would burn the servos (rated 6.0 V max). A buck steps it down efficiently (~90 %): at 2 A it wastes ~1 W. A linear regulator (7805) would burn (12 − 5.8) × 2 A ≈ 12 W as heat and is limited to ~1 A. The buck is adjustable, so it's set to exactly 5.8 V, and it holds that under load (simulated: servos stay ≥ 5.5 V during a stall).</p></details>
+      <details><summary>Why 5.8 V and not 5.0 or 6.0?</summary><p>Servo torque and speed rise with voltage, so near the 6.0 V top is best, but 6.0 leaves no margin for ripple or a knob drifting. 5.8 V gives almost full torque with 0.2 V of headroom. Below ~4.8 V the servos get weak and jittery.</p></details>
+      <details><summary>Why not power the servos from the Arduino's 5 V pin?</summary><p>That pin can give ~0.5 A on USB (~0.8 A from its regulator). One MG996R can pull 2.5 A when it stalls; four servos starting together pull more. The 5 V line would sag, the Arduino would reset mid-run, and its regulator or the laptop's USB port could be damaged.</p></details>
+      <details><summary>Why a separate 9 V battery for the Arduino?</summary><p>So a servo stall can never brown out the brain. If the Arduino shared the servo supply, a dip during a stall restarts the sequence half-way. The battery is also why it runs without the laptop (assignment: operated by the microcontroller). ~9 h of use.</p></details>
+      <details><summary>Why the barrel jack, not the 5 V or VIN pins?</summary><p>9 V must go through the Arduino's on-board regulator, which needs ≥ 7 V: the barrel jack (or VIN) feeds it, with reverse-polarity protection on the jack. The 5 V pin bypasses the regulator: 9 V there destroys the board. The jack + snap-clip plug can't be put in backwards.</p></details>
+      <details><summary>Why join the grounds if the supplies are separate?</summary><p>A servo signal is a voltage measured against ground. Without a shared ground the servo can't read the Arduino's pulses: they twitch or ignore commands. Only the grounds are joined; the + sides stay separate.</p></details>
+      <details><summary>Why the 1000 µF capacitor?</summary><p>When a servo starts it pulls a big current spike for milliseconds, faster than the buck can react, and the wires add resistance. The capacitor is a small local reservoir right on the servo rail: it supplies the spike so the rail doesn't dip and make the other servos twitch. Striped leg to −; 16 V+ rating for the 5.8 V rail.</p></details>
+      <details><summary>Why does the MG996R go straight to the buck terminals?</summary><p>It's the biggest load (up to 2.5 A stalled). Breadboard contacts are rated ~1 A and have resistance; that current through them drops voltage and heats the contacts. The small servos (≤ 0.7 A each) are fine on the breadboard rail.</p></details>
+      <details><summary>Why those pins: D9, D10, D6, D5, D4, D13?</summary><p>The Servo library can drive any digital pin. D0/D1 are avoided: they're the USB serial line to the laptop. D9/D10 lose analogWrite when Servo runs (same timer), which this robot doesn't need. D13 has the on-board LED, so the status LED is mirrored on the board. D4 is a plain input for the button. D5/D6 are spare digital pins next to each other for the claw servos.</p></details>
+      <details><summary>Why is the button wired D4 → button → GND with no resistor?</summary><p>The code turns on the Arduino's internal pull-up (INPUT_PULLUP): D4 reads HIGH when idle and LOW when pressed. No external resistor, no floating input, and it's debounced in software so one press = one start.</p></details>
+      <details><summary>Why 220 Ω for the LED?</summary><p>(5 V − ~2 V LED drop) / 220 Ω ≈ 14 mA: bright, under the LED's 20 mA and the pin's 20 mA comfort limit. Without it the LED and the pin would be overloaded.</p></details>
+      <details><summary>Why do the servos switch on one at a time?</summary><p>At power-up each servo jumps to its start angle at full current. All four at once ≈ 4.7 A, over the 2 A adapter. The firmware attaches them 0.3 s apart (≈ 1.5 A peak), and the moves are eased (slow start/stop) so the current stays low and the can isn't shaken.</p></details>
+      <details><summary>Why a breadboard and jumpers, no soldering?</summary><p>Everything can be changed or fixed at school with no tools: swap a servo, move a wire, replace the button. The rails make the servo power bus; tape and zip ties keep it from shaking loose in the car.</p></details>
+      <details><summary>What wasn't added, and why?</summary><p><b>Fuse:</b> the 2 A adapter limits current itself. <b>Servo driver board (PCA9685):</b> not needed for 4 servos. <b>Power switch:</b> unplugging the jack and clip does the same, one less part. <b>Wireless start:</b> rejected (see the START button card).</p></details>
+    </div>
 
     <h2>Neat, for the car</h2>
     <ul>
@@ -158,13 +180,13 @@ const INFO = {
     also: "New can? The calibration page works out the grip height and lift for any can size." },
   electronics_tray: { t: "Electronics tray", what: "Printed, slides under the base", why: "Everything electrical in one tray: Arduino, buck, breadboard, battery. Lifts out for fixing, two screws.",
     not: "Electronics on top of the base would be inside the arm's sweep." },
-  arduino_uno: { t: "Arduino Uno", what: "Runs concept_a.ino", why: "Required by the assignment (Uno or similar). The Servo library drives 4 servos from any pins.",
+  arduino_uno: { t: "Arduino Uno", what: "Runs concept_a.ino · powered by the 9 V battery on its barrel jack", why: "Required by the assignment (Uno or similar). The Servo library drives 4 servos from any pins. Pins: D9 turntable, D10 lift, D6 wrist, D5 gripper, D4 button, D13 LED; D0/D1 left free for USB serial.",
     not: "A servo driver board (PCA9685) isn't needed for 4 servos; an ESP32 adds Wi-Fi nobody asked for.", also: "Calibration numbers are pasted into the code and flashed once: then it runs on the button alone." },
   buck_XL4015: { t: "Buck converter (XL4015)", what: "12 V in → 5.8 V out, 5 A", why: "Steady 5.8 V for the servos even when they stall (SPICE: servos stay ≥ 5.5 V).",
     not: "A 5 V 4 A adapter direct scored 6/9 vs 7/9; AA packs and 9 V batteries sag under servo current. The LIZVOR set to 5.8 V works for testing, the buck is safer for the demo." },
   mini_breadboard: { t: "Breadboard", what: "Mini, on the tray", why: "One place for everything small: servo power rails, the START button, the LED + resistor, the capacitor. No soldering, easy to fix at school.",
     not: "A panel-mounted button was the first plan: on the breadboard it's one less part and nothing to wire through the front panel." },
-  capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail", why: "Covers the short current spikes when servos start, so the rail doesn't dip and twitch the others.", not: "Optional while testing; fitted for the final runs." },
+  capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail, striped leg to −", why: "A local reservoir: servo start-up spikes last milliseconds, faster than the buck reacts, so the capacitor supplies them and the rail doesn't dip and twitch the other servos.", not: "Bigger isn't better here: 1000 µF covers the spikes; a 100 µF would be too small for the MG996R. Optional while testing, fitted for the final runs." },
   dc_jack: { t: "12 V power jack", what: "On the front panel", why: "Servo power in, to the buck. Unplug it for transport." },
   battery: { t: "9 V battery (Arduino only)", what: "With a snap clip + 5.5 × 2.1 mm barrel plug", why: "The Arduino gets its own supply, so a servo stall can never brown it out or reset it mid-run. ~9 h of use.",
     not: "Running the Uno from the servo supply: a stall drops the rail and resets the sequence. USB only: then it can't run away from the laptop.", also: "Grounds are still joined (rail − to Arduino GND): the servo signals need a common reference." },
