@@ -20,6 +20,12 @@ sys.path.insert(0, os.path.join(ROOT, "backend", "tools"))
 import claw_v2 as C  # noqa: E402
 import claw_v3 as C3  # noqa: E402
 import claw_v4 as C4  # noqa: E402
+import frame_v4 as F4  # noqa: E402
+
+CRANK_HOW = ("1) A servo-bag screw through the link's small hole into the horn's <b>17.4 mm hole</b>. 2) Press the horn onto the spline "
+              "pointing toward the rods, <b>~20° below horizontal</b> (nearest tooth; one tooth higher if unsure), then the centre screw. "
+              "3) After the rods (step 10), check it with the carriage resting at the bottom: the link should stand nearly vertical; re-seat "
+              "the horn a tooth if not. Down / Up are found later in the control panel (the Lift test tab has the details).")
 import make_plate_k as K  # noqa: E402
 import make_plate_i as PI  # noqa: E402
 from model import P, cyl, cyl_dir  # noqa: E402
@@ -80,12 +86,12 @@ def main():
         if s["owner"] == "top_cap":
             s["owner"] = "top_cap_through"
     # claw v4: servo -> finger -> horn (single-arm, whole)
-    parts, info, tab_z = C4.build()
+    parts, info, tab_z = F4.build()                       # claw v4 + gripper frame v4 (plate u: tab posts on ribs)
     cols = {"gripper_frame_v2": ("printed", "#2f72e0"), "finger_L_v2": ("printed", "#2f72e0"), "finger_R_v2": ("printed", "#2f72e0"),
             "gripper_servo_SG90": ("bought", "#22346e"), "gripper_horn": ("bought", "#f4f4f4")}
     for n, (k, c) in cols.items():
         meshes.append(mesh(n, parts[n][1].val(), k, c))
-    names.update(gripper_frame_v2="Gripper frame v3 (plate m; or plate j's with the front strip snipped)",
+    names.update(gripper_frame_v2="Gripper frame v4 (plate u: tab posts on solid ribs)",
                  finger_L_v2="Left finger v4: single-arm horn pocket (plate o / p)", finger_R_v2="Right finger (plate j / m)",
                  gripper_servo_SG90="SG90 gripper servo", gripper_horn="SG90 single-arm horn (whole)")
     printed |= {"gripper_frame_v2", "finger_L_v2", "finger_R_v2"}
@@ -138,8 +144,8 @@ def main():
         col_show = (["carriage_arm", "LM6UU_L1", "LM6UU_L2", "LM6UU_R1", "LM6UU_R2"] + (["lift_link", "screw_15"] if n_ == 2 else []))
         how = s["how"]
         if n_ == 2:
-            how = ("<b>Pick the link first:</b> measure your MG90S single-arm horn, centre to its <b>last hole</b> (step R, row R12). 13 mm → "
-                   "the link with 1 notch, 14 mm → 2 notches, 15 mm → 3 notches (all on plate i). " + how)
+            how = ("<b>Link:</b> your horn's hole is <b>17.4 mm</b> from the centre (measured): use the <b>2-notch link (CA-304)</b>; "
+                   "the 1- and 3-notch links also work with the horn at 16° / 24°. " + how)
         step(s["title"] + (" (plate i carriage)" if n_ == 1 else ""), s["new"], col_show, how, screws_=s["screws"], level=s["level"],
              dir_=s["dir"], dist=s["dist"], hw=s["hw"], fit=s["fit"], note=s["note"], per=s["per_part_dir"])
     column = ["carriage_arm", "LM6UU_L1", "LM6UU_L2", "LM6UU_R1", "LM6UU_R2", "lift_link", "screw_15"]
@@ -147,8 +153,11 @@ def main():
     step(s["title"], s["new"], ["spine"] + column, s["how"], screws_=s["screws"], level=s["level"], dir_=s["dir"], dist=s["dist"], hw=s["hw"], fit=s["fit"], note=s["note"])
     column += ["spine", "lift_servo_MG90S", "screw_13", "screw_14"]
     s = st[4]
-    step(s["title"], s["new"], column, s["how"], screws_=s["screws"], level=s["level"], dir_=s["dir"], dist=s["dist"], hw=s["hw"],
-         fit=s["fit"] + " <b>LIFT_UP:</b> 102 for the 1-notch link, 98 for 2 notches, 94 for 3 notches.", note=s["note"], badge=s["badge"])
+    step(s["title"], s["new"], column, CRANK_HOW, screws_=s["screws"], level=s["level"], dir_=s["dir"], dist=s["dist"], hw=s["hw"],
+         fit="<b>The link must turn on the crank screw</b> (open the link's small hole to 3/32″ so the screw bites the horn only). "
+             "With your <b>17.4 mm</b> hole the horn sits <b>~20° below horizontal</b> with the carriage at the bottom (CA-304), the link "
+             "nearly vertical. <b>10 mm of lift ≈ 34° of servo swing</b>; the knee locks at ~51° below, so never a tooth lower than 20°.",
+         note="Link's free end onto the horn's 17.4 mm hole FIRST, then the horn onto the spline ~20° below horizontal + centre screw")
     column += ["lift_crank", "screw_16", "screw_17"]
     s = st[6]
     step(s["title"], s["new"], turret + column, s["how"], screws_=s["screws"], level=s["level"], dir_=s["dir"], dist=s["dist"], hw=s["hw"], fit=s["fit"], note=s["note"])
@@ -180,8 +189,8 @@ def main():
          screws_=["fs_t0", "fs_t1"], dir_=(0, 1, 0), dist=45, hw=[[2, "servo-bag screws (SG90 bag)"]],
          note="From the front: the finger between the plates, the servo over the posts",
          how="Slide the unit in from the front: the finger goes between the plates, the servo's body through the top plate's open window, "
-             "its tabs onto the 2 posts. (Plate j's frame: snip the thin strip in front of the servo window first.) Then <b>one servo-bag "
-             "screw in each tab</b>, so it can't pivot away.")
+             "its tabs onto the 2 ribbed posts (frame v4, plate u). (Frame v3 works too; plate j's frame: snip the thin strip in front of the "
+             "servo window first.) Then <b>one servo-bag screw in each tab</b>, so it can't pivot away.")
     claw += unit + ["fs_t0", "fs_t1"]
     step("Right finger in, meshed, open", ["finger_R_v2"], claw, level="try", dir_=(0, 1, 0), dist=60,
          note="Slide it in from the front; it rolls into mesh with the left gear",
