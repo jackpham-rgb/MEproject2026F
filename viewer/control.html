@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Control Panel</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#14181d; --muted:#5d6670; --line:#d9dde3; --acc:#2f72e0; --ok:#1f8a4c; --bad:#c40000; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121417; --card:#1c1f24; --ink:#e8eaed; --muted:#9aa3ad; --line:#2e333a; --acc:#5b93f0; --ok:#3cbf73; --bad:#ff5a5a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: 13.5px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  button { font: inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:8px 12px; cursor:pointer; min-width:44px; }
+  button:hover { border-color: var(--acc); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.pri { background:var(--acc); border-color:var(--acc); color:#fff; }
+  button.stop { background:var(--bad); border-color:var(--bad); color:#fff; font-weight:700; padding:10px 18px; }
+  button.save { border-color: var(--ok); color: var(--ok); font-weight:600; }
+  .status { font-size:13.5px; color:var(--muted); }
+  .status b.on { color: var(--ok); } .status b.off { color: var(--bad); }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .card h2 { font-size:16px; margin:0; display:flex; justify-content:space-between; align-items:baseline; }
+  .card h2 small { color:var(--muted); font-weight:400; font-size:12.5px; }
+  .ang { font-size:40px; font-weight:700; text-align:center; margin:6px 0 2px; font-variant-numeric: tabular-nums; }
+  .ang span { font-size:16px; color:var(--muted); font-weight:400; }
+  .row { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:6px 0; }
+  .row input { width:76px; font:inherit; padding:7px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); text-align:center; }
+  input[type=range] { width:100%; accent-color: var(--acc); }
+  .saves { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; display:grid; gap:6px; }
+  .saves div { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:13.5px; }
+  .saves .v { font-variant-numeric: tabular-nums; font-weight:700; min-width:34px; text-align:right; }
+  .saves .go { padding:6px 8px; font-size:13px; }
+  .lim { font-size:12px; color:var(--muted); text-align:center; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  pre { margin:0; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; font:12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; height:220px; overflow:auto; white-space:pre-wrap; }
+  .cmd { display:flex; gap:6px; margin-top:6px; } .cmd input { flex:1; font:inherit; padding:7px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); }
+  .warn { background: #fff4d6; color:#5a4300; border:1px solid #f0d58a; border-radius:8px; padding:8px 10px; font-size:13.5px; margin-bottom:12px; display:none; }
+  .steps { display:flex; gap:6px; flex-wrap:wrap; }
+  h3 { font-size:14.5px; margin:0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Robot control panel</h1>
+  <p class="sub">For <code>firmware/calibrate/calibrate.ino</code>. Chrome or Edge, Arduino on USB, servo power on (5.8 V). Every move is slow; servos go limp 8 s after the last command.</p>
+  <div class="warn" id="noSerial">This browser can't talk to USB serial. Open this page in <b>Chrome</b> or <b>Edge</b> on a laptop.</div>
+
+  <div class="bar">
+    <button class="pri" id="btnConnect">Connect Arduino</button>
+    <span class="status" id="status">Status: <b class="off">not connected</b></span>
+    <span style="flex:1"></span>
+    <button id="btnHome" disabled>Home</button>
+    <button id="btnRestore" disabled title="Send the saved numbers below back to the Arduino (it forgets them on reset)">Send saved numbers</button>
+    <button class="stop" id="btnLimp" disabled>ALL LIMP (x)</button>
+  </div>
+
+  <div class="grid" id="servos"></div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Walk through the sequence</h3>
+      <p class="sub" style="margin:0 0 8px">Uses the saved numbers. One move per click: home, grip, lift, flip, turn, lower, release.</p>
+      <div class="steps">
+        <button id="btnRun" disabled>Start walk-through</button>
+        <button class="pri" id="btnNext" disabled>Next move</button>
+        <button id="btnQuit" disabled>Stop walk-through</button>
+      </div>
+      <h3 style="margin-top:14px">Numbers for concept_a.ino</h3>
+      <pre id="consts" style="height:auto"></pre>
+      <div class="steps" style="margin-top:6px"><button id="btnCopy">Copy the 9 lines</button><button id="btnClear">Reset saved numbers</button></div>
+    </div>
+    <div class="card">
+      <h3>Arduino messages</h3>
+      <pre id="log"></pre>
+      <div class="cmd"><input id="cmdIn" placeholder="type a command, e.g. t 90" disabled><button id="cmdGo" disabled>Send</button></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const SERVOS = [
+  { k: "t", name: "Turntable", pin: "D9 · MG996R", lo: 0, hi: 180, home: 135, saves: [["ts", "TURN_START", "Start spot"], ["tt", "TURN_TARGET", "Target spot"]] },
+  { k: "l", name: "Lift", pin: "D10 · MG90S", lo: 20, hi: 100, home: 30, saves: [["ld", "LIFT_DOWN", "Down (resting)"], ["lu", "LIFT_UP", "Up"]] },
+  { k: "w", name: "Wrist", pin: "D6 · MG90S", lo: 0, hi: 180, home: 0, saves: [["wu", "WRIST_UP", "Can upright"], ["wf", "WRIST_FLIP", "Can flipped"]] },
+  { k: "g", name: "Gripper", pin: "D5 · SG90", lo: 0, hi: 180, home: 20, saves: [["go", "GRIP_OPEN", "Open"], ["gc", "GRIP_CLOSED", "Closed on can"], ["gr", "GRIP_RELEASE", "Release"]] },
+];
+const DEFAULTS = { ts: 135, tt: 45, ld: 30, lu: 80, wu: 0, wf: 180, go: 20, gc: 95, gr: 70 };
+const KEY = "conceptA.control.saved.v1";
+let saved = { ...DEFAULTS };
+try { Object.assign(saved, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+const now = { t: 135, l: 30, w: 0, g: 20 };
+const $ = id => document.getElementById(id);
+
+// ---- build the four servo cards
+$("servos").innerHTML = SERVOS.map(s => `
+  <div class="card">
+    <h2>${s.name} <small>${s.pin}</small></h2>
+    <div class="ang" id="a_${s.k}">${now[s.k]}<span>°</span></div>
+    <div class="lim">limits ${s.lo}–${s.hi}°</div>
+    <input type="range" min="${s.lo}" max="${s.hi}" value="${now[s.k]}" id="r_${s.k}" disabled>
+    <div class="row">
+      <button data-c="${s.k}--" disabled>−5</button><button data-c="${s.k}-" disabled>−1</button>
+      <button data-c="${s.k}+" disabled>+1</button><button data-c="${s.k}++" disabled>+5</button>
+    </div>
+    <div class="row"><input type="number" min="${s.lo}" max="${s.hi}" id="n_${s.k}" placeholder="angle" disabled><button data-go="${s.k}" disabled>Go</button></div>
+    <div class="saves">${s.saves.map(([code, , label]) => `
+      <div><span>${label}</span><span class="v" id="v_${code}">${saved[code]}</span>
+        <span><button class="go" data-goto="${s.k} ${code}" disabled title="Move there">Go to</button>
+        <button class="go save" data-c="${code}" disabled title="Save the current angle">Save here</button></span></div>`).join("")}
+    </div>
+  </div>`).join("");
+
+function paintConsts() {
+  const names = { ts: "TURN_START", tt: "TURN_TARGET", ld: "LIFT_DOWN", lu: "LIFT_UP", wu: "WRIST_UP", wf: "WRIST_FLIP", go: "GRIP_OPEN", gc: "GRIP_CLOSED", gr: "GRIP_RELEASE" };
+  $("consts").textContent = Object.entries(names).map(([c, n]) => `const int ${n.padEnd(12)} = ${saved[c]};`).join("\n");
+  for (const c in names) $("v_" + c).textContent = saved[c];
+}
+function paintNow() { for (const k in now) { $("a_" + k).innerHTML = `${now[k]}<span>°</span>`; $("r_" + k).value = now[k]; } }
+paintConsts();
+
+// ---- serial
+let port = null, writer = null, connected = false, busy = false;
+const log = t => { const el = $("log"); el.textContent += t + "\n"; if (el.textContent.length > 20000) el.textContent = el.textContent.slice(-15000); el.scrollTop = el.scrollHeight; };
+function setConnected(on) {
+  connected = on;
+  document.querySelectorAll("button[data-c],button[data-go],button[data-goto],input[type=range],input[type=number],#btnHome,#btnLimp,#btnRestore,#btnRun,#cmdIn,#cmdGo").forEach(e => e.disabled = !on);
+  $("btnNext").disabled = $("btnQuit").disabled = true;
+  $("status").innerHTML = "Status: " + (on ? '<b class="on">connected</b> (all servos limp until you move one)' : '<b class="off">not connected</b>');
+  $("btnConnect").textContent = on ? "Disconnect" : "Connect Arduino";
+}
+async function send(cmd) {
+  if (!writer) return;
+  log("> " + (cmd === "" ? "(Enter)" : cmd));
+  await writer.write(new TextEncoder().encode(cmd + "\n"));
+}
+function onLine(line) {
+  line = line.trim(); if (!line) return;
+  log(line);
+  let m = line.match(/^NOW\s+turn\s+(-?\d+)\s+lift\s+(-?\d+)\s+wrist\s+(-?\d+)\s+grip\s+(-?\d+)/);
+  if (m) { now.t = +m[1]; now.l = +m[2]; now.w = +m[3]; now.g = +m[4]; paintNow(); }
+  m = line.match(/^saved\s+(\w\w)\s*=\s*(-?\d+)/);
+  if (m && m[1] in saved) { saved[m[1]] = +m[2]; keep(); paintConsts(); }
+  if (/^NEXT:/.test(line)) { $("btnNext").disabled = $("btnQuit").disabled = false; }
+  if (/^Sequence done/.test(line)) { $("btnNext").disabled = $("btnQuit").disabled = true; }
+}
+async function readLoop() {
+  const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += value; let i;
+      while ((i = buf.indexOf("\n")) >= 0) { onLine(buf.slice(0, i)); buf = buf.slice(i + 1); }
+    }
+  } catch (e) { log("! " + e.message); }
+  setConnected(false);
+}
+async function connect() {
+  if (connected) { try { await writer.write(new TextEncoder().encode("x\n")); } catch (e) {} location.reload(); return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 9600 });
+    writer = port.writable.getWriter();
+    setConnected(true);
+    log("(connected: the Arduino restarts, wait 2 s)");
+    readLoop();
+    setTimeout(restore, 2200);
+  } catch (e) { log("! " + e.message); }
+}
+async function restore() {   // the Arduino forgets saved numbers on every reset: send them back
+  for (const [c, v] of Object.entries(saved)) await send(`v ${c} ${v}`);
+}
+if (!("serial" in navigator)) { $("noSerial").style.display = "block"; $("btnConnect").disabled = true; }
+
+// ---- buttons
+$("btnConnect").onclick = connect;
+$("btnLimp").onclick = () => send("x");
+$("btnHome").onclick = () => send("h");
+$("btnRestore").onclick = restore;
+$("btnRun").onclick = () => send("r");
+$("btnNext").onclick = () => { $("btnNext").disabled = true; send(""); setTimeout(() => { if (connected) $("btnNext").disabled = false; }, 400); };
+$("btnQuit").onclick = () => { send("q"); $("btnNext").disabled = $("btnQuit").disabled = true; };
+$("btnCopy").onclick = async () => { try { await navigator.clipboard.writeText($("consts").textContent); $("btnCopy").textContent = "Copied ✔"; } catch (e) {} };
+$("btnClear").onclick = () => { if (!confirm("Reset all 9 saved numbers to the defaults?")) return; saved = { ...DEFAULTS }; keep(); paintConsts(); if (connected) restore(); };
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.c) send(b.dataset.c);
+  if (b.dataset.go) { const k = b.dataset.go, v = $("n_" + k).value; if (v !== "") send(`${k} ${v}`); }
+  if (b.dataset.goto) { const [k, c] = b.dataset.goto.split(" "); send(`${k} ${saved[c]}`); }
+});
+SERVOS.forEach(s => {
+  $("r_" + s.k).addEventListener("change", e => send(`${s.k} ${e.target.value}`));            // on release, not while dragging
+  $("n_" + s.k).addEventListener("keydown", e => { if (e.key === "Enter" && e.target.value !== "") send(`${s.k} ${e.target.value}`); });
+});
+$("cmdGo").onclick = () => { const v = $("cmdIn").value.trim(); if (v) { send(v); $("cmdIn").value = ""; } };
+$("cmdIn").addEventListener("keydown", e => { if (e.key === "Enter") $("cmdGo").click(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && connected) send("x"); });   // Esc = all limp
+</script>
+</body>
+</html>

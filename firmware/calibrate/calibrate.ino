@@ -14,6 +14,7 @@
 //     ts = TURN_START    tt = TURN_TARGET    ld = LIFT_DOWN    lu = LIFT_UP
 //     wu = WRIST_UP      wf = WRIST_FLIP     go = GRIP_OPEN    gc = GRIP_CLOSED   gr = GRIP_RELEASE
 //   r       run the whole sequence ONE MOVE AT A TIME with the saved numbers: press Enter for each move, q to stop
+//   ?       print the current angles      v ts 133  set a saved number without moving (used by viewer/control.html)
 //   p       print the saved numbers as the lines to paste at the top of firmware/concept_a/concept_a.ino
 //
 // The first move of a limp servo jumps it to its last known angle (135/30/0/20 at power-up): hold the arm clear.
@@ -134,6 +135,15 @@ void loop() {
     if (dst) { *dst = ang[src]; Serial.print(F("saved ")); Serial.print(s); Serial.print(F(" = ")); Serial.println(*dst); return; }
   }
   char c = s.charAt(0);
+  if (c == '?') { show(); return; }
+  if (c == 'v' && s.length() > 4) {                     // "v ts 133": set a saved number without moving (the control page sends these)
+    String k = s.substring(2, 4); int val = s.substring(5).toInt(); int *dst = 0;
+    if (k == "ts") dst = &TURN_START; else if (k == "tt") dst = &TURN_TARGET; else if (k == "ld") dst = &LIFT_DOWN;
+    else if (k == "lu") dst = &LIFT_UP; else if (k == "wu") dst = &WRIST_UP; else if (k == "wf") dst = &WRIST_FLIP;
+    else if (k == "go") dst = &GRIP_OPEN; else if (k == "gc") dst = &GRIP_CLOSED; else if (k == "gr") dst = &GRIP_RELEASE;
+    if (dst) { *dst = val; Serial.print(F("saved ")); Serial.print(k); Serial.print(F(" = ")); Serial.println(val); }
+    return;
+  }
   if (c == 'x') { limpAll(); return; }
   if (c == 'p') { printConst(); return; }
   if (c == 'r') { runSteps(); lastCmd = millis(); return; }
