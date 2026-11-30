@@ -119,6 +119,9 @@ PLATES = [   # round 2 (2026-11-24). Round 1 plates 1, 4, 5, 6, 7, 9: archive/re
      {**FAST, **EASY_SUP, "perimeters": "3", "fill_density": "15%", "fill_pattern": "cubic"},
      ["CA-205", "CA-421", "CA-424", "CA-412", "CA-204", "CA-303", "CA-304", "CA-305"],
      "plate s without the carriage arm (if the new one is already printed, or the old one is repaired)"),
+    ("u  Gripper frame v4 alone (tab posts on solid ribs: no support under them)", "STANDARD",
+     {**FAST, **EASY_SUP, "perimeters": "3", "fill_density": "20%", "fill_pattern": "cubic"},
+     ["CA-425"], "replaces frame v3 (CA-421) if its outer tab post snapped while removing the support"),
     ("2  Whole claw: gripper frame + both fingers", "DETAIL",
      {**FAST, **EASY_SUP, "perimeters": "5", "top_solid_layers": "5", "bottom_solid_layers": "5", "fill_density": "30%",
       "fill_pattern": "gyroid", "external_perimeter_speed": "25", "perimeter_speed": "35"},
@@ -135,6 +138,7 @@ PER_PART = {"CA-301_carriage_arm": {"perimeters": "5", "fill_density": "30%", "f
                    "perimeter_speed": "45", "support_material": "0"} for n in ("CA-412_finger_R_v2", "CA-413_finger_L_v2")},   # flat, no supports; teeth: slower outer wall
             "CA-411_gripper_frame_v2": {"perimeters": "3", "fill_density": "20%"},
             "CA-421_gripper_frame_v3": {"perimeters": "3", "fill_density": "20%"},
+            "CA-425_gripper_frame_v4": {"perimeters": "3", "fill_density": "20%"},
             "CA-424_finger_L_v4": {"perimeters": "3", "fill_density": "20%", "fill_pattern": "gyroid", "external_perimeter_speed": "30",
                                    "perimeter_speed": "45", "support_material": "0"},
             "CA-423_finger_L_v3": {"perimeters": "3", "fill_density": "20%", "fill_pattern": "gyroid", "external_perimeter_speed": "30",
