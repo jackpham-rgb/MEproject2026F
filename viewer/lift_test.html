@@ -50,7 +50,7 @@
   <p class="sub">Build only the lift column, test it with each carriage, write the numbers down. Horn hole measured at <b>17.4 mm</b>; lift target <b>10 mm</b> (the can flip needs ~6 mm).</p>
   <nav>
     <a href="#numbers">1 · Numbers</a><a href="#parts">2 · Parts</a><a href="#build">3 · Assemble</a>
-    <a href="#test">4 · Test</a><a href="#record">5 · Record</a><a href="assembly.html?data=lift">3D steps ↗</a><a href="control.html">Control panel ↗</a>
+    <a href="#control">4 · Code + control</a><a href="#test">5 · Test</a><a href="#record">6 · Report</a><a href="assembly.html?data=lift">3D steps ↗</a><a href="control.html">Control panel ↗</a>
   </nav>
 
   <h2 id="numbers">1 · What to expect</h2>
@@ -137,13 +137,67 @@
     </ol>
   </div>
 
-  <h2 id="test">4 · Test (control panel, Lift card)</h2>
+  <h2 id="control">4 · Code, wiring and live control</h2>
+  <div class="card grid2">
+    <div>
+      <h3>Flash this once</h3>
+      <p style="margin:0 0 6px"><a href="https://github.com/jackpham-rgb/MEproject2026F/raw/claude/awesome-brahmagupta-i4dvbh/firmware/calibrate/calibrate.ino"><b>calibrate.ino</b></a> (repo: <code>firmware/calibrate/calibrate.ino</code>). Arduino IDE → Upload, then <b>close the IDE's Serial Monitor</b> (only one program can use the port).</p>
+      <p class="sub" style="margin:0">Starts limp, moves 1° per 20 ms, lets go 8 s after the last command, lift limited to 20–100°.</p>
+    </div>
+    <div>
+      <h3>Wiring (lift only)</h3>
+      <table><tbody>
+        <tr><td>Buck OUT+ (5.8 V)</td><td>servo red</td></tr>
+        <tr><td>Buck OUT−</td><td>servo brown <b>+ Arduino GND</b></td></tr>
+        <tr><td>Servo orange</td><td><b>D10</b></td></tr>
+        <tr><td>Arduino</td><td>USB to this laptop (Chrome / Edge)</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="card" id="live">
+    <div class="warn" id="noSerial" style="display:none;color:var(--bad);margin-bottom:8px">This browser can't use USB serial: open this page in <b>Chrome</b> or <b>Edge</b>.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <button class="btn pri" id="cConnect">Connect Arduino</button>
+      <span class="sub" style="margin:0" id="cStatus">not connected</span>
+      <span style="flex:1"></span>
+      <span>Testing:</span>
+      <label class="chk" style="align-items:center"><input type="radio" name="carr" value="old" checked> old carriage</label>
+      <label class="chk" style="align-items:center"><input type="radio" name="carr" value="new"> new carriage</label>
+      <button class="btn" id="cLimp" style="background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700">ALL LIMP (Esc)</button>
+    </div>
+    <div class="grid2" style="margin-top:12px;align-items:center">
+      <div style="text-align:center">
+        <div class="sub" style="margin:0">Lift servo (D10)</div>
+        <div style="font-size:52px;font-weight:700;font-variant-numeric:tabular-nums" id="cAng">30°</div>
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+          <button class="btn lc" data-c="l--">−5</button><button class="btn lc" data-c="l-">−1</button>
+          <button class="btn lc" data-c="l+">+1</button><button class="btn lc" data-c="l++">+5</button>
+          <input class="f lc" id="cIn" type="number" min="20" max="100" placeholder="angle" style="width:80px"><button class="btn lc" id="cGo">Go</button>
+        </div>
+      </div>
+      <div>
+        <table><tbody>
+          <tr><td>Down (ld)</td><td class="num" id="cLd">—</td><td><button class="btn lc" id="cGoD">Go to</button> <button class="btn lc" data-c="ld" style="border-color:var(--ok);color:var(--ok)">Save here</button></td></tr>
+          <tr><td>Up (lu)</td><td class="num" id="cLu">—</td><td><button class="btn lc" id="cGoU">Go to</button> <button class="btn lc" data-c="lu" style="border-color:var(--ok);color:var(--ok)">Save here</button></td></tr>
+          <tr><td>Swing</td><td class="num" id="cSw" colspan="2">—</td></tr>
+        </tbody></table>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn lc" id="cSweep">Sweep Down ↔ Up 3×</button>
+          <span class="sub" style="margin:0;align-self:center" id="cSweepN"></span>
+        </div>
+        <p class="sub" style="margin:6px 0 0">Saving fills Down / Up for the carriage picked above in the report.</p>
+      </div>
+    </div>
+    <pre id="cLog" style="margin-top:10px;max-height:150px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap"></pre>
+  </div>
+
+  <h2 id="test">5 · Test (with the live control above)</h2>
   <div class="card">
     <ol class="steps">
-      <li><div><b>Find the bottom.</b> <code>−1</code> repeatedly until the carriage just sits on the bottom with the link slack, then <code>+1</code> once. <b>Save here → Down</b>.
+      <li><div><b>Find the bottom.</b> In the live control: <code>−1</code> repeatedly until the carriage just sits on the bottom with the link slack, then <code>+1</code> once. <b>Save here → Down</b>.
         <div class="tip">If it reaches 20 and still wants lower: the horn is a tooth too low, re-seat it one tooth up.</div></div></li>
       <li><div><b>Find 10 mm.</b> <code>+5</code> / <code>+1</code> until the carriage's top edge reaches the tape. <b>Save here → Up</b>. Expect ≈ 34° above Down.</div></li>
-      <li><div><b>Sweep.</b> Go to Down / Go to Up, 3 times each.
+      <li><div><b>Sweep.</b> <b>Sweep Down ↔ Up 3×</b> (or Go to Down / Go to Up, 3 times each).
         <div class="pass">Smooth, no knock at either end, no jerk.</div></div></li>
       <li><div><b>Heat.</b> Touch the servo case.
         <div class="pass">Warm = OK.</div> <div class="stop">Too hot to hold: ALL LIMP, note it, stop.</div></div></li>
@@ -154,7 +208,7 @@
     </ol>
   </div>
 
-  <h2 id="record">5 · Record (saved in this browser)</h2>
+  <h2 id="record">6 · Report (saved in this browser)</h2>
   <div class="card">
     <div class="tablewrap">
     <table id="rec">
@@ -162,7 +216,8 @@
       <tbody></tbody>
     </table></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn pri" id="copy">Copy results (paste them in the chat)</button>
+      <button class="btn pri" id="copy">Copy report (paste it in the chat)</button>
+      <button class="btn" id="dl">Download report (.md)</button>
       <button class="btn" id="clear">Clear</button>
     </div>
     <p class="note" id="verdict">Fill both columns: the better carriage shows up here.</p>
@@ -221,12 +276,78 @@ document.addEventListener("input", e => {
   if (k) { st["chk_" + k] = e.target.checked; save(); }
 });
 document.querySelectorAll("input[data-k]").forEach(i => { i.checked = !!st["chk_" + i.dataset.k]; });
+function report() {
+  const W = s => String(s ?? "").replace(/\|/g, "/");
+  const L = [`# Lift test report`, ``, `Date: ${new Date().toLocaleString()}  ·  horn hole 17.4 mm  ·  target lift 10 mm (≈34° swing)`, ``,
+    `| Check | Old carriage | New carriage (plate i) |`, `|---|---|---|`];
+  for (const [k, label] of ROWS) L.push(`| ${label} | ${W(st["old_" + k] || "-")} | ${W(st["new_" + k] || "-")} |`);
+  L.push(`| Swing (lu − ld) | ${document.getElementById("sw_old").textContent} | ${document.getElementById("sw_new").textContent} |`);
+  L.push(``, `Verdict: ${document.getElementById("verdict").textContent}`);
+  const log = (document.getElementById("cLog").textContent || "").trim().split("\n").slice(-30);
+  if (log.length && log[0]) L.push(``, `Arduino log (last ${log.length} lines):`, "```", ...log, "```");
+  return L.join("\n");
+}
 document.getElementById("copy").onclick = async () => {
-  const lines = ["Lift bench (horn hole 17.4 mm): check | old | new"];
-  for (const [k, label] of ROWS) lines.push(`${label} | ${st["old_" + k] || "-"} | ${st["new_" + k] || "-"}`);
-  lines.push(`Swing | ${document.getElementById("sw_old").textContent} | ${document.getElementById("sw_new").textContent}`);
-  try { await navigator.clipboard.writeText(lines.join("\n")); document.getElementById("copy").textContent = "Copied ✔"; } catch (e) {}
+  try { await navigator.clipboard.writeText(report()); document.getElementById("copy").textContent = "Copied ✔"; } catch (e) {}
 };
+document.getElementById("dl").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([report()], { type: "text/markdown" }));
+  a.download = `lift_test_report_${new Date().toISOString().slice(0, 10)}.md`; a.click();
+};
+
+// ---------------- live control (Web Serial, talks to calibrate.ino)
+const C = { port: null, w: null, on: false, ang: 30, ld: null, lu: null };
+const $c = id => document.getElementById(id);
+const carr = () => document.querySelector('input[name="carr"]:checked').value;
+const clog = t => { const el = $c("cLog"); el.textContent += t + "\n"; if (el.textContent.length > 12000) el.textContent = el.textContent.slice(-9000); el.scrollTop = el.scrollHeight; };
+function cpaint() {
+  $c("cAng").textContent = C.ang + "°"; $c("cLd").textContent = C.ld ?? "—"; $c("cLu").textContent = C.lu ?? "—";
+  $c("cSw").textContent = C.ld != null && C.lu != null ? `${C.lu - C.ld}° (expect ≈ 34°)` : "—";
+  document.querySelectorAll(".lc").forEach(e => e.disabled = !C.on); $c("cLimp").disabled = !C.on;
+}
+async function csend(cmd) { if (!C.w) return; clog("> " + cmd); await C.w.write(new TextEncoder().encode(cmd + "\n")); }
+function cline(line) {
+  line = line.trim(); if (!line) return; clog(line);
+  let m = line.match(/^NOW\s+turn\s+-?\d+\s+lift\s+(-?\d+)/); if (m) C.ang = +m[1];
+  m = line.match(/^saved\s+(ld|lu)\s*=\s*(-?\d+)/);
+  if (m) { C[m[1]] = +m[2]; const id = `${carr()}_${m[1]}`; st[id] = m[2]; save();
+    const f = document.querySelector(`[data-id="${id}"]`); if (f) f.value = m[2]; paint(); }
+  cpaint();
+}
+async function cconnect() {
+  if (C.on) { try { await csend("x"); } catch (e) {} location.reload(); return; }
+  try {
+    C.port = await navigator.serial.requestPort(); await C.port.open({ baudRate: 9600 });
+    C.w = C.port.writable.getWriter(); C.on = true; $c("cStatus").innerHTML = '<b style="color:var(--ok)">connected</b> (servo limp until you move it)';
+    $c("cConnect").textContent = "Disconnect"; cpaint(); clog("(connected: the Arduino restarts, wait 2 s)");
+    const r = C.port.readable.pipeThrough(new TextDecoderStream()).getReader(); let buf = "";
+    setTimeout(() => { const d = st[`${carr()}_ld`], u = st[`${carr()}_lu`]; if (d) csend(`v ld ${d}`); if (u) csend(`v lu ${u}`); }, 2200);
+    while (true) { const { value, done } = await r.read(); if (done) break; buf += value; let i;
+      while ((i = buf.indexOf("\n")) >= 0) { cline(buf.slice(0, i)); buf = buf.slice(i + 1); } }
+  } catch (e) { clog("! " + e.message); }
+  C.on = false; cpaint(); $c("cStatus").textContent = "not connected"; $c("cConnect").textContent = "Connect Arduino";
+}
+if (!("serial" in navigator)) { $c("noSerial").style.display = "block"; $c("cConnect").disabled = true; }
+$c("cConnect").onclick = cconnect;
+$c("cLimp").onclick = () => csend("x");
+document.querySelectorAll("button.lc[data-c]").forEach(b => b.onclick = () => csend(b.dataset.c));
+$c("cGo").onclick = () => { const v = $c("cIn").value; if (v !== "") csend(`l ${v}`); };
+$c("cIn").addEventListener("keydown", e => { if (e.key === "Enter") $c("cGo").click(); });
+$c("cGoD").onclick = () => { if (C.ld != null) csend(`l ${C.ld}`); };
+$c("cGoU").onclick = () => { if (C.lu != null) csend(`l ${C.lu}`); };
+$c("cSweep").onclick = async () => {
+  if (C.ld == null || C.lu == null) { clog("! save Down and Up first"); return; }
+  for (let n = 1; n <= 3; n++) { $c("cSweepN").textContent = `sweep ${n} of 3`; await csend(`l ${C.lu}`); await csend(`l ${C.ld}`); }
+  setTimeout(() => { $c("cSweepN").textContent = "done: touch the servo (warm = OK)"; }, 3000);
+};
+document.querySelectorAll('input[name="carr"]').forEach(r => r.onchange = () => {
+  const d = st[`${carr()}_ld`], u = st[`${carr()}_lu`]; C.ld = d ? +d : null; C.lu = u ? +u : null; cpaint();
+  if (C.on) { if (d) csend(`v ld ${d}`); if (u) csend(`v lu ${u}`); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && C.on) csend("x"); });
+{ const d = st.old_ld, u = st.old_lu; C.ld = d ? +d : null; C.lu = u ? +u : null; }
+cpaint();
 document.getElementById("clear").onclick = () => { if (confirm("Clear the whole record?")) { st = {}; save(); location.reload(); } };
 paint();
 </script>
