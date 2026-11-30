@@ -25,6 +25,8 @@
   .big { background:var(--tint); border-radius:12px; padding:12px 14px; font-size:15px; }
   img { max-width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; }
   a { color:var(--acc); }
+  .ex:target { outline:3px solid var(--acc); box-shadow:0 0 0 6px color-mix(in srgb, var(--acc) 20%, transparent); }
+  .ex { scroll-margin-top:16px; }
 </style>
 </head>
 <body>
@@ -42,10 +44,12 @@
 <script src="design_data.js"></script>
 <script>
 const card = n => { const c = INFO[n]; if (!c) return "";
-  return `<div class="ex"><h3>${c.t}</h3><p class="what">${c.what || ""}</p><dl>${c.why ? `<dt>Why this</dt><dd>${c.why}</dd>` : ""}${c.not ? `<dt>Why not the alternatives</dt><dd>${c.not}</dd>` : ""}${c.also ? `<dt>Worth knowing</dt><dd>${c.also}</dd>` : ""}</dl></div>`; };
+  return `<div class="ex" id="p-${n}"><h3>${c.t}</h3><p class="what">${c.what || ""}</p><dl>${c.why ? `<dt>Why this</dt><dd>${c.why}</dd>` : ""}${c.not ? `<dt>Why not the alternatives</dt><dd>${c.not}</dd>` : ""}${c.also ? `<dt>Worth knowing</dt><dd>${c.also}</dd>` : ""}</dl></div>`; };
 document.getElementById("rooms").innerHTML = ROOMS.map(([r], i) => `<a href="#room${i}">${r}</a>`).join("") + `<a href="#circuit">Circuit</a>`;
 document.getElementById("exhibits").innerHTML = ROOMS.map(([r, parts], i) => `<h2 id="room${i}">${r}</h2><div class="grid">${parts.map(card).join("")}</div>`).join("")
-  + `<h2>Fasteners</h2><div class="grid"><div class="ex"><h3>${SCREW.t}</h3><p class="what">${SCREW.what}</p><dl><dt>Why this</dt><dd>${SCREW.why}</dd><dt>Why not the alternatives</dt><dd>${SCREW.not}</dd></dl></div></div>`;
+  + `<h2>Fasteners</h2><div class="grid"><div class="ex" id="p-screws"><h3>${SCREW.t}</h3><p class="what">${SCREW.what}</p><dl><dt>Why this</dt><dd>${SCREW.why}</dd><dt>Why not the alternatives</dt><dd>${SCREW.not}</dd></dl></div></div>`;
+if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
+window.addEventListener("hashchange", () => document.querySelector(location.hash)?.scrollIntoView());
 document.getElementById("qa").innerHTML = CIRCUIT_QA.map(x => `<details><summary>${x.q}</summary><p>${x.a}</p></details>`).join("");
 </script>
 </body>
