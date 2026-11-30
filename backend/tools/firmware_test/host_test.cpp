@@ -57,7 +57,7 @@ static bool has(const char* s) { return out.find(s) != std::string::npos; }
 
 int main() {
   setup();
-  expect(lastStatus() == "@ IDLE - 180 30 0 20", "boots at HOME, reports status", lastStatus());
+  expect(lastStatus() == "@ IDLE - 180 30 7 20", "boots at HOME, reports status", lastStatus());
   expect(turnServo.writesBeforeAttach > 0, "angle written before attach (no jump at power-up)");
 
   out.clear(); Serial.send("w 90"); runFor(2000);
@@ -68,7 +68,7 @@ int main() {
   expect(has("Not at HOME"), "START refused away from HOME (would swing several servos at once)");
 
   out.clear(); Serial.send("h"); runFor(4000);
-  expect(lastStatus() == "@ IDLE - 180 30 0 20", "h: back to HOME, one servo at a time", lastStatus());
+  expect(lastStatus() == "@ IDLE - 180 30 7 20", "h: back to HOME, one servo at a time", lastStatus());
 
   out.clear(); unsigned long t0 = t_ms; Serial.send("t 90"); while (t_ms - t0 < 5000 && !has("Moved.")) loop();
   unsigned long baseMs = t_ms - t0;
@@ -90,22 +90,22 @@ int main() {
   Serial.send("x"); runFor(50);
   expect(has("Stopped") && lastStatus().rfind("@ IDLE", 0) == 0, "x stops and holds", lastStatus());
   out.clear(); Serial.send("h"); runFor(5000);
-  expect(lastStatus() == "@ IDLE - 180 30 0 20", "h after a stop returns HOME", lastStatus());
+  expect(lastStatus() == "@ IDLE - 180 30 7 20", "h after a stop returns HOME", lastStatus());
 
   out.clear(); Serial.send("s"); t0 = t_ms; while (t_ms - t0 < 12000 && !has("DONE")) loop();
   expect(t_ms - t0 >= 7300 && t_ms - t0 <= 7600, "sequence takes ~7.4 s (TURN now 2.5 s)", std::to_string(t_ms - t0) + " ms");
   runFor(100);
   expect(has("> GRIP") && has("> RELEASE") && has("DONE"), "laptop START runs the whole sequence");
-  expect(lastStatus() == "@ DONE - 87 30 169 70", "ends at the target, inverted, released", lastStatus());
+  expect(lastStatus() == "@ DONE - 87 30 180 60", "ends at the target, inverted, released", lastStatus());
 
   out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(9000);
-  expect(has("Going home") && lastStatus() == "@ IDLE - 180 30 0 20", "physical button after DONE: goes home", lastStatus());
+  expect(has("Going home") && lastStatus() == "@ IDLE - 180 30 7 20", "physical button after DONE: goes home", lastStatus());
 
   out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(9000);
   expect(has("DONE"), "physical button from HOME: runs the sequence");
 
   out.clear(); Serial.send("c"); runFor(50);
-  expect(has("= TURN_START 180 TURN_TARGET 87 LIFT_DOWN 30 LIFT_UP 98 WRIST_UP 0 WRIST_FLIP 169 GRIP_OPEN 20 GRIP_CLOSED 95 GRIP_RELEASE 70 LIM_t 77 180 LIM_l 25 103 LIM_w 0 180 LIM_g 10 100"),
+  expect(has("= TURN_START 180 TURN_TARGET 87 LIFT_DOWN 30 LIFT_UP 0 WRIST_UP 7 WRIST_FLIP 180 GRIP_OPEN 20 GRIP_CLOSED 95 GRIP_RELEASE 60 LIM_t 77 180 LIM_l 0 35 LIM_w 0 180 LIM_g 10 100"),
          "c: reports the calibration constants and limits", out.substr(0, 200));
 
   printf("\n%s (%d failed)\n", fails ? "FAIL" : "ALL PASS", fails);

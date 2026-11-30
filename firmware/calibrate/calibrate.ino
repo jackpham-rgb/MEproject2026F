@@ -31,11 +31,11 @@ const int LO[4] = {0, 0, 0, 0}, HI[4] = {180, 180, 180, 180};     // full range 
 const unsigned long IDLE_MS = 8000;
 
 // the 9 numbers concept_a.ino needs, starting from its current values
-int TURN_START = 180, TURN_TARGET = 87, LIFT_DOWN = 30, LIFT_UP = 80, WRIST_UP = 0, WRIST_FLIP = 169;   // turn + wrist: MEASURED 2026-11-30
-int GRIP_OPEN = 20, GRIP_CLOSED = 95, GRIP_RELEASE = 70;
+int TURN_START = 180, TURN_TARGET = 87, LIFT_DOWN = 30, LIFT_UP = 0, WRIST_UP = 7, WRIST_FLIP = 180;   // MEASURED 2026-11-30
+int GRIP_OPEN = 20, GRIP_CLOSED = 95, GRIP_RELEASE = 60;
 
 Servo sv[4];
-int ang[4] = {180, 30, 0, 20};
+int ang[4] = {180, 30, 7, 20};
 unsigned long lastCmd = 0;
 
 void attachOne(int i) {
