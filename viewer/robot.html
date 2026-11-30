@@ -60,11 +60,12 @@ nav a{display:inline-block;margin:0 6px 6px 0}
     <h2>Wiring</h2>
     <table>
       <tr><th>Cable</th><th>Route</th></tr>
+      <tr><td colspan="2" style="font-size:12.5px;color:var(--muted)">Servo plugs are female: a male-to-male jumper in each socket. Red → + rail, brown → − rail, orange → straight to the Uno pin. 13 jumpers in all.</td></tr>
       <tr><td>Lift MG90S → <b>D10</b></td><td>inside the spine → <b>spine cable window</b> → down the back → <b>turret-plate notch</b> → <b>base hole</b> → inside the base → <b>front exit</b> → tray</td></tr>
       <tr><td>Wrist MG90S → <b>D6</b></td><td>carriage → loop to the spine side → same path from the window down</td></tr>
       <tr><td>Gripper SG90 → <b>D5</b></td><td>loop over the wrist → carriage → loop → same path</td></tr>
       <tr><td>Turntable MG996R → <b>D9</b></td><td>inside the base → front exit → tray</td></tr>
-      <tr><td><i class="sw" style="background:#1f9d55"></i>START · <i class="sw" style="background:#e3c400"></i>LED</td><td>on the breadboard: D4 → button → GND · D13 → 220 Ω → LED → GND</td></tr>
+      <tr><td><i class="sw" style="background:#1f9d55"></i>START · <i class="sw" style="background:#e3c400"></i>LED</td><td>START on the breadboard: D4 → button → GND · LED + 220 Ω plugged straight into the Uno (D13 + its GND)</td></tr>
       <tr><td><i class="sw" style="background:#d42020"></i><i class="sw" style="background:#222"></i>Power</td><td>12 V jack → buck IN; buck OUT 5.8 V → servo rails; <b>9 V battery → Arduino jack</b> (logic only); grounds joined</td></tr>
     </table>
 
@@ -156,11 +157,6 @@ const BBZ = BB.z, H = h => new THREE.Vector3(...bbHole(h));
 const mid = (...hs) => hs.map(H).reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / hs.length);
 { const c = mid("e16", "f16", "e18", "f18"); boxM(6.5, 6.5, 3.5, 0x2b2b2b, c.x, c.y, BBZ, "button");
   const k = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 2.5, 20), mat(0xd42020)); k.rotation.x = Math.PI / 2; k.position.set(c.x, c.y, BBZ + 4.7); addPart(k, "button"); }
-{ const a = H("c22"), b2 = H("h22"), c = a.clone().add(b2).multiplyScalar(.5);
-  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 6, 12), mat(0xd8c39a)); r.rotation.z = Math.PI / 2; r.position.set(c.x, c.y, BBZ + 2.2); addPart(r, "led");
-  const lg = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b2), 0.4, 0.4), mat(0xaaaaaa)); lg.position.set(c.x, c.y, BBZ + 1.2); addPart(lg, "led");
-  const l = mid("j22", "-18"); const led = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 12), mat(0xffd400, { emissive: 0x332a00 })); led.position.set(l.x, l.y, BBZ + 6); addPart(led, "led");
-  boxM(1.2, 1.2, 4.5, 0x888888, l.x, l.y, BBZ, "led"); }
 { const c = mid("+23", "-23"); const cp = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 16, 24), mat(0x1c2c6c)); cp.rotation.x = Math.PI / 2; cp.position.set(c.x, c.y, BBZ + 8); addPart(cp, "capacitor_1000uF"); }
 // ---------------- Arduino Uno R3, real dimensions (68.6 x 53.3 mm, origin = lower-left with USB/jack on the left edge)
 const UO = [-72, -163], UZ = 10, UT = 1.6;                   // tray pegs put the board bottom at z 10
@@ -205,6 +201,12 @@ const PPIN = { IOREF: 30.48, RESET: 33.02, "3V3": 35.56, "5V": 38.1, GND1: 40.64
 }
 // Uno pin tops (where a male jumper goes in)
 const unoPin = n => { const [X, Y] = n in DPIN ? U(DPIN[n], 50.8) : U(PPIN[n === "GND" ? "GND1" : n], 2.54); return new THREE.Vector3(X, Y, UZ + UT + 8.5); };
+// status LED + 220 Ω straight in the Uno's header (D13 and the GND next to it): no jumper, no breadboard
+{ const [rx, ry] = U(DPIN.D13, 50.8), [gx, gy] = U(DPIN.GND, 50.8), top = UZ + UT + 8.5;
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 6, 12), mat(0xd8c39a)); r.rotation.x = Math.PI / 2; r.position.set(rx, ry, top + 5); addPart(r, "led");
+  boxM(0.4, 0.4, 2, 0xaaaaaa, rx, ry, top, "led"); boxM(0.4, 0.4, 2, 0xaaaaaa, gx, gy, top, "led");
+  const led = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 12), mat(0xffd400, { emissive: 0x332a00 })); led.position.set((rx + gx) / 2, ry, top + 10); addPart(led, "led");
+  boxM(Math.abs(rx - gx) + 0.4, 0.4, 0.4, 0xaaaaaa, (rx + gx) / 2, ry, top + 8, "led"); }
 // buck moved to the strip behind the Uno (real size 54 x 23), so the half-size breadboard fits beside the Uno
 if (owners.buck_XL4015) owners.buck_XL4015.group.position.set(-78, 45, 0);
 // 9 V battery (Arduino supply): standing on its side between the Uno and the breadboard (48.5 x 26.5 x 17.5)
@@ -213,7 +215,7 @@ boxM(17.6, 30, 0.4, 0xf2c94c, 6.25, -140, 30.5, "battery");
 for (const dx of [-4, 4]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3, 12), mat(0xc0c0c0, { metalness: .6 })); t.rotation.x = Math.PI / 2; t.position.set(6.25 + dx, -159, 31.5); addPart(t, "battery"); }
 const label = (txt, x, y, z) => { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const k = c.getContext("2d"); k.font = "bold 34px system-ui"; k.fillStyle = dark ? "#e8ecf1" : "#14181d"; k.fillText(txt, 6, 44);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(28, 7, 1); s.position.set(x, y, z); ensure("fixed").add(s); return s; };
-const labels = [label("START", 38, -126, 28), label("LED", 62, -142, 26), label("9 V", 2, -136, 40), label("+5.8V | GND", 64, -78, 24), label("BUCK", -44, -92, 34)];
+const labels = [label("START", 38, -126, 28), label("LED", -44, -108, 36), label("9 V", 2, -136, 40), label("+5.8V | GND", 64, -78, 24), label("BUCK", -44, -92, 34)];
 
 // ---------------- kinematics
 function rotAbout(p, axis, deg) {

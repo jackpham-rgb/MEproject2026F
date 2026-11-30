@@ -52,7 +52,7 @@ const INFO = {
     not: "A servo driver board (PCA9685) isn't needed for 4 servos; an ESP32 adds Wi-Fi nobody asked for.", also: "Calibration numbers are pasted into the code and flashed once: then it runs on the button alone." },
   buck_XL4015: { t: "Buck converter (XL4015)", what: "12 V in → 5.8 V out, 5 A", why: "Steady 5.8 V for the servos even when they stall (SPICE: servos stay ≥ 5.5 V).",
     not: "A 5 V 4 A adapter direct scored 6/9 vs 7/9; AA packs and 9 V batteries sag under servo current. The LIZVOR set to 5.8 V works for testing, the buck is safer for the demo." },
-  mini_breadboard: { t: "Breadboard + power rails", what: "Mini 170 (17 columns, rows a–e | gap | f–j) + a + / − rail strip", why: "The servo power bus (+ rail = 5.8 V, − rail = GND), one column per servo signal, the START button straddling the gap, the LED + 220 Ω, the capacitor across the rails. Every hole is planned: see the breadboard layout page. No soldering, fixable at school.",
+  mini_breadboard: { t: "Breadboard + power rails", what: "Half-size 400-point (82.5 × 54.6 mm): rows 1–30, columns a–j, + / − rails on both sides", why: "Power only: + rail = 5.8 V, − rail = GND; each servo's red / brown jumper goes in the rails, the capacitor across them, and the START button is the one part in the middle. Signals skip the board and go straight to the Uno. 13 jumpers in all.",
     not: "A panel-mounted button was the first plan: on the breadboard it's one less part. A soldered perfboard is neater but can't be changed while calibrating.", also: "The MG996R's power skips the breadboard (2.5 A stall > ~1 A per contact): only its orange signal comes here." },
   capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail, striped leg to −", why: "A local reservoir: servo start-up spikes last milliseconds, faster than the buck reacts, so the capacitor supplies them and the rail doesn't dip and twitch the other servos.", not: "Bigger isn't better here: 1000 µF covers the spikes; a 100 µF would be too small for the MG996R. Optional while testing, fitted for the final runs." },
   dc_jack: { t: "12 V power jack", what: "On the front panel", why: "Servo power in, to the buck. Unplug it for transport." },
@@ -60,7 +60,7 @@ const INFO = {
     not: "Running the Uno from the servo supply: a stall drops the rail and resets the sequence. USB only: then it can't run away from the laptop.", also: "Grounds are still joined (rail − to Arduino GND): the servo signals need a common reference." },
   button: { t: "START button", what: "12 mm tactile switch on the breadboard, D4 → GND", why: "The assignment allows one start and no other human input: one press runs everything, a second press (can removed) goes home.",
     not: "An IR remote needs a receiver, a library and a battery, and stray IR could start it; a timer start can't be controlled at the demo." },
-  led: { t: "Status LED", what: "D13 → 220 Ω → LED", why: "Off = waiting, blinking = moving, on = done: you can see the state without a laptop." },
+  led: { t: "Status LED + 220 Ω", what: "Plugged straight into the Uno's header: resistor in D13, LED short leg in the GND next to it", why: "Off = waiting, blinking = moving, on = done: you see the state without a laptop. D13 and GND are neighbours on the header, so it needs no jumper and no breadboard space.", not: "On the breadboard it would need a jumper from D13 and a spot in the middle; the Uno's own 'L' LED shows the same thing but is small and under the arm." },
   cable: { t: "Servo cables", what: "Orange signal, red +, brown −", why: "Each lead goes through the holes made for it: spine window → turret notch → base hole → inside the base → front exit → tray.",
     not: "Running them outside the robot: they snag on the arm's sweep and get pulled during transport.", also: "Loops at every moving joint; zip ties on the spine." },
   tie: { t: "Zip ties", what: "Small, black", why: "Hold the bundle to the back of the spine and at the tray so a tug can't pull a plug." },
@@ -150,28 +150,31 @@ const BB = {
   rails: { "L-": -20.3, "L+": -17.8, "+": 19.1, "-": 21.6 },          // x offset from the centre line
   parts: [
     { id: "button", holes: ["e16", "f16", "e18", "f18"], label: "START button, straddles the gap (rows 16-18)" },
-    { id: "led_r", holes: ["c22", "h22"], label: "220 Ω resistor, bridges the gap (row 22)" },
-    { id: "led", holes: ["j22", "-18"], label: "LED: long leg (anode) j22, short leg (cathode) in the − rail" },
     { id: "cap", holes: ["+23", "-23"], label: "1000 µF capacitor across the right rails (stripe to −)" },
   ],
-  // [net, from, to, colour]   holes: a1..j30, +1..+25 / -1..-25 (right rails), or a terminal / pin name
-  // Rails carry the servo power; servo signals go straight to the Uno; only the button and the LED use the middle.
+  // [net, from, to, colour, how]   holes: a1..j30, +1..+25 / -1..-25 (right rails), or a terminal / pin name
+  // Each servo plug is FEMALE: a male-to-male jumper goes into each of its 3 sockets (red → + rail, brown → − rail,
+  // orange → its Uno pin). Only the START button uses the middle of the board. The LED + 220 Ω plug straight into the Uno.
   wires: [
-    ["5V8", "buck OUT+", "+1", "r"], ["GND", "buck OUT−", "-1", "k"],
-    ["5V8", "lift red", "+3", "r"], ["GND", "lift brown", "-3", "b"], ["D10", "lift orange", "Uno D10", "o"],
-    ["5V8", "wrist red", "+5", "r"], ["GND", "wrist brown", "-5", "b"], ["D6", "wrist orange", "Uno D6", "o"],
-    ["5V8", "gripper red", "+7", "r"], ["GND", "gripper brown", "-7", "b"], ["D5", "gripper orange", "Uno D5", "o"],
-    ["D9", "turntable orange", "Uno D9", "o"],
-    ["D4", "a16", "Uno D4", "g"], ["GND", "j18", "-15", "k"],
-    ["D13", "a22", "Uno D13", "y"],
-    ["GND", "-25", "Uno GND", "k"],
+    ["5V8", "buck OUT+", "+1", "r", "wire in the screw terminal"], ["GND", "buck OUT−", "-1", "k", "wire in the screw terminal"],
+    ["5V8", "lift red", "+3", "r", "M-M jumper"], ["GND", "lift brown", "-3", "b", "M-M jumper"], ["D10", "lift orange", "Uno D10", "o", "M-M jumper"],
+    ["5V8", "wrist red", "+5", "r", "M-M jumper"], ["GND", "wrist brown", "-5", "b", "M-M jumper"], ["D6", "wrist orange", "Uno D6", "o", "M-M jumper"],
+    ["5V8", "gripper red", "+7", "r", "M-M jumper"], ["GND", "gripper brown", "-7", "b", "M-M jumper"], ["D5", "gripper orange", "Uno D5", "o", "M-M jumper"],
+    ["D9", "turntable orange", "Uno D9", "o", "M-M jumper"],
+    ["D4", "a16", "Uno D4", "g", "M-M jumper"], ["GND", "j18", "-15", "k", "M-M jumper"],
+    ["GND", "-25", "Uno GND", "k", "M-M jumper"],
+  ],
+  offboard: [
+    "LED + 220 Ω straight in the Uno's header: resistor leg in D13, LED long leg on the resistor, short leg in the GND next to D13 (they're neighbours): no jumper, no breadboard.",
+    "Turntable MG996R red / brown → buck OUT+ / OUT− screw terminals (its lead is cut for this); only its orange gets a jumper (D9).",
+    "9 V battery snap → barrel plug in the Uno's jack.",
   ],
   notes: [
-    "The rails do the power: right + rail = 5.8 V from the buck, right − rail = GND. Each servo's red and brown plug into the rails, side by side (rows 3, 5, 7).",
-    "Servo signals don't touch the breadboard: each orange wire goes straight to its Uno pin with a male jumper (D10 lift, D6 wrist, D5 gripper, D9 turntable). Fewer contacts, less to come loose.",
-    "Only the START button and the LED (with its 220 Ω) use the middle of the board.",
-    "The MG996R's red / brown go to the buck OUT terminals (2.5 A stall > ~1 A per breadboard contact); only its orange comes to the Uno.",
-    "Nothing from the Arduino's 5 V goes on the board; only GND is shared (−25 → Uno GND). The left rails are spare.",
+    "Fewest wires: 13 male-to-male jumpers in all (3 per small servo, 1 for the turntable signal, 2 for the button, 1 ground link) + 2 wires from the buck terminals.",
+    "Each servo's plug is female, so a male-to-male jumper goes into each socket: red → + rail, brown → − rail, orange → straight to its Uno pin (D10 lift, D6 wrist, D5 gripper, D9 turntable).",
+    "The rails do the power: right + rail = 5.8 V from the buck, right − rail = GND. Nothing from the Arduino's 5 V goes on the board; only GND is shared (−25 → Uno GND).",
+    "Only the START button uses the middle: it straddles the gap, D4 on row 16, GND on row 18 → − rail.",
+    "The MG996R's red / brown go to the buck terminals (2.5 A stall > ~1 A per breadboard contact). The left rails are spare.",
   ],
 };
 function bbHole(h) {                       // hole name -> 3D position on the tray (x, y, z)

@@ -30,7 +30,26 @@
   <p class="sub">The same hole-by-hole layout drives this drawing and the breadboard on the <a href="robot.html">3D robot</a>. <a href="design.html">Design story ↗</a></p>
   <div class="flow"><span>1 · Circuit (LTspice: <code>EE/ltspice/concept_a.asc</code>) — nets 5V8, GND, D4, D5, D6, D9, D10, D13</span><span>→</span><span>2 · Breadboard mock-up (below): each net gets a rail or a column</span><span>→</span><span>3 · 3D: the same holes on the tray</span></div>
 
-  <h2>Mock-up</h2>
+  <h2>1 · The circuit (LTspice)</h2>
+  <div class="card">
+    <p class="sub" style="margin:0 0 8px">Simulated in LTspice / ngspice before anything was wired: <code>EE/ltspice/concept_a.asc</code> (schematic), <code>concept_a_run.cir</code> and <code>concept_a_stall.cir</code> (netlists: File → Open in LTspice, then Run). The breadboard below is this circuit, net for net.</p>
+    <img src="../docs/wiring/schematic.png" alt="Schematic: 12 V adapter → buck → 5.8 V servo rail with 1000 µF; 9 V battery → Arduino; servo signals D9, D10, D6, D5; button D4 to GND; LED D13 through 220 Ω" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <figure style="margin:0"><img src="../EE/out/spice_rail.png" alt="Simulated servo rail and Arduino voltage, normal run and MG996R stall" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"><figcaption class="sub">Servo rail stays ≥ 5.5 V and the Arduino at 5.0 V, even in a stall: why the rails are fed by the buck and the Arduino has its own 9 V.</figcaption></figure>
+      <figure style="margin:0"><img src="../EE/out/power_compare.png" alt="Power comparison: 5 V direct vs 12 V plus buck in normal, stall and power-up cases" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"><figcaption class="sub">5 V direct vs 12 V + buck: the buck wins the stall and power-up cases.</figcaption></figure>
+    </div>
+    <table style="margin-top:10px"><thead><tr><th>Circuit net</th><th>On the breadboard / board</th></tr></thead><tbody>
+      <tr><td><b>+5V8</b> (U2 XL4015 OUT+)</td><td>right + rail</td></tr>
+      <tr><td><b>GND</b> (U2 OUT−, M2–M4 −, U1 GND)</td><td>right − rail, linked to Uno GND (−25)</td></tr>
+      <tr><td><b>D10 / D6 / D5 / D9</b> (M2 lift, M3 wrist, M4 gripper, M1 turntable SIG)</td><td>orange jumpers straight into the Uno pins (not on the board)</td></tr>
+      <tr><td><b>S1</b> START: D4 → switch → GND</td><td>a16 → Uno D4 · button across the gap · j18 → − rail</td></tr>
+      <tr><td><b>R1 + D1</b>: D13 → 220 Ω → LED → GND</td><td>straight in the Uno header (D13, GND)</td></tr>
+      <tr><td><b>C1</b> 1000 µF across +5V8 / GND</td><td>across the right rails at row 23</td></tr>
+      <tr><td><b>BT1</b> 9 V → VIN (barrel jack)</td><td>battery → barrel jack</td></tr>
+    </tbody></table>
+  </div>
+
+  <h2>2 · Breadboard mock-up</h2>
   <div class="card"><svg id="bb" viewBox="0 0 1010 440" role="img" aria-label="Breadboard drawing: power rail strip on top, 17-column mini breadboard below, wires to servos, buck converter and Arduino pins"></svg></div>
 
   <div class="card">
@@ -39,13 +58,13 @@
       <li><b>Your board</b>: a half-size 400-point breadboard (82.5 × 54.6 mm, about the size of the Uno), drawn turned sideways: rows 1–30 run left → right.</li>
       <li><b>Top rails</b> (the long rows on the j side): <b>+ 5.8 V</b> (buck OUT+) and <b>− GND</b>. Every hole along a rail is connected. The bottom rails are spare.</li>
       <li>In the middle, each <b>half-row</b> of 5 holes (a–e or f–j) is one connection; the gap separates the halves.</li>
-      <li>Every servo signal gets its own row: the servo's orange in column <b>a</b>, the jumper to the Uno in column <b>b</b>.</li>
-      <li>START straddles the gap (rows 16–18); the 220 Ω bridges the gap in row 22; the LED goes from j22 into the − rail.</li>
+      <li>Servo plugs are female: a male-to-male jumper in each socket. Red → + rail, brown → − rail, orange → straight to its Uno pin (left margin).</li>
+      <li>START straddles the gap (rows 16–18): the only part in the middle. The LED + 220 Ω plug straight into the Uno (D13 + GND).</li>
     </ul>
   </div>
 
-  <h2>Every connection</h2>
-  <div class="card"><table><thead><tr><th>Net</th><th>From</th><th>To</th><th>Wire</th></tr></thead><tbody id="wires"></tbody></table></div>
+  <h2>3 · Every connection</h2>
+  <div class="card"><table><thead><tr><th>Net</th><th>From</th><th>To</th><th>What</th></tr></thead><tbody id="wires"></tbody></table></div>
   <div class="card"><h3 style="margin:0 0 6px">Rules behind the layout</h3><ul id="notes"></ul></div>
 </main>
 <script src="design_data.js"></script>
@@ -62,7 +81,7 @@ const OFF = {
   "lift red": [20, 40], "lift brown": [20, 58], "lift orange": [20, 76], "wrist red": [20, 110], "wrist brown": [20, 128], "wrist orange": [20, 146],
   "gripper red": [20, 180], "gripper brown": [20, 198], "gripper orange": [20, 216], "turntable orange": [20, 250],
   "buck OUT+": [1000, 40], "buck OUT−": [1000, 62],
-  "Uno D10": [70, 410], "Uno D6": [110, 410], "Uno D5": [150, 410], "Uno D9": [190, 410], "Uno D4": [550, 410], "Uno D13": [680, 410], "Uno GND": [900, 410],
+  "Uno D10": [45, 410], "Uno D6": [105, 410], "Uno D5": [165, 410], "Uno D9": [225, 410], "Uno D4": [550, 410], "Uno D13": [680, 410], "Uno GND": [900, 410],
 };
 const pos = n => OFF[n] || hole(n);
 const W = P * 29;
@@ -78,10 +97,6 @@ for (const c of BB.cols) s += `<text x="${X0 - 26}" y="${Y[c] + 4}" font-size="1
 const pt = h => hole(h);
 { const [e16, f16, e18] = ["e16", "f16", "e18"].map(pt); s += `<rect x="${e16[0] - 8}" y="${f16[1] - 8}" width="${e18[0] - e16[0] + 16}" height="${e16[1] - f16[1] + 16}" rx="3" fill="#2b2b2b"/>
   <circle cx="${(e16[0] + e18[0]) / 2}" cy="${(e16[1] + f16[1]) / 2}" r="11" fill="#d42020"/><text x="${(e16[0] + e18[0]) / 2}" y="${f16[1] - 14}" font-size="12" font-weight="700" text-anchor="middle">START</text>`; }
-{ const [c22, h22] = ["c22", "h22"].map(pt); s += `<line x1="${c22[0]}" y1="${c22[1]}" x2="${h22[0]}" y2="${h22[1]}" stroke="#999" stroke-width="2"/>
-  <rect x="${c22[0] - 6}" y="${(c22[1] + h22[1]) / 2 - 22}" width="12" height="44" rx="5" fill="#d8c39a" stroke="#a88"/><text x="${c22[0] + 10}" y="${(c22[1] + h22[1]) / 2 + 30}" font-size="11">220 Ω</text>`; }
-{ const [j22, r18] = ["j22", "-18"].map(pt); s += `<line x1="${j22[0]}" y1="${j22[1]}" x2="${r18[0]}" y2="${r18[1]}" stroke="#999" stroke-width="2"/>
-  <circle cx="${(j22[0] + r18[0]) / 2}" cy="${(j22[1] + r18[1]) / 2}" r="9" fill="#ffd400" stroke="#b39500"/><text x="${(j22[0] + r18[0]) / 2 + 12}" y="${j22[1] + 16}" font-size="11">LED (long leg j22)</text>`; }
 { const [cp, cm] = ["+23", "-23"].map(pt); s += `<rect x="${cp[0] - 8}" y="${cm[1] - 4}" width="16" height="${cp[1] - cm[1] + 8}" rx="7" fill="#1c2c6c"/><text x="${cp[0]}" y="${cm[1] - 10}" font-size="11" text-anchor="middle">1000 µF</text>`; }
 for (const [net, a, b, c] of BB.wires) {
   const [x1, y1] = pos(a), [x2, y2] = pos(b), cy = b.startsWith("Uno") ? y1 + 40 : Math.min(y1, y2) - 18;
@@ -90,10 +105,11 @@ for (const [net, a, b, c] of BB.wires) {
   s += `<path d="${d}" fill="none" stroke="${C[c]}" stroke-width="3" opacity=".9" stroke-linecap="round"/>`;
 }
 for (const [n, [x, y]] of Object.entries(OFF)) s += `<circle cx="${x}" cy="${y}" r="3" fill="#666"/><text x="${x + (x < 100 ? 8 : x > 950 ? -8 : 0)}" y="${y + (y > 400 ? 18 : 4)}" font-size="11.5" text-anchor="${x < 100 ? "start" : x > 950 ? "end" : "middle"}">${n}</text>`;
+s += `<circle cx="680" cy="392" r="8" fill="#ffd400" stroke="#b39500"/><text x="694" y="388" font-size="11">LED + 220 Ω in the Uno (D13 + GND)</text>`;
 document.getElementById("bb").innerHTML = s;
-document.getElementById("wires").innerHTML = BB.wires.map(([net, a, b, c]) => `<tr><td><b>${net}</b></td><td>${a}</td><td>${b}</td><td><i class="sw" style="background:${C[c]}"></i></td></tr>`).join("")
+document.getElementById("wires").innerHTML = BB.wires.map(([net, a, b, c, how]) => `<tr><td><b>${net}</b></td><td>${a}</td><td>${b}</td><td><i class="sw" style="background:${C[c]}"></i>${how || ""}</td></tr>`).join("")
   + BB.parts.map(p => `<tr><td>part</td><td colspan="2">${p.label}: ${p.holes.join(", ")}</td><td></td></tr>`).join("");
-document.getElementById("notes").innerHTML = BB.notes.map(n => `<li>${n}</li>`).join("") + "<li>Turntable MG996R red / brown → buck OUT+ / OUT− terminals directly.</li><li>9 V battery → Arduino barrel jack (not on the breadboard).</li>";
+document.getElementById("notes").innerHTML = BB.notes.map(n => `<li>${n}</li>`).join("") + BB.offboard.map(n => `<li>${n}</li>`).join("");
 </script>
 </body>
 </html>
