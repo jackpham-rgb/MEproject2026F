@@ -142,7 +142,7 @@
     <div>
       <h3>Flash this once</h3>
       <p style="margin:0 0 6px"><a href="https://github.com/jackpham-rgb/MEproject2026F/raw/claude/awesome-brahmagupta-i4dvbh/firmware/calibrate/calibrate.ino"><b>calibrate.ino</b></a> (repo: <code>firmware/calibrate/calibrate.ino</code>). Arduino IDE → Upload, then <b>close the IDE's Serial Monitor</b> (only one program can use the port).</p>
-      <p class="sub" style="margin:0">Starts limp, moves 1° per 20 ms, lets go 8 s after the last command, lift limited to 20–100°.</p>
+      <p class="sub" style="margin:0">Starts limp, moves 1° per 20 ms, lets go 8 s after the last command, full 0–180° on every servo (Esc if the lift pushes).</p>
     </div>
     <div>
       <h3>Wiring (lift only)</h3>
@@ -172,7 +172,7 @@
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
           <button class="btn lc" data-c="l--">−5</button><button class="btn lc" data-c="l-">−1</button>
           <button class="btn lc" data-c="l+">+1</button><button class="btn lc" data-c="l++">+5</button>
-          <input class="f lc" id="cIn" type="number" min="20" max="100" placeholder="angle" style="width:80px"><button class="btn lc" id="cGo">Go</button>
+          <input class="f lc" id="cIn" type="number" min="0" max="180" placeholder="angle" style="width:80px"><button class="btn lc" id="cGo">Go</button>
         </div>
       </div>
       <div>

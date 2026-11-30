@@ -82,7 +82,7 @@
         <div class="row"><button class="ref" id="lRef">Send reference</button><span>Servo holds <b>60</b>. Carriage resting at the bottom, link on the horn's 17.4 mm hole: press the horn on at the tooth nearest <b>20° below horizontal</b>, toward the rods.</span></div></div>
       <div class="step"><h3>2 · Direction test</h3>
         <div class="row"><button data-n="l" data-d="5">+5</button><button data-n="l" data-d="-5">−5</button><button data-n="l" data-d="1">+1</button><button data-n="l" data-d="-1">−1</button>
-          <input id="lIn" type="number" min="20" max="100" placeholder="angle"><button id="lGo">Go</button></div>
+          <input id="lIn" type="number" min="0" max="180" placeholder="angle"><button id="lGo">Go</button></div>
         <div class="dir">After 3 × <b id="lStepLbl">+5</b> the carriage… <button data-dir="l" data-v="1">lifts ✔</button><button data-dir="l" data-v="-1">pushes down / buzzes ✘</button></div>
         <div class="msg" id="lMsg"></div></div>
       <div class="step"><h3>3 · Save (mounted, on D10, bench box unticked)</h3>
@@ -106,7 +106,7 @@ try { Object.assign(saved, JSON.parse(localStorage.getItem(KEY) || "{}")); } cat
 let hs = { gDir: 1, lDir: 1 }; try { Object.assign(hs, JSON.parse(localStorage.getItem(KEY2) || "{}")); } catch (e) {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); localStorage.setItem(KEY2, JSON.stringify(hs)); } catch (e) {} };
 const gRef = () => (hs.gDir > 0 ? 20 : 160);   // fully open; closing is +75 (or −75 if the servo turns the other way)
-const L_REF = 60;                              // carriage at the bottom; 60 leaves room both ways inside the 20..100 lift limit
+const L_REF = 60;                              // carriage at the bottom; 60 leaves room both ways
 let gCur = gRef(), lCur = L_REF;
 
 // gripper picture: claw v4 geometry (pivots ±8.1, 83; can (0,127) r 33.1); finger 0 = closed on the can, 75 = wide open
@@ -191,9 +191,8 @@ function paintAll() {
   const N = { ts: "TURN_START", tt: "TURN_TARGET", ld: "LIFT_DOWN", lu: "LIFT_UP", wu: "WRIST_UP", wf: "WRIST_FLIP", go: "GRIP_OPEN", gc: "GRIP_CLOSED", gr: "GRIP_RELEASE" };
   $("consts").textContent = Object.entries(N).map(([c, n]) => `const int ${n.padEnd(12)} = ${saved[c]};`).join("\n");
   for (const [k, b] of [["g", "gBench"], ["l", "lBench"]]) document.querySelectorAll(`button[data-save^="${k}"]`).forEach(x => x.disabled = $(b).checked);
-  const fb = $("lBench").checked; document.querySelectorAll("#lFull .ft").forEach(x => x.disabled = !fb);
-  $("lFullTxt").innerHTML = fb ? "Bench mode: the lift buttons drive D6, full 0–180 allowed." : '<b class="bad">Tick "Bench" first:</b> on the robot the lift stays inside 20–100.';
-  $("lIn").max = fb ? 180 : 100; $("lIn").min = fb ? 0 : 20;
+  const fb = $("lBench").checked; document.querySelectorAll("#lFull .ft").forEach(x => x.disabled = false);
+  $("lFullTxt").innerHTML = fb ? "Bench mode: the lift buttons drive D6, full 0–180 allowed." : "On the robot: full 0–180 too, but the mechanism stops it well before the ends: Esc if it pushes.";
   drawGrip(gCur); drawLift(lCur);
 }
 function animate(k, to) {
@@ -202,9 +201,9 @@ function animate(k, to) {
     k === "g" ? drawGrip(v) : drawLift(v); if (q < 1) requestAnimationFrame(f); else { if (k === "g") gCur = to; else lCur = to; } })(t0);
 }
 const chan = k => ($(k + "Bench").checked ? "w" : k);
-function go(k, a) { const full = k === "l" && $("lBench").checked, lo = k === "l" && !full ? 20 : 0, hi = k === "l" && !full ? 100 : 180; a = Math.max(lo, Math.min(hi, Math.round(+a))); animate(k, a); send(`${chan(k)} ${a}`); }
+function go(k, a) { const lo = 0, hi = 180; a = Math.max(lo, Math.min(hi, Math.round(+a))); animate(k, a); send(`${chan(k)} ${a}`); }
 document.querySelectorAll("#lFull .ft[data-a]").forEach(b => b.onclick = () => go("l", +b.dataset.a));
-$("lAuto").onclick = () => [0, 90, 180, 90].forEach((a, i) => setTimeout(() => $("lBench").checked && go("l", a), i * 4500));   // 180° takes 3.6 s at calibrate.ino speed
+$("lAuto").onclick = () => [0, 90, 180, 90].forEach((a, i) => setTimeout(() => go("l", a), i * 4500));   // 180° takes 3.6 s at calibrate.ino speed
 $("gRef").onclick = () => go("g", gRef()); $("lRef").onclick = () => go("l", L_REF);
 document.querySelectorAll("button[data-n]").forEach(b => b.onclick = () => { const k = b.dataset.n; go(k, (k === "g" ? gCur : lCur) + +b.dataset.d); });
 $("gGo").onclick = () => $("gIn").value !== "" && go("g", $("gIn").value);

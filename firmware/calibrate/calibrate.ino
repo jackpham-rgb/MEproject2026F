@@ -27,7 +27,7 @@
 const int PINS[4] = {9, 10, 6, 5};
 const char KEYS[4] = {'t', 'l', 'w', 'g'};
 const char *const NAMES[4] = {"turntable", "lift", "wrist", "gripper"};
-const int LO[4] = {0, 20, 0, 0}, HI[4] = {180, 100, 180, 180};   // the lift never beyond 20..100 (17.4 mm horn hole: 50 deg = 15 mm)
+const int LO[4] = {0, 0, 0, 0}, HI[4] = {180, 180, 180, 180};     // full range on every servo (2026-11-30): watch the lift, Esc if it pushes
 const unsigned long IDLE_MS = 8000;
 
 // the 9 numbers concept_a.ino needs, starting from its current values

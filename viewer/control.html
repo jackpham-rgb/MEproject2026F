@@ -85,7 +85,7 @@
 <script>
 const SERVOS = [
   { k: "t", name: "Turntable", pin: "D9 · MG996R", lo: 0, hi: 180, home: 180, saves: [["ts", "TURN_START", "Start spot"], ["tt", "TURN_TARGET", "Target spot"]] },
-  { k: "l", name: "Lift", pin: "D10 · MG90S", lo: 20, hi: 100, home: 30, saves: [["ld", "LIFT_DOWN", "Down (resting)"], ["lu", "LIFT_UP", "Up"]] },
+  { k: "l", name: "Lift", pin: "D10 · MG90S", lo: 0, hi: 180, home: 30, saves: [["ld", "LIFT_DOWN", "Down (resting)"], ["lu", "LIFT_UP", "Up"]] },
   { k: "w", name: "Wrist", pin: "D6 · MG90S", lo: 0, hi: 180, home: 0, saves: [["wu", "WRIST_UP", "Can upright"], ["wf", "WRIST_FLIP", "Can flipped"]] },
   { k: "g", name: "Gripper", pin: "D5 · SG90", lo: 0, hi: 180, home: 20, saves: [["go", "GRIP_OPEN", "Open"], ["gc", "GRIP_CLOSED", "Closed on can"], ["gr", "GRIP_RELEASE", "Release"]] },
 ];
