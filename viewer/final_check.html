@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Check</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#14181d; --muted:#5d6670; --line:#d9dde3; --acc:#2f72e0; --ok:#1f8a4c; --bad:#c40000; --warn:#a86a00; --tint:#eef3fd; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121417; --card:#1c1f24; --ink:#e8eaed; --muted:#9aa3ad; --line:#2e333a; --acc:#5b93f0; --ok:#3cbf73; --bad:#ff5a5a; --warn:#e0a030; --tint:#1d2633; } }
+  :root[data-theme="dark"] { --bg:#121417; --card:#1c1f24; --ink:#e8eaed; --muted:#9aa3ad; --line:#2e333a; --acc:#5b93f0; --ok:#3cbf73; --bad:#ff5a5a; --warn:#e0a030; --tint:#1d2633; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:18px; margin:20px 0 8px; }
+  .sub { color:var(--muted); margin:0 0 10px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; } th, td { border-bottom:1px solid var(--line); padding:6px 7px; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-size:13px; }
+  input[type=text], input[type=number], select { font:inherit; font-size:14px; width:100%; min-width:80px; padding:5px 6px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--ink); }
+  input[type=checkbox] { width:18px; height:18px; accent-color:var(--ok); }
+  label.c { display:flex; gap:8px; align-items:flex-start; padding:4px 0; cursor:pointer; } label.c input { margin-top:3px; flex:none; }
+  .st { font-weight:700; white-space:nowrap; } .ok { color:var(--ok); } .bad { color:var(--bad); } .wait { color:var(--muted); font-weight:400; }
+  button, .btn { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:7px 11px; cursor:pointer; text-decoration:none; }
+  button.pri { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .sum { display:flex; gap:10px; flex-wrap:wrap; } .sum div { flex:1 1 140px; background:var(--tint); border-radius:10px; padding:10px; }
+  .sum b { display:block; font-size:24px; font-variant-numeric:tabular-nums; } .sum span { font-size:13px; color:var(--muted); }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; font:12px/1.4 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; max-height:50vh; overflow:auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Final check: recalibration + assignment requirements</h1>
+  <p class="sub">Do it once at home and once at school after the drive. Ticks and numbers are saved in this browser. <a href="robot.html">3D robot ↗</a> · <a href="control.html">Calibrate ↗</a> · <a href="horn_setup.html">Horn setup ↗</a></p>
+  <div class="sum"><div><b id="sDone">0/0</b><span>items done</span></div><div><b id="sPass">0</b><span>requirements passing</span></div><div><b id="sFail">0</b><span>failing</span></div><div><b id="sRate">—</b><span>success rate (trial runs)</span></div></div>
+
+  <h2>1 · Before power</h2>
+  <div class="card" id="pre"></div>
+
+  <h2>2 · Recalibration (calibrate.ino + control page)</h2>
+  <div class="card" id="cal"></div>
+
+  <h2>3 · Flash the final program</h2>
+  <div class="card" id="flash"></div>
+
+  <h2>4 · Assignment requirements (measured)</h2>
+  <div class="card"><table><thead><tr><th style="width:70px">ID</th><th>Requirement</th><th style="width:190px">Measure</th><th style="width:110px">Target</th><th style="width:70px">Status</th></tr></thead><tbody id="req"></tbody></table></div>
+
+  <h2>5 · Trial runs (button only, no touching)</h2>
+  <div class="card"><table><thead><tr><th>#</th><th>Inverted?</th><th>Free-standing?</th><th>Landing distance from target mark (mm)</th><th>Time (s)</th><th>Notes</th></tr></thead><tbody id="runs"></tbody></table></div>
+
+  <h2>6 · Report</h2>
+  <div class="card"><div class="row"><button class="pri" id="bCopy">Copy report (paste in the chat)</button><button id="bDl">Download (.md)</button><button id="bClr">Clear all</button></div><pre id="rep"></pre></div>
+</main>
+<script>
+const PRE = [
+  "Wires: every servo plug seated, orange to D9 turntable · D10 lift · D6 wrist · D5 gripper; button D4 → GND; LED D13 → 220 Ω → GND",
+  "Power: supply at 5.8 V (meter, no load), knob taped; supply − joined to Arduino GND; 1000 µF across the servo rail",
+  "Cables: service loops at the turret base, carriage→spine and over the wrist; zip ties on the spine; nothing pulls at either end of a motion (move each joint by hand, power off)",
+  "Mechanics: all horn centre screws tight; lift carriage slides by hand (3 bearings OK: both on one rod + one on the other); gripper fingers open/close freely by hand",
+  "Table: start spot and target spot marked (tape), 5.0 in (127 mm) from the turret axis, 90° apart",
+];
+const CAL = [
+  "calibrate.ino flashed, Arduino IDE closed, control page connected",
+  "Turntable: Go to Start → gripper centred over the start mark; Go to Target → centred over the target mark (±1° adjust, Save)",
+  "Lift: Down = carriage just resting + 1° (no buzz); Up = 10 mm higher (no buzz, no contact with the top cap)",
+  "Wrist: Upright = can vertical; Flipped = can vertical upside down (check with a square, Save)",
+  "Gripper: Open clears the can; Closed = pads touch + 3–5° (can doesn't slip when lifted, isn't dented); Release (wrist flipped) lets the can go without knocking it",
+  "Walk-through with a can: no corner touches the table during the flip; can lands inside the target mark",
+  "Copy the 9 lines (control page) and paste them over the same lines at the top of concept_a.ino",
+];
+const FLASH = [
+  "Upload firmware/concept_a/concept_a.ino (Board: Arduino Uno)",
+  "Serial Monitor 9600 (optional): it prints the 9 numbers at boot: they match the control page",
+  "Unplug the laptop (or keep it), 9 V battery on the Arduino if unplugged",
+  "Press START once: full sequence. Remove the can, press again: goes home",
+];
+// requirements from docs/06_rvtm.md (assignment + test objective + key derived ones)
+const REQ = [
+  ["R1", "Completes the test objective (TO1–TO3)", "sel", ["yes", "no"], "yes", v => v === "yes"],
+  ["R2", "Arduino Uno or similar", "sel", ["Uno", "other"], "Uno", v => v === "Uno"],
+  ["R3", "Operated by the microcontroller (no laptop needed)", "sel", ["yes", "no"], "yes", v => v === "yes"],
+  ["R4a", "Footprint L × W (in), robot + tray + can", "txt", null, "tabletop", v => !!v],
+  ["R4b", "Height (in), rods included", "num", null, "tabletop", v => v > 0],
+  ["R5", "No human input after START (presses needed)", "num", null, "1", v => +v === 1],
+  ["TO1", "Starts upright, free-standing, at the start mark", "sel", ["yes", "no"], "yes", v => v === "yes"],
+  ["TO2a", "Can turned upside down (wrist angle, °)", "num", null, "180 ± 3", v => Math.abs(v - 180) <= 3],
+  ["TO2b", "Moved about the robot (turret angle, °)", "num", null, "90 ± 2", v => Math.abs(v - 90) <= 2],
+  ["TO2c", "Radius of the can from the turret axis (in)", "num", null, "≈ 5", v => Math.abs(v - 5) <= 0.5],
+  ["TO3", "Ends inverted, free-standing, at the target", "sel", ["yes", "no"], "yes", v => v === "yes"],
+  ["DR1", "Lift height before the flip (mm)", "num", null, "≥ 6 (10 planned)", v => v >= 6],
+  ["DR4", "Grip: can doesn't slip and isn't dented", "sel", ["holds, no dent", "slips", "dents"], "holds", v => v === "holds, no dent"],
+  ["DR6", "Supply voltage while moving (V)", "num", null, "4.8–6.0", v => v >= 4.8 && v <= 6.0],
+  ["DR8", "Second press only after the can is removed: goes home", "sel", ["yes", "no"], "yes", v => v === "yes"],
+  ["DR10", "Robot doesn't tip or slide during the run", "sel", ["stable", "tips / slides"], "stable", v => v === "stable"],
+  ["H", "Servos after 3 runs: temperature", "sel", ["cool / warm", "hot"], "warm", v => v === "cool / warm"],
+];
+const KEY = "conceptA.finalcheck.v1";
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const checks = (id, list) => $(id).innerHTML = list.map((t, i) => `<label class="c"><input type="checkbox" data-k="${id}${i}" ${st[id + i] ? "checked" : ""}> <span>${t}</span></label>`).join("");
+checks("pre", PRE); checks("cal", CAL); checks("flash", FLASH);
+$("req").innerHTML = REQ.map(([id, txt, kind, opts, tgt]) => {
+  const v = st["r_" + id] ?? "";
+  const inp = kind === "sel" ? `<select data-k="r_${id}"><option value="">—</option>${opts.map(o => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+    : `<input type="${kind === "num" ? "number" : "text"}" step="any" data-k="r_${id}" value="${esc(v)}">`;
+  return `<tr><td><b>${id}</b></td><td>${txt}</td><td>${inp}</td><td>${tgt}</td><td class="st" id="s_${id}"></td></tr>`;
+}).join("");
+const RUNS = 5;
+$("runs").innerHTML = Array.from({ length: RUNS }, (_, i) => `<tr><td>${i + 1}</td>
+  <td><select data-k="t${i}_inv"><option value="">—</option><option ${st[`t${i}_inv`] === "yes" ? "selected" : ""}>yes</option><option ${st[`t${i}_inv`] === "no" ? "selected" : ""}>no</option></select></td>
+  <td><select data-k="t${i}_fs"><option value="">—</option><option ${st[`t${i}_fs`] === "yes" ? "selected" : ""}>yes</option><option ${st[`t${i}_fs`] === "no" ? "selected" : ""}>no</option></select></td>
+  <td><input type="number" step="any" data-k="t${i}_d" value="${esc(st[`t${i}_d`])}"></td><td><input type="number" step="any" data-k="t${i}_t" value="${esc(st[`t${i}_t`])}"></td>
+  <td><input type="text" data-k="t${i}_n" value="${esc(st[`t${i}_n`])}"></td></tr>`).join("");
+function status(id) { const r = REQ.find(x => x[0] === id), v = st["r_" + id]; if (v === undefined || v === "") return null; return r[5](r[2] === "num" ? parseFloat(v) : v); }
+function paint() {
+  let pass = 0, fail = 0;
+  for (const [id] of REQ) { const s = status(id); $("s_" + id).innerHTML = s === null ? '<span class="wait">—</span>' : s ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>'; if (s === true) pass++; if (s === false) fail++; }
+  const nCheck = PRE.length + CAL.length + FLASH.length, done = ["pre", "cal", "flash"].reduce((a, id, k) => a + [PRE, CAL, FLASH][k].filter((_, i) => st[id + i]).length, 0);
+  let ok = 0, n = 0; for (let i = 0; i < RUNS; i++) { if (st[`t${i}_inv`]) { n++; if (st[`t${i}_inv`] === "yes" && st[`t${i}_fs`] === "yes") ok++; } }
+  $("sDone").textContent = `${done}/${nCheck}`; $("sPass").textContent = `${pass}/${REQ.length}`; $("sFail").textContent = fail; $("sRate").textContent = n ? `${ok}/${n}` : "—";
+  $("rep").textContent = report();
+}
+function report() {
+  const L = ["# Final check", `Date: ${new Date().toLocaleString()}`, "", "## Checklists"];
+  [["Before power", "pre", PRE], ["Recalibration", "cal", CAL], ["Flash", "flash", FLASH]].forEach(([h, id, list]) => { L.push(`**${h}**`); list.forEach((t, i) => L.push(`- [${st[id + i] ? "x" : " "}] ${t}`)); });
+  L.push("", "## Requirements", "| ID | Requirement | Measured | Target | Status |", "|---|---|---|---|---|");
+  for (const [id, txt, , , tgt] of REQ) { const s = status(id); L.push(`| ${id} | ${txt} | ${st["r_" + id] || "-"} | ${tgt} | ${s === null ? "-" : s ? "PASS" : "FAIL"} |`); }
+  L.push("", "## Trial runs", "| # | Inverted | Free-standing | Landing (mm) | Time (s) | Notes |", "|---|---|---|---|---|---|");
+  for (let i = 0; i < RUNS; i++) L.push(`| ${i + 1} | ${st[`t${i}_inv`] || "-"} | ${st[`t${i}_fs`] || "-"} | ${st[`t${i}_d`] || "-"} | ${st[`t${i}_t`] || "-"} | ${st[`t${i}_n`] || ""} |`);
+  let cal = {}; try { cal = JSON.parse(localStorage.getItem("conceptA.control.saved.v1") || "{}"); } catch (e) {}
+  if (Object.keys(cal).length) L.push("", "## Calibration on this laptop (control page)", "```", Object.entries(cal).map(([k, v]) => `${k} = ${v}`).join("\n"), "```");
+  return L.join("\n");
+}
+document.addEventListener("input", e => { const k = e.target.dataset.k; if (!k) return; st[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; save(); paint(); });
+$("bCopy").onclick = async () => { try { await navigator.clipboard.writeText(report()); $("bCopy").textContent = "Copied ✔"; } catch (e) {} };
+$("bDl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([report()], { type: "text/markdown" })); a.download = `final_check_${new Date().toISOString().slice(0, 10)}.md`; a.click(); };
+$("bClr").onclick = () => { if (confirm("Clear every tick and number?")) { st = {}; save(); location.reload(); } };
+paint();
+</script>
+</body>
+</html>

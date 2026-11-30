@@ -46,8 +46,9 @@
 </head>
 <body>
 <main>
-  <h1>Robot control panel</h1>
-  <p class="sub">For <code>firmware/calibrate/calibrate.ino</code>. Chrome or Edge, Arduino on USB, servo power on (5.8 V). Every move is slow; servos go limp 8 s after the last command.</p>
+  <h1>Robot control panel: quick calibration</h1>
+  <p class="sub">For anyone adjusting the can flipper before the final flash. <b>1)</b> Upload <code>firmware/calibrate/calibrate.ino</code>, close the Arduino IDE. <b>2)</b> Connect here (Chrome or Edge, servo power on at 5.8 V). <b>3)</b> Adjust and <b>Save here</b>. <b>4)</b> Copy the 9 lines into <code>firmware/concept_a/concept_a.ino</code> and upload it: the robot then runs on the START button alone. Every move is slow; servos go limp 8 s after the last command; <b>Esc</b> = all limp.
+  <a href="robot.html">3D robot ↗</a> · <a href="final_check.html">Final check ↗</a> · <a href="horn_setup.html">Horn setup ↗</a></p>
   <div class="warn" id="noSerial">This browser can't talk to USB serial. Open this page in <b>Chrome</b> or <b>Edge</b> on a laptop.</div>
 
   <div class="bar">
@@ -79,6 +80,27 @@
       <pre id="log"></pre>
       <div class="cmd"><input id="cmdIn" placeholder="type a command, e.g. t 90" disabled><button id="cmdGo" disabled>Send</button></div>
     </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin:0 0 6px">New type of can?</h3>
+    <p class="sub" style="margin:0 0 8px">Type the can's size: it tells you which numbers to re-tune. The turntable and wrist don't change.</p>
+    <div class="row" style="gap:10px">
+      <label>Height (mm) <input type="number" id="cH" value="122.2" step="0.1" style="width:80px"></label>
+      <label>Body Ø (mm) <input type="number" id="cD" value="66.2" step="0.1" style="width:80px"></label>
+      <label>Top rim Ø <input type="number" id="cR" value="55.2" step="0.1" style="width:72px"></label>
+      <label>Bottom ring Ø <input type="number" id="cB" value="50.8" step="0.1" style="width:72px"></label>
+      <label>Full (filled)? <select id="cF"><option value="0">empty</option><option value="1">full</option></select></label>
+    </div>
+    <div id="canOut" style="margin-top:8px;font-size:14px"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin:0 0 6px">Final flash (makes it button-only)</h3>
+    <ol style="margin:0;padding-left:20px;font-size:14px">
+      <li>Click <b>Copy the 9 lines</b> above.</li>
+      <li>Open <code>firmware/concept_a/concept_a.ino</code>, select the 9 lines <code>const int TURN_START …</code> to <code>const int GRIP_RELEASE …</code> near the top and paste over them.</li>
+      <li>Upload (Board: Arduino Uno). Unplug the laptop if you like (9 V battery on the Arduino).</li>
+      <li>Can on the start mark, press <b>START</b>: grip → lift → flip → turn → lower → release. Remove the can, press again: home.</li>
+    </ol>
   </div>
 </main>
 
@@ -200,7 +222,22 @@ SERVOS.forEach(s => {
 });
 $("cmdGo").onclick = () => { const v = $("cmdIn").value.trim(); if (v) { send(v); $("cmdIn").value = ""; } };
 $("cmdIn").addEventListener("keydown", e => { if (e.key === "Enter") $("cmdGo").click(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && connected) send("x"); });   // Esc = all limp
+document.addEventListener("keydown", e => { if (e.key === "Escape" && connected) send("x"); });
+// ---- new can helper: same flip geometry as the design (wrist axis at the grip height, can turned end over end)
+function canHelp() {
+  const H = +$("cH").value || 122.2, Dm = +$("cD").value || 66.2, Rt = +$("cR").value || Dm, Rb = +$("cB").value || Dm, full = $("cF").value === "1";
+  const rb = Dm / 2, a = H / 2 + 3;                                      // grip 3 mm above the middle (robust against grip-height error)
+  // profile corners measured from the wrist axis: bottom ring, body edges (~9 mm / ~12 mm in from the ends), top rim
+  const corners = [[Rb / 2, a], [rb, a - (Rb < Dm ? 9 : 0)], [rb, H - a - (Rt < Dm ? 12 : 0)], [Rt / 2, H - a]];
+  const dip = Math.max(0, Math.max(...corners.map(([r, z]) => Math.hypot(r, z))) - a), lift = dip + 3, deg = lift * 3.4;
+  const dPad = a - (122.2 / 2 + 3);                                       // how much higher the pads must sit than for the Coke can
+  $("canOut").innerHTML = `<ul style="margin:0;padding-left:18px">
+    <li><b>Grip height:</b> pad centre ${a.toFixed(0)} mm above the table${Math.abs(dPad) > 2 ? ` (${dPad > 0 ? "+" : ""}${dPad.toFixed(0)} mm vs the Coke can: move <b>Down</b> by about ${Math.abs(dPad * 3.4).toFixed(0)}° ${dPad > 0 ? "toward Up" : "away from Up"}, if the carriage can go there)` : " (same as now)"}.</li>
+    <li><b>Lift needed for the flip:</b> ${dip.toFixed(1)} mm + 3 margin = <b>${lift.toFixed(0)} mm</b> ≈ <b>${deg.toFixed(0)}°</b> between Down and Up${lift > 13 ? ' <b style="color:var(--bad)">(more than the lift gives comfortably: grip a bit higher, or check the corner clears in the walk-through)</b>' : ""}.</li>
+    <li><b>Gripper:</b> re-find <b>Closed</b> on the new can (pads touch + 3–5°${full ? ", +2 more for a full can" : ""}) and <b>Release</b> with the wrist flipped.</li>
+    <li>Check the release: after the flip the can's new bottom sits ${(2 * (a - H / 2)).toFixed(0)} mm above the table when released${2 * (a - H / 2) > 8 ? ': lower Down a little so it is set down, not dropped' : ": fine"}.</li></ul>`;
+}
+["cH", "cD", "cR", "cB", "cF"].forEach(id => $(id).addEventListener("input", canHelp)); canHelp();   // Esc = all limp
 </script>
 </body>
 </html>

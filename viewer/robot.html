@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Can Flipper 3D</title>
+<meta name="description" content="Concept A can flipper as built: 3D model with every cable, the full button sequence animated with the wires moving.">
+<style>
+:root{--ground:#eef1f4;--panel:#fff;--ink:#14181d;--muted:#56606c;--line:#cfd6de;--accent:#2f6fdb;--ok:#1f7a45;--bad:#c40000;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#101317;--panel:#181c22;--ink:#e8ecf1;--muted:#9aa4b1;--line:#2c333c;--accent:#6b9cf0;--ok:#5fd08e;--bad:#ff5a5a;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#101317;--panel:#181c22;--ink:#e8ecf1;--muted:#9aa4b1;--line:#2c333c;--accent:#6b9cf0;--ok:#5fd08e;--bad:#ff5a5a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{display:grid;grid-template-columns:1fr 380px;height:100vh;height:100dvh}
+#app>*{min-width:0}
+#view{position:relative}
+#view canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+#hud>*{pointer-events:auto}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--accent)} button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#phase{position:absolute;left:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-width:min(560px,calc(100% - 24px))}
+#phase b{display:block;font-size:15px} #phase span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#side{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px}
+h1{font-size:19px;margin:0 0 4px} h2{font-size:15.5px;margin:16px 0 6px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px} td,th{border-bottom:1px solid var(--line);padding:4px 5px;text-align:left;vertical-align:top} th{color:var(--muted);font-size:12.5px}
+.sw{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
+ul{margin:4px 0;padding-left:18px} li{margin:3px 0;font-size:13.5px}
+nav a{display:inline-block;margin:0 6px 6px 0}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+@media (max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}#side{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view">
+    <div id="loading">Loading the 3D model…</div>
+    <div id="hud">
+      <button id="bPlay" class="on">❚❚ Pause</button>
+      <button id="bCables" class="on">Cables</button>
+      <button id="bCan" class="on">Can</button>
+      <button id="bCarry">Carry pose (for the car)</button>
+      <button id="bFit">Fit view</button>
+    </div>
+    <div id="phase"><b id="phTitle">Home</b><span id="phJoints"></span></div>
+  </div>
+  <aside id="side">
+    <h1>Can flipper, as built</h1>
+    <p class="sub">Every cable drawn and moving with the robot. One START button on the breadboard runs the whole sequence.</p>
+    <nav><a class="btn" href="control.html">Calibrate / new can ↗</a><a class="btn" href="final_check.html">Final check ↗</a><a class="btn" href="horn_setup.html">Horn setup ↗</a></nav>
+
+    <h2>Wiring</h2>
+    <table>
+      <tr><th>Cable</th><th>From → to</th></tr>
+      <tr><td><i class="sw" style="background:#f39200"></i><i class="sw" style="background:#d42020"></i><i class="sw" style="background:#6b3e1f"></i></td><td>Each servo lead → breadboard rails (red +, brown −), orange signal → a jumper to its pin</td></tr>
+      <tr><td>Turntable MG996R</td><td>orange → <b>D9</b> · red/brown → buck OUT directly</td></tr>
+      <tr><td>Lift MG90S</td><td>orange → <b>D10</b> · down the back of the spine</td></tr>
+      <tr><td>Wrist MG90S</td><td>orange → <b>D6</b> · carriage → loop → spine</td></tr>
+      <tr><td>Gripper SG90</td><td>orange → <b>D5</b> · loop over the wrist → carriage → spine</td></tr>
+      <tr><td><i class="sw" style="background:#1f9d55"></i>START button</td><td>on the breadboard: <b>D4</b> → button → GND</td></tr>
+      <tr><td><i class="sw" style="background:#e3c400"></i>LED</td><td>on the breadboard: <b>D13</b> → 220 Ω → LED → GND</td></tr>
+      <tr><td><i class="sw" style="background:#d42020"></i><i class="sw" style="background:#222"></i>Power</td><td>jack → buck IN; buck OUT (5.8 V) → rails; rail − → Arduino GND</td></tr>
+    </table>
+
+    <h2>Neat, for the car</h2>
+    <ul>
+      <li><b>Service loops:</b> one at the turret base (turns 93°), one between carriage and spine (lifts), one over the wrist (flips 173°). Each about a hand-width of slack, nothing tight at either end of the motion.</li>
+      <li><b>Zip-tie</b> each servo lead to the back of the spine (2 ties) and to the tray (1 tie) so plugs can't be pulled.</li>
+      <li><b>Tape</b> the jumper-to-servo joints, and the breadboard wires flat.</li>
+      <li><b>Carry pose</b> (button above): lift down, wrist upright, claw closed, turret centred, power off. Wrap the rod tops (they stick up ~10 cm) with a bit of tape or foam.</li>
+      <li>Carry it upright in a box with towels around the base; never by the arm or the rods.</li>
+    </ul>
+
+    <h2>Sequence (one button)</h2>
+    <ul id="seqList"></ul>
+    <p class="sub">The 3D shows the motion with design angles; the real numbers are the calibrated ones on the robot.</p>
+  </aside>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script>
+(async () => {
+const $ = id => document.getElementById(id), D2R = Math.PI / 180;
+let D;
+try { D = await (await fetch("data/final.json")).json(); }
+catch (e) { $("loading").textContent = "Couldn't load data/final.json: open this page from the project website (or a local web server), not as a file."; return; }
+$("loading").remove();
+const view = $("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light";
+scene.background = new THREE.Color(dark ? 0x15191e : 0xf3f5f8);
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000); camera.up.set(0, 0, 1);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9098a4, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-200, -300, 500); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(300, 200, 150); scene.add(fill);
+const grid = new THREE.GridHelper(700, 35, dark ? 0x3a424c : 0xc7ced6, dark ? 0x262c33 : 0xe1e6eb);
+grid.rotation.x = Math.PI / 2; grid.position.set(0, -40, -0.05); scene.add(grid);
+function fitView() { camera.position.set(-300, -380, 300); controls.target.set(0, -40, 80); controls.update(); }
+function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(view); fitView();
+
+// ---------------- parts (same meshes as the build guide), grouped by owner
+const HIDE = new Set(["start_button", "status_led", "ballast"]);           // button + LED now sit on the breadboard
+const owners = {};
+for (const m of D.meshes) {
+  if (HIDE.has(m.owner) || m.owner.startsWith("glue")) continue;
+  let g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(m.v, 3)); g.setIndex(m.f); g = g.toNonIndexed(); g.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(m.color), roughness: m.kind === "printed" ? 0.6 : 0.45, metalness: m.kind === "screw" ? 0.6 : 0.05 });
+  const mesh = new THREE.Mesh(g, mat);
+  const o = owners[m.owner] || (owners[m.owner] = { group: new THREE.Group() });
+  o.group.add(mesh);
+  if (m.kind === "printed" || m.kind === "can") o.group.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), new THREE.LineBasicMaterial({ color: 0x0b1a33, transparent: true, opacity: .35 })));
+}
+const MO = D.motion, GROUPS = MO.groups;
+const grp = {};                                  // motion group -> THREE.Group holding its parts (matrix set each frame)
+for (const [n, o] of Object.entries(owners)) {
+  const g = GROUPS[n] || "fixed";
+  if (!grp[g]) { grp[g] = new THREE.Group(); grp[g].matrixAutoUpdate = false; scene.add(grp[g]); }
+  grp[g].add(o.group);
+}
+const ensure = g => grp[g] || (grp[g] = Object.assign(new THREE.Group(), { matrixAutoUpdate: false }), scene.add(grp[g]), grp[g]);
+
+// extra parts: uncut rods (~10 cm above the cap), button + LED + resistor on the breadboard, zip ties
+const steel = new THREE.MeshStandardMaterial({ color: 0xc9ced4, metalness: 0.25, roughness: 0.35 });
+for (const sx of [-1, 1]) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 104, 24), steel);
+  c.rotation.x = Math.PI / 2; c.position.set(sx * 17, 12, 167 + 52); ensure("turret").add(c);
+}
+const BB = { x0: 8, x1: 55, y0: -122, y1: -87, z: 12.6 };
+const box = (w, d, h, col, x, y, z, g = "fixed") => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), new THREE.MeshStandardMaterial({ color: col, roughness: .5 })); m.position.set(x, y, z + h / 2); ensure(g).add(m); return m; };
+box(12, 12, 3.5, 0x2b2b2b, 20, -100, BB.z);                                   // tactile switch
+const cap = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 4, 24), new THREE.MeshStandardMaterial({ color: 0xd42020 })); cap.rotation.x = Math.PI / 2; cap.position.set(20, -100, BB.z + 5.5); ensure("fixed").add(cap);
+const led = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 12), new THREE.MeshStandardMaterial({ color: 0xffd400, emissive: 0x332a00 })); led.position.set(38, -114, BB.z + 6); ensure("fixed").add(led);
+box(1.6, 1.6, 5, 0x888888, 38, -114, BB.z);
+const res = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 6, 12), new THREE.MeshStandardMaterial({ color: 0xd8c39a })); res.rotation.z = Math.PI / 2; res.position.set(31, -114, BB.z + 2); ensure("fixed").add(res);
+const label = (txt, x, y, z) => { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const k = c.getContext("2d"); k.font = "bold 34px system-ui"; k.fillStyle = dark ? "#e8ecf1" : "#14181d"; k.fillText(txt, 6, 44);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(28, 7, 1); s.position.set(x, y, z); ensure("fixed").add(s); return s; };
+const labels = [label("START", 22, -96, 30), label("LED", 40, -118, 26), label("D4 D5 D6 D9 D10 D13", -40, -104, 34)];
+
+// ---------------- kinematics (same as the build guide's "watch it run")
+function rotAbout(p, axis, deg) {
+  return new THREE.Matrix4().makeTranslation(p[0], p[1], p[2]).multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(...axis).normalize(), deg * D2R))
+    .multiply(new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]));
+}
+function mats4(q) {
+  const P = MO.params, L = P.lift_servo_tip, T = { fixed: new THREE.Matrix4() };
+  T.turret = rotAbout([0, 0, 0], [0, 0, 1], q.psi);
+  T.crank = T.turret.clone().multiply(rotAbout([0, L[1], L[2]], [1, 0, 0], q.theta - P.lift_theta0));
+  T.lift = T.turret.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, q.h));
+  T.wrist = T.lift.clone().multiply(rotAbout([0, 0, P.grip_z], [0, 1, 0], q.phi));
+  T.finger_R = T.wrist.clone().multiply(rotAbout([P.pivot_x, P.pivot_y, 0], [0, 0, 1], -q.alpha));
+  T.finger_L = T.wrist.clone().multiply(rotAbout([-P.pivot_x, P.pivot_y, 0], [0, 0, 1], q.alpha));
+  return T;
+}
+
+// ---------------- cables: anchor points riding on motion groups, a smooth tube through them, rebuilt every frame
+const COL = { o: 0xf39200, r: 0xd42020, b: 0x6b3e1f, k: 0x222222, g: 0x1f9d55, y: 0xe3c400 };
+const A = (g, x, y, z) => ({ g, p: new THREE.Vector3(x, y, z) });
+const servoBundle = (name, pts, hub) => [["o", 0], ["r", 1], ["b", 2]].map(([c, i]) => ({ name, col: c, r: 0.75, pts: pts.map(a => ({ g: a.g, p: a.p.clone().add(new THREE.Vector3(0, 0, (i - 1) * 1.6)) })).concat([A("fixed", hub[0] + i * 2.6, hub[1], BB.z + 0.5)]) }));
+const SPINE_BACK = y => y;   // routes below hug the back of the spine (y ≈ -27)
+const CABLES = [
+  // lift servo: straight down the back of the spine, loop at the turret base, to the breadboard
+  ...servoBundle("lift", [A("turret", 26, -11, 128), A("turret", 24, -27, 118), A("turret", 22, -27, 90), A("turret", 20, -30, 68), A("turret", 16, -42, 62),
+    A("fixed", 26, -60, 58), A("fixed", 30, -74, 57), A("fixed", 32, -82, 40), A("fixed", 26, -90, 24)], [14, -92]),
+  // wrist servo: from the carriage, a loop to the spine, then the same path down
+  ...servoBundle("wrist", [A("lift", 6, 34, 42), A("lift", 16, 22, 46), A("lift", 26, 6, 70), A("turret", 28, -12, 96), A("turret", 20, -27, 92), A("turret", 18, -27, 70),
+    A("turret", 12, -42, 62), A("fixed", 18, -62, 57), A("fixed", 24, -74, 57), A("fixed", 26, -84, 38), A("fixed", 22, -92, 24)], [14, -95]),
+  // gripper servo: over the wrist axis (loop), carriage, spine left side, down
+  ...servoBundle("grip", [A("wrist", -28, 82, 104), A("wrist", -14, 70, 96), A("wrist", -6, 64, 80), A("lift", -10, 54, 84), A("lift", -24, 30, 92), A("lift", -26, 8, 96),
+    A("turret", -28, -12, 104), A("turret", -20, -27, 96), A("turret", -16, -27, 70), A("turret", -10, -42, 62), A("fixed", 4, -62, 57), A("fixed", 14, -74, 57), A("fixed", 18, -84, 38), A("fixed", 14, -92, 24)], [14, -98]),
+  // turntable MG996R: out of the base, straight to the buck OUT (power) and breadboard (signal)
+  ...servoBundle("turn", [A("fixed", 18, -26, 30), A("fixed", 26, -56, 34), A("fixed", 34, -76, 30), A("fixed", 30, -88, 20)], [14, -101]),
+  // signal jumpers: breadboard rows -> Arduino pins
+  ...[["D10", 14, -92, -47], ["D6", 14, -95, -37], ["D5", 14, -98, -34], ["D9", 14, -101, -44]].map(([n, x, y, px]) =>
+    ({ name: n, col: "o", r: 0.6, pts: [A("fixed", x, y - 1.5, BB.z + 0.5), A("fixed", x - 6, y - 4, BB.z + 9), A("fixed", px + 8, -108, 30), A("fixed", px, -111, 23)] })),
+  { name: "D4", col: "g", r: 0.6, pts: [A("fixed", 16, -104, BB.z + .5), A("fixed", 6, -106, 22), A("fixed", -24, -108, 30), A("fixed", -32, -111, 23)] },
+  { name: "D13", col: "y", r: 0.6, pts: [A("fixed", 28, -116, BB.z + .5), A("fixed", 10, -116, 24), A("fixed", -40, -110, 34), A("fixed", -55, -111, 23)] },
+  { name: "GND", col: "k", r: 0.6, pts: [A("fixed", 10, -119, BB.z + .5), A("fixed", 0, -120, 22), A("fixed", -50, -114, 30), A("fixed", -60, -111, 23)] },
+  // power: jack -> buck IN, buck OUT -> breadboard rails
+  { name: "pwr+", col: "r", r: 0.9, pts: [A("fixed", 62, -158, 16), A("fixed", 60, -150, 24), A("fixed", 52, -146, 21)] },
+  { name: "pwr-", col: "k", r: 0.9, pts: [A("fixed", 66, -158, 16), A("fixed", 64, -150, 24), A("fixed", 56, -146, 21)] },
+  { name: "out+", col: "r", r: 0.9, pts: [A("fixed", 50, -128, 21), A("fixed", 52, -122, 24), A("fixed", 52, -90, 16), A("fixed", 50, -88, BB.z + .5)] },
+  { name: "out-", col: "k", r: 0.9, pts: [A("fixed", 56, -128, 21), A("fixed", 56, -122, 24), A("fixed", 55, -92, 16), A("fixed", 53, -90, BB.z + .5)] },
+];
+const TIES = [A("turret", 22, -27, 104), A("turret", 20, -27, 80), A("turret", -18, -27, 84), A("fixed", 26, -82, 34)];
+const cableMeshes = CABLES.map(c => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: COL[c.col], roughness: .55 })); scene.add(m); return m; });
+const tieMeshes = TIES.map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.7, 6, 16), new THREE.MeshStandardMaterial({ color: 0x111111 })); scene.add(m); return m; });
+function updateCables(T) {
+  CABLES.forEach((c, i) => {
+    const pts = c.pts.map(a => a.p.clone().applyMatrix4(T[a.g] || T.fixed));
+    const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+    cableMeshes[i].geometry.dispose(); cableMeshes[i].geometry = new THREE.TubeGeometry(curve, Math.max(12, pts.length * 8), c.r, 6, false);
+  });
+  TIES.forEach((a, i) => { tieMeshes[i].position.copy(a.p.clone().applyMatrix4(T[a.g] || T.fixed)); tieMeshes[i].rotation.set(Math.PI / 2, 0, 0); });
+}
+
+// ---------------- the button sequence (data from the CAD motion check)
+const SEQ = MO.sequence;
+const DUR = { HOME: 0.6, GRIP: 0.8, LIFT: 1.0, FLIP: 1.5, TURN: 2.5, LOWER: 1.0, RELEASE: 0.6, "H-LIFT": 1.0, "H-CLOSE": 0.8, "H-WRIST": 1.5, "H-TURN": 2.5, "H-LOWER": 1.0, "H-OPEN": 0.8 };
+const PAUSE = { HOME: 1.0, RELEASE: 1.6, "H-OPEN": 1.0 };
+const PHASE = { HOME: ["Home", "Waiting for START: lift down, claw open"], GRIP: ["Grip", "Fingers close on the can"], LIFT: ["Lift", "Carriage slides up the rods (~10 mm)"],
+  FLIP: ["Flip", "Wrist turns the can upside down"], TURN: ["Turn", "Turntable swings ~90° to the target"], LOWER: ["Lower", "Carriage slides down: the can is set down"],
+  RELEASE: ["Release", "Fingers open part way: the can stands inverted"], "H-LIFT": ["Button again: going home", "Lift"], "H-CLOSE": ["Going home", "Claw closes"],
+  "H-WRIST": ["Going home", "Wrist back"], "H-TURN": ["Going home", "Turntable back"], "H-LOWER": ["Going home", "Lower"], "H-OPEN": ["Ready", "Claw open"] };
+$("seqList").innerHTML = ["GRIP", "LIFT", "FLIP", "TURN", "LOWER", "RELEASE"].map(k => `<li><b>${PHASE[k][0]}</b>: ${PHASE[k][1]}</li>`).join("") + "<li><b>Press again</b>: home (with the can removed)</li>";
+const cnt = {}; SEQ.forEach(q => cnt[q.label] = (cnt[q.label] || 0) + 1);
+const times = [], canM = []; let t = 0, gripW = null, Tc = new THREE.Matrix4();
+SEQ.forEach((q, i) => {
+  if (i > 0 && SEQ[i - 1].label !== q.label && PAUSE[SEQ[i - 1].label]) t += PAUSE[SEQ[i - 1].label];
+  t += (DUR[q.label] || 1) / cnt[q.label]; times.push(t);
+  const T = mats4(q);
+  if (q.attached && !gripW) gripW = T.wrist.clone();
+  if (q.attached) Tc = T.wrist.clone().multiply(gripW.clone().invert());
+  canM.push(Tc.clone());
+});
+const END = t + 1.2;
+const CARRY = Object.assign({}, SEQ[0], { alpha: 0, label: "CARRY" });   // lift down, wrist upright, claw closed, turret centred
+
+// ---------------- loop
+let playing = true, t0 = performance.now(), tp = 0, carry = false, showCan = true;
+function pose(q, Tcan, canVisible) {
+  const T = mats4(q);
+  for (const [g, G] of Object.entries(grp)) G.matrix.copy(g === "can" ? Tcan : (T[g] || T.fixed));
+  if (grp.can) grp.can.visible = canVisible && showCan;
+  updateCables(T);
+  return T;
+}
+function frame(now) {
+  if (carry) {
+    pose(CARRY, new THREE.Matrix4(), false);
+    $("phTitle").textContent = "Carry pose"; $("phJoints").textContent = "lift down · wrist upright · claw closed · turret centred · power off";
+  } else {
+    const tt = playing ? ((now - t0) / 1000) % END : tp; tp = tt;
+    let i = 0; while (i < times.length - 1 && times[i + 1] <= tt) i++;
+    const q = SEQ[i];
+    pose(q, canM[i], !q.label.startsWith("H-"));
+    const ph = PHASE[q.label] || [q.label, ""];
+    $("phTitle").textContent = ph[0]; $("phJoints").textContent = `${ph[1]} · turret ${q.turn.toFixed(0)} · lift ${q.lift.toFixed(0)} · wrist ${q.wrist.toFixed(0)} · grip ${q.grip.toFixed(0)}`;
+  }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+$("bPlay").onclick = () => { if (carry) { carry = false; $("bCarry").classList.remove("on"); }
+  playing = !playing; if (playing) t0 = performance.now() - tp * 1000; $("bPlay").textContent = playing ? "❚❚ Pause" : "▶ Play"; $("bPlay").classList.toggle("on", playing); };
+$("bCables").onclick = () => { const v = !cableMeshes[0].visible; cableMeshes.concat(tieMeshes).forEach(m => m.visible = v); labels.forEach(s => s.visible = v); $("bCables").classList.toggle("on", v); };
+$("bCan").onclick = () => { showCan = !showCan; $("bCan").classList.toggle("on", showCan); };
+$("bCarry").onclick = () => { carry = !carry; $("bCarry").classList.toggle("on", carry); };
+$("bFit").onclick = fitView;
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
