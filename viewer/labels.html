@@ -68,9 +68,9 @@
     <ul>
       <li><b>Tape down</b> the breadboard, buck converter, 9 V battery and Uno on the tray (removable tape: painter's or electrical, not hot glue). Tape the service card beside the breadboard where you can read it.</li>
       <li><b>One flag per servo cable, at the breadboard end:</b> wrap the flag round the cable just before the plug joint so it folds onto itself (letter on both sides). If you have spare flags, add a second one at the servo end of the extension.</li>
-      <li><b>Mark the signal jumper too:</b> the orange jumper runs straight to the Uno, not through the board, so it can take a long way round. Wrap a small tape band with the same letter near its Uno end (e.g. "L" on the jumper in D10). Then a loose orange wire is never a mystery.</li>
+      <li><b>Signals go through the board:</b> each orange goes into column a of its row, and a short jumper from column b goes to the Uno. Put a small tape band with the same letter on each short jumper (e.g. "L" on b3 → D10). Then a loose orange wire is never a mystery.</li>
       <li><b>Bundle, don't tie tight:</b> one loose tape bundle per servo (its red, brown and orange together) keeps each cable in one piece. Leave the loops at the turntable and spine free so the 90° turn and the lift don't pull on them.</li>
-      <li><b>Turntable (T) is different:</b> its red / brown go to the buck screw terminals, only its orange goes to the Uno. Flag the cut point.</li>
+      <li><b>Turntable (T) is different:</b> its red / brown go to the buck screw terminals, only its orange goes on the board (row 9). Flag the cut point.</li>
     </ul>
   </div>
 
@@ -107,14 +107,14 @@
 </main>
 <script>
 const S = [
-  { k:"T", n:"Turntable", s:"MG996R", pin:"D9",  plus:"buck OUT+", minus:"buck OUT−", lead:"cut extension: power to buck, signal to Uno", route:"inside the base → front exit" },
-  { k:"L", n:"Lift",      s:"MG90S",  pin:"D10", plus:"L+3", minus:"L−3", lead:"300 mm extension", route:"spine → turret notch → base hole → front exit" },
-  { k:"W", n:"Wrist",     s:"MG90S",  pin:"D6",  plus:"L+5", minus:"L−5", lead:"300 mm extension", route:"carriage loop → spine → base hole → front exit" },
-  { k:"G", n:"Gripper",   s:"SG90",   pin:"D5",  plus:"L+7", minus:"L−7", lead:"500 mm extension", route:"claw → wrist loop → spine → base hole → front exit" },
+  { k:"T", n:"Turntable", s:"MG996R", pin:"D9", row:9,  plus:"buck OUT+", minus:"buck OUT−", lead:"cut extension: power to buck, signal to Uno", route:"inside the base → front exit" },
+  { k:"L", n:"Lift",      s:"MG90S",  pin:"D10", row:3, plus:"L+3", minus:"L−3", lead:"300 mm extension", route:"spine → turret notch → base hole → front exit" },
+  { k:"W", n:"Wrist",     s:"MG90S",  pin:"D6", row:5,  plus:"L+5", minus:"L−5", lead:"300 mm extension", route:"carriage loop → spine → base hole → front exit" },
+  { k:"G", n:"Gripper",   s:"SG90",   pin:"D5", row:7,  plus:"L+7", minus:"L−7", lead:"500 mm extension", route:"claw → wrist loop → spine → base hole → front exit" },
 ];
 const CAL = [["TURN_START",180],["TURN_TARGET",87],["LIFT_DOWN",139],["LIFT_UP",52],["WRIST_UP",7],["WRIST_FLIP",180],["GRIP_OPEN",20],["GRIP_CLOSED",100],["GRIP_RELEASE",60]];
 const head = `<tr><th>Tag</th><th>Servo</th><th>Signal <span class="o">orange</span></th><th>+ <span class="r">red</span></th><th>− <span class="b">brown</span></th><th>Lead</th><th>Route</th></tr>`;
-const rows = S.map(x => `<tr><td><span class="tag t${x.k}">${x.k}</span></td><td>${x.n} (${x.s})</td><td>Uno <b>${x.pin}</b></td><td>${x.plus}</td><td>${x.minus}</td><td>${x.lead}</td><td>${x.route}</td></tr>`).join("");
+const rows = S.map(x => `<tr><td><span class="tag t${x.k}">${x.k}</span></td><td>${x.n} (${x.s})</td><td>a${x.row} → b${x.row} → Uno <b>${x.pin}</b></td><td>${x.plus}</td><td>${x.minus}</td><td>${x.lead}</td><td>${x.route}</td></tr>`).join("");
 document.getElementById("tbl").innerHTML = head + rows;
 document.getElementById("tbl2").innerHTML = head + rows;
 document.getElementById("calib").innerHTML = `<div style="grid-column:1/-1"><b>Calibrated raw values (in concept_a.ino; write new ones here in pencil if re-calibrated)</b><br>` +

@@ -165,36 +165,38 @@ const ROOMS = [
 // Nets from the circuit (EE/ltspice/concept_a.asc, docs/04_wiring.md): 5V8 (servo +), GND, D4, D5, D6, D9, D10, D13.
 const BB = {
   rowsN: 30, cols: "abcdefghij", pitch: 2.54, railN: 25,
-  // 3D placement on the tray (mm): long side along y, row 1 nearest the base; board outline x 15.5..70.1, y -164..-81.5; the L rails face the Uno + buck
-  cx: 42.8, y1: -86.0, z: 12.6, outline: [15.5, 70.1, -164.0, -81.5],
-  rails: { "L-": -20.3, "L+": -17.8, "+": 19.1, "-": 21.6 },          // x offset from the centre line
+  // 3D placement on the tray (mm): long side along y, row 1 nearest the base. ONE rail pair only (the far one is snapped off):
+  // the L rails on the Uno + buck side, − on the outside edge (nearest the arm's centre line), + inside it. Outline x 15.5..59.3
+  cx: 42.8, y1: -86.0, z: 12.6, outline: [15.5, 59.3, -164.0, -81.5],
+  rails: { "L-": -20.3, "L+": -17.8 },                                // x offset from the centre line
   parts: [
     { id: "button", holes: ["e16", "f16", "e18", "f18"], label: "START button, straddles the gap (rows 16-18)" },
     { id: "cap", holes: ["L+23", "L-23"], label: "1000 µF capacitor across the power rails (stripe to −)" },
   ],
-  // [net, from, to, colour, how]   holes: a1..j30, +1..+25 / -1..-25 (right rails), or a terminal / pin name
+  // [net, from, to, colour, how]   holes: a1..j30, L+1..L+25 / L-1..L-25 (the one rail pair), or a terminal / pin name
   // Each servo plug is FEMALE: a male-to-male jumper goes into each of its 3 sockets (red → + rail, brown → − rail,
-  // orange → its Uno pin). Only the START button uses the middle of the board. The LED + 220 Ω plug straight into the Uno.
+  // orange → a row next to it); a short jumper takes the signal from that row to the Uno. The LED + 220 Ω plug straight into the Uno.
   wires: [
     ["5V8", "buck OUT+", "L+1", "r", "short wire from the screw terminal"], ["GND", "buck OUT−", "L-1", "k", "short wire from the screw terminal"],
-    ["5V8", "lift red", "L+3", "r", "M-M jumper"], ["GND", "lift brown", "L-3", "b", "M-M jumper"], ["D10", "lift orange", "Uno D10", "o", "M-M jumper"],
-    ["5V8", "wrist red", "L+5", "r", "M-M jumper"], ["GND", "wrist brown", "L-5", "b", "M-M jumper"], ["D6", "wrist orange", "Uno D6", "o", "M-M jumper"],
-    ["5V8", "gripper red", "L+7", "r", "M-M jumper"], ["GND", "gripper brown", "L-7", "b", "M-M jumper"], ["D5", "gripper orange", "Uno D5", "o", "M-M jumper"],
-    ["D9", "turntable orange", "Uno D9", "o", "M-M jumper"],
+    ["5V8", "lift red", "L+3", "r", "M-M jumper"], ["GND", "lift brown", "L-3", "b", "M-M jumper"], ["D10", "lift orange", "a3", "o", "M-M jumper"], ["D10", "b3", "Uno D10", "o", "short M-M jumper"],
+    ["5V8", "wrist red", "L+5", "r", "M-M jumper"], ["GND", "wrist brown", "L-5", "b", "M-M jumper"], ["D6", "wrist orange", "a5", "o", "M-M jumper"], ["D6", "b5", "Uno D6", "o", "short M-M jumper"],
+    ["5V8", "gripper red", "L+7", "r", "M-M jumper"], ["GND", "gripper brown", "L-7", "b", "M-M jumper"], ["D5", "gripper orange", "a7", "o", "M-M jumper"], ["D5", "b7", "Uno D5", "o", "short M-M jumper"],
+    ["D9", "turntable orange", "a9", "o", "M-M jumper"], ["D9", "b9", "Uno D9", "o", "short M-M jumper"],
     ["D4", "a16", "Uno D4", "g", "M-M jumper"], ["GND", "a18", "L-15", "k", "M-M jumper"],
     ["GND", "L-25", "Uno GND (power header)", "k", "M-M jumper"],
   ],
   offboard: [
     "LED + 220 Ω straight in the Uno's header: resistor leg in D13, LED long leg on the resistor, short leg in the GND next to D13 (they're neighbours): no jumper, no breadboard.",
-    "Turntable MG996R red / brown → buck OUT+ / OUT− screw terminals (its lead is cut for this); only its orange gets a jumper (D9).",
+    "Turntable MG996R red / brown → buck OUT+ / OUT− screw terminals (its lead is cut for this); only its orange gets a jumper (row 9 → D9).",
     "9 V battery (lying flat behind the Uno) → snap → barrel plug in the Uno's jack.",
   ],
   notes: [
-    "Fewest wires: 13 male-to-male jumpers in all (3 per small servo, 1 for the turntable signal, 2 for the button, 1 ground link) + 2 wires from the buck terminals.",
-    "Each servo's plug is female, so a male-to-male jumper goes into each socket: red → + rail, brown → − rail, orange → straight to its Uno pin (D10 lift, D6 wrist, D5 gripper, D9 turntable).",
-    "The power rails are the pair on the Uno side, right next to the buck: + = 5.8 V, − = GND. The buck stands on its edge between the Uno and the breadboard, so its OUT terminals are ~2 cm from the rails. Nothing from the Arduino's 5 V goes on the board; only GND is shared (rail − → Uno GND on the power header).",
+    "17 male-to-male jumpers in all (3 per small servo + 1 turntable signal into the board, 4 short signal jumpers board → Uno, 2 for the button, 1 ground link) + 2 wires from the buck terminals.",
+    "Signals go through the board, not straight to the Uno: every servo plug ends on the board (L, W, G, T in rows 3, 5, 7, 9) and 4 short, equal jumpers (b3 → D10, b5 → D6, b7 → D5, b9 → D9) run side by side to the Uno. Neater, a servo swaps at the board only, and a moving cable never pulls on the Uno header. Electrically the same: the signal draws < 1 mA, so 2 extra contacts drop < 0.05 mV.",
+    "Each servo's plug is female, so a male-to-male jumper goes into each socket: red → + rail, brown → − rail, orange → column a of its row (3 lift, 5 wrist, 7 gripper, 9 turntable).",
+    "One rail pair only (the far pair is snapped off to save space), on the Uno side, right next to the buck; − is the outer line: + = 5.8 V, − = GND. The buck stands on its edge between the Uno and the breadboard, so its OUT terminals are ~2 cm from the rails. Nothing from the Arduino's 5 V goes on the board; only GND is shared (rail − → Uno GND on the power header).",
     "Only the START button uses the middle: it straddles the gap; D4 on row 16, GND on row 18 → − rail (both jumpers on the Uno side).",
-    "The MG996R's red / brown go to the buck terminals (2.5 A stall > ~1 A per breadboard contact). The far-side rails are spare.",
+    "The MG996R's red / brown go to the buck terminals (2.5 A stall > ~1 A per breadboard contact).",
   ],
 };
 function bbHole(h) {                       // hole name -> 3D position on the tray (x, y, z)

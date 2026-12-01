@@ -106,6 +106,8 @@ void runSteps() {                                        // the concept_a sequen
   moveSlow(1, LIFT_DOWN); show();
   if (!waitStep(F("RELEASE"))) return;
   moveSlow(3, GRIP_RELEASE); show();
+  if (!waitStep(F("RAISE"))) return;
+  moveSlow(1, LIFT_UP); show();
   if (!waitStep(F("OPEN"))) return;
   moveSlow(3, GRIP_OPEN); show();
   Serial.println(F("Sequence done. Take the can away, then h for HOME."));

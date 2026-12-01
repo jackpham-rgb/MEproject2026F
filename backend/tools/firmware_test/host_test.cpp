@@ -93,15 +93,15 @@ int main() {
   expect(lastStatus() == "@ IDLE - 180 139 7 20", "h after a stop returns HOME", lastStatus());
 
   out.clear(); Serial.send("s"); t0 = t_ms; while (t_ms - t0 < 12000 && !has("DONE")) loop();
-  expect(t_ms - t0 >= 8100 && t_ms - t0 <= 8400, "sequence takes ~8.2 s (turn before flip, open at the end)", std::to_string(t_ms - t0) + " ms");
+  expect(t_ms - t0 >= 9100 && t_ms - t0 <= 9400, "sequence takes ~9.2 s (turn before flip, raise + open at the end)", std::to_string(t_ms - t0) + " ms");
   runFor(100);
-  expect(has("> GRIP") && has("> RELEASE") && has("> OPEN") && has("DONE"), "laptop START runs the whole sequence");
-  expect(lastStatus() == "@ DONE - 87 139 180 20", "ends at the target, inverted, released and open", lastStatus());
+  expect(has("> GRIP") && has("> RELEASE") && has("> RAISE") && has("> OPEN") && has("DONE"), "laptop START runs the whole sequence");
+  expect(lastStatus() == "@ DONE - 87 52 180 20", "ends at the target, inverted, released and open", lastStatus());
 
   out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(9000);
   expect(has("Going home") && lastStatus() == "@ IDLE - 180 139 7 20", "physical button after DONE: goes home", lastStatus());
 
-  out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(9000);
+  out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(11000);
   expect(has("DONE"), "physical button from HOME: runs the sequence");
 
   out.clear(); Serial.send("c"); runFor(50);

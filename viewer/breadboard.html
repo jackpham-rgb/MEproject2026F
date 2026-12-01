@@ -41,7 +41,7 @@
     <table style="margin-top:10px"><thead><tr><th>Circuit net</th><th>On the breadboard / board</th></tr></thead><tbody>
       <tr><td><b>+5V8</b> (U2 XL4015 OUT+)</td><td>+ rail on the Uno side (next to the buck)</td></tr>
       <tr><td><b>GND</b> (U2 OUT−, M2–M4 −, U1 GND)</td><td>− rail on the Uno side, linked to the Uno's GND</td></tr>
-      <tr><td><b>D10 / D6 / D5 / D9</b> (M2 lift, M3 wrist, M4 gripper, M1 turntable SIG)</td><td>orange jumpers straight into the Uno pins (not on the board)</td></tr>
+      <tr><td><b>D10 / D6 / D5 / D9</b> (M2 lift, M3 wrist, M4 gripper, M1 turntable SIG)</td><td>orange → a3 / a5 / a7 / a9, short jumpers b3 → D10, b5 → D6, b7 → D5, b9 → D9</td></tr>
       <tr><td><b>S1</b> START: D4 → switch → GND</td><td>a16 → Uno D4 · button across the gap · a18 → − rail</td></tr>
       <tr><td><b>R1 + D1</b>: D13 → 220 Ω → LED → GND</td><td>straight in the Uno header (D13, GND)</td></tr>
       <tr><td><b>C1</b> 1000 µF across +5V8 / GND</td><td>across the power rails at row 23</td></tr>
@@ -56,9 +56,9 @@
     <h3 style="margin:0 0 6px">How to read it</h3>
     <ul>
       <li><b>Your board</b>: a half-size 400-point breadboard (82.5 × 54.6 mm, about the size of the Uno), drawn turned sideways: rows 1–30 run left → right.</li>
-      <li><b>Bottom rails</b> (the a side, facing the Uno and the buck): <b>+ 5.8 V</b> (buck OUT+) and <b>− GND</b>. Every hole along a rail is connected. The top rails are spare.</li>
+      <li><b>Bottom rails</b> (the a side, facing the Uno and the buck): <b>+ 5.8 V</b> (buck OUT+) and <b>− GND</b>. Every hole along a rail is connected. The other rail pair is snapped off. Each servo's orange goes into column a of its row (3, 5, 7, 9) and a short jumper from column b takes it to the Uno.</li>
       <li>In the middle, each <b>half-row</b> of 5 holes (a–e or f–j) is one connection; the gap separates the halves.</li>
-      <li>Servo plugs are female: a male-to-male jumper in each socket. Red → + rail, brown → − rail, orange → straight to its Uno pin (left margin).</li>
+      <li>Servo plugs are female: a male-to-male jumper in each socket. Red → + rail, brown → − rail, orange → column a of its row; a short jumper from column b to the Uno pin.</li>
       <li>START straddles the gap (rows 16–18): the only part in the middle. The LED + 220 Ω plug straight into the Uno (D13 + GND).</li>
     </ul>
   </div>
@@ -70,7 +70,7 @@
 <script src="design_data.js"></script>
 <script>
 const C = { o: "#f39200", r: "#d42020", b: "#6b3e1f", k: "#222", g: "#1f9d55", y: "#e3c400" };
-// drawn like the photo turned sideways: rows 1-30 left → right, right-hand rails (+ 5.8 V / − GND) on top, columns j..f, gap, e..a, spare rails at the bottom
+// drawn like the photo turned sideways: rows 1-30 left → right, columns j..f, gap, e..a, then the ONE rail pair (+ 5.8 V / − GND) at the bottom (the other pair is snapped off)
 const P = 20, X0 = 230, Y = { "-": 70, "+": 88, j: 120, i: 138, h: 156, g: 174, f: 192, e: 228, d: 246, c: 264, b: 282, a: 300, "L+": 332, "L-": 350 };
 const hole = h => {
   const m = h.match(/^(L?[+-])(\d+)$/);
@@ -85,12 +85,11 @@ const OFF = {
 };
 const pos = n => OFF[n] || hole(n);
 const W = P * 29;
-let s = `<rect x="${X0 - 18}" y="52" width="${W + 36}" height="316" rx="6" fill="#f4f4f0" stroke="#bbb"/>
+let s = `<rect x="${X0 - 18}" y="104" width="${W + 36}" height="264" rx="6" fill="#f4f4f0" stroke="#bbb"/>
   <rect x="${X0 - 18}" y="${(Y.f + Y.e) / 2 - 7}" width="${W + 36}" height="14" fill="#e2e2da"/>`;
-for (const [k, c, dy] of [["-", "#2050d0", -8], ["+", "#d42020", 8], ["L+", "#d42020", -8], ["L-", "#2050d0", 8]]) s += `<line x1="${X0 - 10}" y1="${Y[k] + dy}" x2="${X0 + W + 10}" y2="${Y[k] + dy}" stroke="${c}" stroke-width="2"/>`;
-s += `<text x="${X0 + W + 24}" y="${Y["L+"] + 4}" font-size="13" fill="#d42020" font-weight="700">+ 5.8 V</text><text x="${X0 + W + 24}" y="${Y["L-"] + 4}" font-size="13" fill="#2050d0" font-weight="700">− GND</text>
-  <text x="${X0 + W + 24}" y="${Y["+"] + 2}" font-size="11" fill="#888">spare rails</text>`;
-for (const k of ["+", "-", "L+", "L-"]) for (let i = 1; i <= BB.railN; i++) { const [x, y] = hole(k + i); s += `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="#444" rx="1"/>`; }
+for (const [k, c, dy] of [["L+", "#d42020", -8], ["L-", "#2050d0", 8]]) s += `<line x1="${X0 - 10}" y1="${Y[k] + dy}" x2="${X0 + W + 10}" y2="${Y[k] + dy}" stroke="${c}" stroke-width="2"/>`;
+s += `<text x="${X0 + W + 24}" y="${Y["L+"] + 4}" font-size="13" fill="#d42020" font-weight="700">+ 5.8 V</text><text x="${X0 + W + 24}" y="${Y["L-"] + 4}" font-size="13" fill="#2050d0" font-weight="700">− GND</text>`;
+for (const k of Object.keys(BB.rails)) for (let i = 1; i <= BB.railN; i++) { const [x, y] = hole(k + i); s += `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="#444" rx="1"/>`; }
 for (let r = 1; r <= BB.rowsN; r++) { const [x] = hole("a" + r); if (r === 1 || r % 5 === 0) s += `<text x="${x}" y="${Y.j - 12}" font-size="10" text-anchor="middle" fill="#888">${r}</text>`;
   for (const c of BB.cols) { const [, y] = hole(c + r); s += `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="#444" rx="1"/>`; } }
 for (const c of BB.cols) s += `<text x="${X0 - 26}" y="${Y[c] + 4}" font-size="11" fill="#888">${c}</text>`;

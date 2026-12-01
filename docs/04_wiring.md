@@ -85,10 +85,10 @@ servo jumps at a time. All four at once would pull 4.8 A, over the 12 V adapter'
 | XL4015 OUT+ / OUT− | servo rail + / GND, and the MG996R's red / brown | red / black | 5.8 V. MG996R power on the terminals, not the breadboard |
 | 1000 µF capacitor | across the servo rail, stripe (−) to GND | — | Optional while testing; fit before the final runs |
 | GND rail | Uno GND | black | **common ground: required** (the servo signals need it) |
-| Turntable servo MG996R | signal → **D9** (+ / − at the buck terminals) | orange | One extension lead is cut to split its power from its signal |
-| Lift servo MG90S | signal → **D10** | orange | 300 mm extension lead |
-| Wrist servo MG90S | signal → **D6** | orange | 300 mm lead. Code widens its pulse range to 500–2500 µs to reach 180° |
-| Gripper servo SG90 | signal → **D5** | orange | 500 mm extension lead (or a taped jumper chain, see 11_bom) |
+| Turntable servo MG996R | signal → breadboard **a9**, jumper **b9 → D9** (+ / − at the buck terminals) | orange | One extension lead is cut to split its power from its signal |
+| Lift servo MG90S | signal → breadboard **a3**, jumper **b3 → D10** (+ L+3, − L−3) | orange | 300 mm extension lead |
+| Wrist servo MG90S | signal → breadboard **a5**, jumper **b5 → D6** (+ L+5, − L−5) | orange | 300 mm lead. Code widens its pulse range to 500–2500 µs to reach 180° |
+| Gripper servo SG90 | signal → breadboard **a7**, jumper **b7 → D5** (+ L+7, − L−7) | orange | 500 mm extension lead (or a taped jumper chain, see 11_bom) |
 | START button (12 mm) | **D4** → button → GND | green / black | `INPUT_PULLUP`, debounced in code |
 | Status LED | **D13** → 220 Ω → LED → GND | yellow / black | off = idle, blinking = moving, on = done |
 
@@ -103,17 +103,21 @@ battery, and stray IR could start it. A timer start couldn't be controlled at th
 ### Cable labels and tray (repairable, easy to maintain)
 
 The breadboard, buck converter, 9 V battery and Uno are **taped** to the tray (removable tape, no glue), so any of
-them lifts off and swaps. Each servo cable carries a **tape flag** at the breadboard end, and its orange signal
-jumper a small band with the same letter at the Uno end (the signal jumpers go straight to the Uno, so they can
-take a long way round). A **service card** with this table is taped next to the breadboard.
-Printable card + real-size flags: `viewer/labels.html`.
+them lifts off and swaps. The breadboard keeps **one rail pair** (the far pair is snapped off): the pair on the Uno /
+buck side, **− on the outer edge**, + inside it. Every servo plug ends on the board: red → + rail, brown → − rail,
+orange → column a of its own row; a **short jumper from column b** takes each signal to the Uno, the 4 side by side in
+pin order. Electrically the same as going straight to the Uno (the signal draws < 1 mA: 2 more contacts drop < 0.05 mV),
+but neater: a servo swaps at the board only and a moving cable never pulls on the Uno header.
+Each servo cable carries a **tape flag** at the board end and each short signal jumper a band with the same letter.
+A **service card** with this table is taped next to the breadboard. Printable card + real-size flags: `viewer/labels.html`.
 
 | Tag | Servo | Signal (orange) | + (red) | − (brown) |
 |---|---|---|---|---|
-| **T** | Turntable MG996R | Uno **D9** | buck OUT+ | buck OUT− |
-| **L** | Lift MG90S | Uno **D10** | rail L+3 | rail L−3 |
-| **W** | Wrist MG90S | Uno **D6** | rail L+5 | rail L−5 |
-| **G** | Gripper SG90 | Uno **D5** | rail L+7 | rail L−7 |
+| **L** | Lift MG90S | a3, b3 → Uno **D10** | rail L+3 | rail L−3 |
+| **W** | Wrist MG90S | a5, b5 → Uno **D6** | rail L+5 | rail L−5 |
+| **G** | Gripper SG90 | a7, b7 → Uno **D5** | rail L+7 | rail L−7 |
+| **T** | Turntable MG996R | a9, b9 → Uno **D9** | buck OUT+ | buck OUT− |
 
+START button: straddles the gap at rows 16–18, a16 → D4, a18 → L−15. Capacitor L+23 / L−23. L−25 → Uno GND.
 Bundle each servo's three wires loosely with tape; leave the loops at the turntable and spine free for the 90°
 turn and the lift.

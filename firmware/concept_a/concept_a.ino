@@ -1,6 +1,7 @@
 // ME 2331 Project 2 - Concept A: claw + wrist flip + turntable (4 servos)
 //
-// One move at a time: grip -> lift -> turn 90 -> flip -> lower -> release -> open.
+// One move at a time: grip -> lift -> turn 90 -> flip -> lower -> release -> raise -> open.
+// (Open fully only once raised: opening to GRIP_OPEN while flipped at the bottom hits the base, CAD check.)
 // Every move eases in and out (slow - fast - slow) so the light can doesn't shake loose.
 // Single file, only the built-in Servo library: pastes straight into Tinkercad or Wokwi.
 //
@@ -10,7 +11,7 @@
 // Real robot: Uno on its own 9 V battery; 12 V adapter -> XL4015 buck at 5.8 V -> servos only (docs/04_wiring.md, EE/).
 //
 // Button: press to run. After DONE, take the can away, then press again to go home:
-// close the gripper -> wrist upright -> lift down -> turn back -> open.
+// close the gripper -> wrist upright (still raised) -> lift down -> turn back -> open.
 // (Going home with the can still there would knock it over: the open arms are on both sides.)
 //
 // Laptop control (USB, 9600 baud, one command per line; viewer/control_panel.html does this for you):
@@ -71,15 +72,16 @@ Step RUN[] = {
   {"FLIP",    {TURN_TARGET, LIFT_UP,   WRIST_FLIP, GRIP_CLOSED}, T_FLIP},
   {"LOWER",   {TURN_TARGET, LIFT_DOWN, WRIST_FLIP, GRIP_CLOSED}, T_LIFT},
   {"RELEASE", {TURN_TARGET, LIFT_DOWN, WRIST_FLIP, GRIP_RELEASE}, T_RELEASE},
-  {"OPEN",    {TURN_TARGET, LIFT_DOWN, WRIST_FLIP, GRIP_OPEN},    T_GRIP},
+  {"RAISE",   {TURN_TARGET, LIFT_UP,   WRIST_FLIP, GRIP_RELEASE}, T_LIFT},
+  {"OPEN",    {TURN_TARGET, LIFT_UP,   WRIST_FLIP, GRIP_OPEN},    T_GRIP},
 };
 const int RUN_STEPS = sizeof(RUN) / sizeof(RUN[0]);
 
-// Going home (only after the can is removed): close the arms first (open arms would hit the table while
-// un-flipping) and keep them closed, straighten the wrist, lift down, turn back, then open for the next can.
+// Going home (only after the can is removed): close the arms first (open arms would hit the base while
+// un-flipping) and keep them closed, straighten the wrist while still raised, lift down, turn back, then open.
 Step HOMING[] = {
-  {"H-CLOSE", {TURN_TARGET, LIFT_DOWN, WRIST_FLIP, GRIP_CLOSED},  T_GRIP},
-  {"H-WRIST", {TURN_TARGET, LIFT_DOWN, WRIST_UP,   GRIP_CLOSED},  T_FLIP},
+  {"H-CLOSE", {TURN_TARGET, LIFT_UP,   WRIST_FLIP, GRIP_CLOSED},  T_GRIP},
+  {"H-WRIST", {TURN_TARGET, LIFT_UP,   WRIST_UP,   GRIP_CLOSED},  T_FLIP},
   {"H-LOWER", {TURN_TARGET, LIFT_DOWN, WRIST_UP,   GRIP_CLOSED},  T_LIFT},
   {"H-TURN",  {TURN_START,  LIFT_DOWN, WRIST_UP,   GRIP_CLOSED},  T_TURN},
   {"H-OPEN",  {TURN_START,  LIFT_DOWN, WRIST_UP,   GRIP_OPEN},    T_GRIP},

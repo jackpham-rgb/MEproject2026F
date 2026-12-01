@@ -60,7 +60,7 @@ nav a{display:inline-block;margin:0 6px 6px 0}
     <h2>Wiring</h2>
     <table>
       <tr><th>Cable</th><th>Route</th></tr>
-      <tr><td colspan="2" style="font-size:12.5px;color:var(--muted)">Servo plugs are female: a male-to-male jumper in each socket. Red → + rail, brown → − rail, orange → straight to the Uno pin. 13 jumpers in all.</td></tr>
+      <tr><td colspan="2" style="font-size:12.5px;color:var(--muted)">Servo plugs are female: a male-to-male jumper in each socket. Red → + rail, brown → − rail, orange → column a of its row (3 L, 5 W, 7 G, 9 T); a short jumper from column b goes to the Uno. One rail pair (the other snapped off). 17 jumpers in all.</td></tr>
       <tr><td>Lift MG90S → <b>D10</b></td><td>inside the spine → <b>spine cable window</b> → down the back → <b>turret-plate notch</b> → <b>base hole</b> → inside the base → <b>front exit</b> → tray</td></tr>
       <tr><td>Wrist MG90S → <b>D6</b></td><td>carriage → loop to the spine side → same path from the window down</td></tr>
       <tr><td>Gripper SG90 → <b>D5</b></td><td>loop over the wrist → carriage → loop → same path</td></tr>
@@ -144,20 +144,20 @@ const mat = (c, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ co
 const boxM = (w, d, h, c, x, y, z, part, g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), mat(c)); m.position.set(x, y, z + h / 2); return addPart(m, part, g); };
 // uncut rods: ~10 cm above the cap
 for (const sx of [-1, 1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 104, 24), mat(0xc9ced4, { metalness: .25, roughness: .35 })); c.rotation.x = Math.PI / 2; c.position.set(sx * 17, 12, 219); addPart(c, sx < 0 ? "rod_L" : "rod_R", "turret"); }
-// breadboard: half-size 400-point (82.5 x 54.6 mm) with + / − rails both sides, every part in its hole (layout in design_data.js)
+// breadboard: half-size 400-point with ONE rail pair (the far pair snapped off), every part in its hole (layout in design_data.js)
 const BBZ = BB.z, H = h => new THREE.Vector3(...bbHole(h));
 { const [x0, x1, y0, y1] = BB.outline; boxM(x1 - x0, y1 - y0, 8.5, 0xf4f4f0, (x0 + x1) / 2, (y0 + y1) / 2, 4.1, "mini_breadboard");
   const holes = []; for (const c of BB.cols) for (let r = 1; r <= BB.rowsN; r++) holes.push(H(c + r));
-  for (const k of ["+", "-", "L+", "L-"]) for (let i = 1; i <= BB.railN; i++) holes.push(H(k + i));
+  for (const k of Object.keys(BB.rails)) for (let i = 1; i <= BB.railN; i++) holes.push(H(k + i));
   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.2), mat(0x333333), holes.length), m4 = new THREE.Matrix4();
   holes.forEach((v, i) => im.setMatrixAt(i, m4.makeTranslation(v.x, v.y, BBZ + 0.05))); addPart(im, "mini_breadboard");
-  for (const [k, c, dx] of [["+", 0xd42020, -1.3], ["-", 0x2050d0, 1.3], ["L+", 0xd42020, 1.3], ["L-", 0x2050d0, -1.3]]) {
+  for (const [k, c, dx] of [["L+", 0xd42020, 1.3], ["L-", 0x2050d0, -1.3]]) {
     const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, 76, 0.15), mat(c)); l.position.set(BB.cx + BB.rails[k] + dx, (y0 + y1) / 2, BBZ + 0.1); addPart(l, "mini_breadboard"); }
   const gap = new THREE.Mesh(new THREE.BoxGeometry(2.4, 78, 0.3), mat(0xcfcfc8)); gap.position.set(BB.cx, (y0 + y1) / 2, BBZ + 0.05); addPart(gap, "mini_breadboard"); }
 const mid = (...hs) => hs.map(H).reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / hs.length);
 { const c = mid("e16", "f16", "e18", "f18"); boxM(6.5, 6.5, 3.5, 0x2b2b2b, c.x, c.y, BBZ, "button");
   const k = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 2.5, 20), mat(0xd42020)); k.rotation.x = Math.PI / 2; k.position.set(c.x, c.y, BBZ + 4.7); addPart(k, "button"); }
-{ const c = mid("+23", "-23"); const cp = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 16, 24), mat(0x1c2c6c)); cp.rotation.x = Math.PI / 2; cp.position.set(c.x, c.y, BBZ + 8); addPart(cp, "capacitor_1000uF"); }
+{ const c = mid("L+23", "L-23"); const cp = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 16, 24), mat(0x1c2c6c)); cp.rotation.x = Math.PI / 2; cp.position.set(c.x, c.y, BBZ + 8); addPart(cp, "capacitor_1000uF"); }
 // ---------------- Arduino Uno R3, real dimensions (68.6 x 53.3 mm, origin = lower-left with USB/jack on the left edge)
 const UO = [-72, -163], UZ = 10, UT = 1.6;                   // tray pegs put the board bottom at z 10
 const U = (x, y) => [UO[0] + x, UO[1] + y];
@@ -259,13 +259,13 @@ const servoLead = (name, pts, ends) => ["o", "r", "b"].map((c, i) => {
   return { name, col: c, r: 0.75, pts: p.concat([{ g: "fixed", p: over }, { g: "fixed", p: end.clone().setZ(end.z + 7) }, { g: "fixed", p: end }]) };
 });
 const BUCK = { "OUT+": [8.8, -110.5, 27], "OUT−": [8.8, -105.5, 27], "IN+": [8.8, -156.5, 27], "IN−": [8.8, -151.5, 27] };
-const lead = (n, pin) => ({ o: `Uno ${pin}`, r: `L+${n}`, b: `L-${n}` });
+const lead = n => ({ o: `a${n}`, r: `L+${n}`, b: `L-${n}` });   // signal into column a of its row; a short jumper b → Uno (BB.wires)
 const CABLES = [
-  ...servoLead("lift", [A("turret", 14, -12, 126), A("turret", 7, -13, 116), A("turret", 2, -16, 106), A("turret", 0, -22, 100), ...DOWN(0), A("fixed", 2, -86, 20)], lead(3, "D10")),
-  ...servoLead("wrist", [A("lift", 6, 34, 42), A("lift", 16, 24, 48), A("lift", 29, 12, 66), A("lift", 31, 0, 84), ...SIDE(1), ...DOWN(5), A("fixed", 5, -86, 20)], lead(5, "D6")),
+  ...servoLead("lift", [A("turret", 14, -12, 126), A("turret", 7, -13, 116), A("turret", 2, -16, 106), A("turret", 0, -22, 100), ...DOWN(0), A("fixed", 2, -86, 20)], lead(3)),
+  ...servoLead("wrist", [A("lift", 6, 34, 42), A("lift", 16, 24, 48), A("lift", 29, 12, 66), A("lift", 31, 0, 84), ...SIDE(1), ...DOWN(5), A("fixed", 5, -86, 20)], lead(5)),
   ...servoLead("grip", [A("wrist", -28, 82, 104), A("wrist", -16, 72, 98), A("wrist", -6, 64, 82), A("lift", -12, 54, 84), A("lift", -29, 32, 92), A("lift", -31, 10, 98),
-    ...SIDE(-1), ...DOWN(-5), A("fixed", -1, -86, 20)], lead(7, "D5")),
-  ...servoLead("turn", [A("fixed", 0, -30, 28), A("fixed", 6, -50, 18), A("fixed", 10, -70, 14), A("fixed", 10, -80, 15), A("fixed", 8, -86, 20)], { o: "Uno D9", r: BUCK["OUT+"], b: BUCK["OUT−"] }),
+    ...SIDE(-1), ...DOWN(-5), A("fixed", -1, -86, 20)], lead(7)),
+  ...servoLead("turn", [A("fixed", 0, -30, 28), A("fixed", 6, -50, 18), A("fixed", 10, -70, 14), A("fixed", 10, -80, 15), A("fixed", 8, -86, 20)], { o: "a9", r: BUCK["OUT+"], b: BUCK["OUT−"] }),
   // breadboard → Uno jumpers and the buck → rail feeds, straight from the layout table
   ...BB.wires.filter(w => !/ (red|brown|orange)$/.test(w[1])).map(([net, from, to, c]) => {
     const P = x => x.startsWith("Uno ") ? unoPin(x.slice(4)) : x.startsWith("buck ") ? new THREE.Vector3(...BUCK[x.slice(5)]) : holeP(x);
@@ -291,15 +291,21 @@ function updateCables(T) {
   TIES.forEach((a, i) => { tieMeshes[i].position.copy(a.p.clone().applyMatrix4(T[a.g] || T.fixed)); tieMeshes[i].quaternion.setFromRotationMatrix(T[a.g] || T.fixed); tieMeshes[i].rotateX(Math.PI / 2); });
 }
 
+// the calibrated servo numbers (firmware/concept_a/concept_a.ino) for a model pose: turn, lift, wrist, grip
+const FW = { ts: 180, tt: 87, ld: 139, lu: 52, wu: 7, wf: 180, go: 20, gc: 100, gr: 60 };
+const fw = q => { const H = MO.sequence.reduce((m, x) => Math.max(m, x.h), 0) || 1, a = q.alpha;
+  const g = a >= 25 ? FW.go + (75 - a) / 50 * (FW.gr - FW.go) : FW.gr + (25 - a) / 25 * (FW.gc - FW.gr);
+  return `turn ${Math.round(FW.ts + q.psi / -90 * (FW.tt - FW.ts))} · lift ${Math.round(FW.ld + q.h / H * (FW.lu - FW.ld))} · wrist ${Math.round(FW.wu + q.phi / 180 * (FW.wf - FW.wu))} · grip ${Math.round(g)}`; };
 // ---------------- sequence
 const SEQ = MO.sequence;
-const DUR = { HOME: 0.6, GRIP: 0.8, LIFT: 1.0, FLIP: 1.5, TURN: 2.5, LOWER: 1.0, RELEASE: 0.6, "H-LIFT": 1.0, "H-CLOSE": 0.8, "H-WRIST": 1.5, "H-TURN": 2.5, "H-LOWER": 1.0, "H-OPEN": 0.8 };
-const PAUSE = { HOME: 1.0, RELEASE: 1.6, "H-OPEN": 1.0 };
+const DUR = { HOME: 0.6, GRIP: 0.8, LIFT: 1.0, FLIP: 1.5, TURN: 2.5, LOWER: 1.0, RELEASE: 0.6, RAISE: 1.0, OPEN: 0.8, "H-LIFT": 1.0, "H-CLOSE": 0.8, "H-WRIST": 1.5, "H-TURN": 2.5, "H-LOWER": 1.0, "H-OPEN": 0.8 };
+const PAUSE = { HOME: 1.0, OPEN: 1.6, "H-OPEN": 1.0 };
 const PHASE = { HOME: ["Home", "Waiting for START: lift down, claw open"], GRIP: ["Grip", "Fingers close on the can"], LIFT: ["Lift", "Carriage slides up the rods (~10 mm)"],
-  FLIP: ["Flip", "Wrist turns the can upside down"], TURN: ["Turn", "Turntable swings ~90° to the target"], LOWER: ["Lower", "Carriage slides down: the can is set down"],
-  RELEASE: ["Release", "Fingers open part way: the can stands inverted"], "H-LIFT": ["Button again: going home", "Lift"], "H-CLOSE": ["Going home", "Claw closes"],
+  TURN: ["Turn", "Turntable swings ~90° to the target, can upright"], FLIP: ["Flip", "Wrist turns the can upside down over the target"], LOWER: ["Lower", "Carriage slides down: the can is set down"],
+  RELEASE: ["Release", "Fingers open part way: the can stands inverted"], RAISE: ["Raise", "Carriage lifts clear of the can"], OPEN: ["Open", "Claw opens fully, clear of the base"],
+  "H-LIFT": ["Button again: going home", "Lift"], "H-CLOSE": ["Button again: going home", "Claw closes"],
   "H-WRIST": ["Going home", "Wrist back"], "H-TURN": ["Going home", "Turntable back"], "H-LOWER": ["Going home", "Lower"], "H-OPEN": ["Ready", "Claw open"] };
-$("seqList").innerHTML = ["GRIP", "LIFT", "FLIP", "TURN", "LOWER", "RELEASE"].map(k => `<li><b>${PHASE[k][0]}</b>: ${PHASE[k][1]}</li>`).join("") + "<li><b>Press again</b>: home (with the can removed)</li>";
+$("seqList").innerHTML = ["GRIP", "LIFT", "TURN", "FLIP", "LOWER", "RELEASE", "RAISE", "OPEN"].map(k => `<li><b>${PHASE[k][0]}</b>: ${PHASE[k][1]}</li>`).join("") + "<li><b>Press again</b>: home (with the can removed)</li>";
 const cnt = {}; SEQ.forEach(q => cnt[q.label] = (cnt[q.label] || 0) + 1);
 const times = [], canM = []; let t = 0, gripW = null, Tc = new THREE.Matrix4();
 SEQ.forEach((q, i) => {
@@ -352,7 +358,7 @@ function frame(now) {
     let i = 0; while (i < times.length - 1 && times[i + 1] <= tt) i++;
     const q = SEQ[i]; pose(q, canM[i], !q.label.startsWith("H-"));
     const ph = PHASE[q.label] || [q.label, ""];
-    $("phTitle").textContent = ph[0]; $("phJoints").textContent = `${ph[1]} · turret ${q.turn.toFixed(0)} · lift ${q.lift.toFixed(0)} · wrist ${q.wrist.toFixed(0)} · grip ${q.grip.toFixed(0)}`;
+    $("phTitle").textContent = ph[0]; $("phJoints").textContent = `${ph[1]} · ${fw(q)}`;
   }
   controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
 }
