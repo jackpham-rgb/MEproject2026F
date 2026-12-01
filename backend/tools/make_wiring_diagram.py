@@ -42,29 +42,18 @@ def pin(x, y, label, below=True):
 RED, BLK, ORG, GRN, BLU, YEL, PUR, CYN = "#d7261e", "#1b1b1b", "#f08a00", "#1f9d55", "#2f6fdb", "#e2b100", "#8e44ad", "#16a6b6"
 
 # ---------------- title ----------------
-text(30, 42, "ME 2331 Project 2 · Concept A wiring", 26, weight="700")
-text(30, 68, "Arduino Uno + 4 servos. Uno on its own 9 V battery; 12 V adapter → XL4015 buck at 5.8 V → servos only. All grounds are joined.", 15, "#4a5563")
+text(30, 42, "Can flipping robot arm · wiring", 26, weight="700")
+text(30, 68, "Arduino Uno + 4 servos. Uno on its own 9 V battery; LIZVOR adapter at 5.8 V → servos only. All grounds are joined.", 15, "#4a5563")
 
-# ---------------- DC jack + buck ----------------
-rect(40, 120, 150, 90, "#e9edf2")
-text(115, 150, "DC jack", 16, anchor="middle", weight="700")
-text(115, 172, "12 V, 2 A", 13, "#4a5563", "middle")
-text(115, 192, "wall adapter", 13, "#4a5563", "middle")
-jack_p, jack_n = (190, 140), (190, 190)
-dot(*jack_p, RED); dot(*jack_n, BLK)
-
-rect(270, 110, 190, 120, "#2b5d8a", "#1b3a57")
-text(365, 140, "XL4015 buck", 16, "#ffffff", "middle", "700")
-text(365, 162, "5 A · set to 5.8 V", 13, "#d6e4f2", "middle")
-text(365, 182, "(set with a meter before", 12, "#d6e4f2", "middle")
-text(365, 198, "connecting servos)", 12, "#d6e4f2", "middle")
-bin_p, bin_n, bout_p, bout_n = (270, 140), (270, 200), (460, 140), (460, 200)
-for p_, c in ((bin_p, RED), (bin_n, BLK), (bout_p, RED), (bout_n, BLK)):
+# ---------------- servo supply: LIZVOR adjustable adapter set to 5.8 V, terminal-block tip (no buck) ----------------
+rect(40, 110, 420, 120, "#2b5d8a", "#1b3a57")
+text(250, 142, "LIZVOR adapter, set to 5.8 V (2 A)", 16, "#ffffff", "middle", "700")
+text(250, 164, "set and check with a meter before connecting servos;", 12, "#d6e4f2", "middle")
+text(250, 180, "tape the knob · terminal-block tip: + / −", 12, "#d6e4f2", "middle")
+bout_p, bout_n = (460, 140), (460, 200)
+for p_, c in ((bout_p, RED), (bout_n, BLK)):
     dot(*p_, c)
-text(278, 132, "IN+", 11, "#ffffff"); text(278, 218, "IN−", 11, "#ffffff")
-text(452, 132, "OUT+", 11, "#ffffff", "end"); text(452, 218, "OUT−", 11, "#ffffff", "end")
-wire([jack_p, (230, 140), bin_p], RED)
-wire([jack_n, (230, 190), (230, 200), bin_n], BLK)
+text(452, 132, "+", 13, "#ffffff", "end"); text(452, 218, "−", 13, "#ffffff", "end")
 
 # ---------------- servo power rails (mini breadboard) ----------------
 rx0, rx1 = 520, 1440
@@ -97,10 +86,10 @@ for name, model, d, x in servos:
     sx_b, sx_r, sx_o = x - 30, x, x + 30
     for xx, c in ((sx_b, "#6b3b16"), (sx_r, RED), (sx_o, ORG)):
         wire([(xx, 200), (xx, 236)], c, 4)
-    if name == "Turntable":      # MG996R power straight to the buck OUT terminals, not through the breadboard
+    if name == "Turntable":      # MG996R power straight to the adapter's terminal block, not through the breadboard
         wire([(sx_b, 200), (sx_b, 226), (480, 226)], BLK, 4); dot(480, 226, BLK, 5)
         wire([(sx_r, 200), (sx_r, 244), (490, 244)], RED, 4); dot(490, 244, RED, 5)
-        text(270, 292, "MG996R + / − go straight to the buck", 12, "#4a5563"); text(270, 308, "OUT terminals, not the breadboard", 12, "#4a5563")
+        text(270, 292, "MG996R + / − go straight to the adapter", 12, "#4a5563"); text(270, 308, "terminal block, not the breadboard", 12, "#4a5563")
     else:
         wire([(sx_b, 236), (sx_b, 302)], BLK, 4); dot(sx_b, 302, BLK, 4)
         wire([(sx_r, 236), (sx_r, 268)], RED, 4); dot(sx_r, 268, RED, 4)

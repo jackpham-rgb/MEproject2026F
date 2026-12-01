@@ -11,29 +11,29 @@ Diagram: `docs/wiring/wiring_diagram.png`. Have the multimeter ready.
 
 | # | Do | Check | Expected |
 |---|---|---|---|
-| 1 | LIZVOR adapter, nothing connected, plain 5.5 × 2.1 mm tip | Display + meter on the tip (centre = +) | **12.0 V**, centre positive. Tape the knob |
-| 2 | Adapter → terminal-block tip → buck **IN+ / IN−** | Buck display / meter on **OUT+ / OUT−** | Turn the buck pot (many turns) to **5.8 V**. Dot of nail polish on the pot |
-| 3 | Buck OUT → breadboard **+ / −** rails. 1000 µF capacitor across the rails | Stripe on the capacitor = **−** rail | Rail reads 5.8 V |
+| 1 | LIZVOR adapter, nothing connected, plain 5.5 × 2.1 mm tip | Display + meter on the tip (centre = +) | **5.8 V**, centre positive. Tape the knob |
+| 2 | Adapter → terminal-block tip (no buck) | Meter on the terminal block **+ / −** | 5.8 V, + where you expect it |
+| 3 | Terminal block → breadboard rail **L+24 / L−24**. 1000 µF capacitor: long leg L+23, short (stripe) leg L−23 | Stripe on the capacitor = **−** rail | Rail reads 5.8 V |
 | 4 | Unplug. Uno on **USB only**, upload `bench_test` | Uno LED | Blinks 3× |
 | 5 | **9 V battery** → Uno barrel jack (snap clip with a 5.5 × 2.1 mm plug). Meter on the battery first | Unplug USB, plug the battery | Battery ≥ 8.5 V (fresh ~9.3 V); LED blinks 3× again (running on the battery) |
-| 5b | Uno **GND** → rail **−** (common ground: required) | Meter between Uno GND and the buck OUT− | 0 Ω / beeps |
+| 5b | Uno **GND** → rail **−** (common ground: required) | Meter between Uno GND and the rail − | 0 Ω / beeps |
 | 6 | START button: D4 ↔ GND. LED: D13 → 220 Ω → LED → GND | Press START | LED lights while pressed |
 
 **Never** connect the rail (5.8 V) to the Uno's 5V pin. The Uno gets its power only from the 9 V battery
-(jack or VIN); the 12 V adapter feeds only the buck. The 1000 µF capacitor is optional while testing:
+(jack or VIN); the LIZVOR adapter (5.8 V) feeds only the servos. The 1000 µF capacitor is optional while testing:
 skip row 3 if you don't have one yet, and fit it before the final runs.
 
 ## 2. One servo at a time
 
 Plug only the servo for the next test. Brown = GND (rail −), red = + (rail +), orange = signal (pin).
-The MG996R's + / − go to the **buck OUT terminals** (cut extension), its signal to D9.
+The MG996R's + / − go to the **adapter's terminal block** (cut extension), its signal to row 9 → D9.
 
 | Test | Servo | Plug signal to | Press START, expect |
 |---|---|---|---|
 | 1 | SG90 gripper | D5 | Goes to 20°, wiggles ±10°, back |
 | 2 | MG90S wrist | D6 | 0°, wiggle to 20°, then **a full half-turn 0 → 180 → 0**: mark the horn and check it really reaches 180° |
 | 3 | MG90S lift | D10 | 30°, wiggles ±10° |
-| 4 | MG996R turntable | D9 (+/− on the buck) | 135°, wiggles ±10° |
+| 4 | MG996R turntable | D9 (+/− on the terminal block) | 135°, wiggles ±10° |
 | 5 | All four plugged in | — | All at HOME for 5 s. **Meter on the rail: stays above 5.5 V** |
 
 Each test: smooth, no buzzing, the Uno doesn't reset (no 3× blink in the middle).
@@ -71,7 +71,7 @@ Tested without hardware: the firmware's commands on a simulated Uno (`backend/to
 | One servo works sometimes, then stops responding | Cable / dupont joint (most often), power at its plug, or the servo | **Swap test** (unmounted, horn off): plug that servo into a good servo's cable, and a good servo into its cable. Problem follows the servo → servo; stays with the cable / pin → wiring; both fine → it was a loose joint. Same code drives all four, so code alone is unlikely |
 | Wrist stops short of 180° | That MG90S's range | `servo_setup`: try `WRIST_MIN_US` / `WRIST_MAX_US` 450 / 2550; else swap MG90S (buy a spare) |
 | Rail below 5.5 V in test 5 | Weak adapter / long thin wires / no capacitor | Shorter rail wires; check the adapter is at 12.0 V under load; fit the 1000 µF |
-| Buck gets hot | Pot set too high, short | Unplug, re-check OUT = 5.8 V with nothing connected |
+| Servos buzz / get hot at rest, or jitter | Adapter knob moved, rail sagging | Unplug, re-check the adapter = 5.8 V with nothing connected; tape the knob |
 
 ## 4. Then the wiring dry run (decides what to return)
 

@@ -1,7 +1,7 @@
 // ME 2331 Project 2 - Concept A: CALIBRATE all 4 servos by hand, slowly, then print the numbers for concept_a.ino.
 //
 // Wiring: D9 turntable (MG996R), D10 lift (MG90S), D6 wrist (MG90S), D5 gripper (SG90). Servo power from the
-// LIZVOR at 5.8-6.0 V (or the buck), its minus joined to Arduino GND. Arduino on USB.
+// LIZVOR at 5.8 V (no buck), its minus joined to Arduino GND. Arduino on USB.
 //
 // SAFETY: every servo starts LIMP (no signal) and goes limp again 8 s after the last command (a stalled
 // servo burns in minutes). Moves are slow: 1 degree every 20 ms. "x" makes everything limp at once.

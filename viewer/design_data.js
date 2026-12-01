@@ -8,7 +8,7 @@ const INFO = {
   bearing_6807: { t: "6807 ball bearing (35 × 47 × 7)", what: "Bought", why: "Carries the turret's weight and tipping moment, so the turntable servo only has to turn it.",
     not: "A lazy-Susan bearing is bigger and wobblier; a printed bushing would add friction and play at 127 mm reach.", also: "It's why a single horn screw pattern can drive the turret without breaking the servo." },
   turntable_servo_MG996R: { t: "Turntable servo: MG996R", what: "Metal gears, ~10 kg·cm, signal D9", why: "Turns the whole column ~90° (TURN_START 180 → TURN_TARGET 87). Its torque swings the column's inertia smoothly and holds it against the can's reach.",
-    not: "An MG90S here would be at its limit; a stepper would need a driver board and homing; a DC motor + encoder needs feedback code.", also: "It's powered straight from the buck terminals, not the breadboard: it draws the most current." },
+    not: "An MG90S here would be at its limit; a stepper would need a driver board and homing; a DC motor + encoder needs feedback code.", also: "Its red / brown screw straight into the adapter's terminal block, not the breadboard: it draws the most current." },
   turntable_horn: { t: "MG996R round horn", what: "From the servo bag, screwed to the turret plate's boss", why: "The turret plate has a 9.54 mm boss built in, so the horn sits flat at the right height: no separate spacer, no glue.",
     not: "Printing a spline into the plate: printed teeth this small don't grip." },
   turret_plate: { t: "Turret plate", what: "Printed, D-shaped", why: "Joins everything that turns: hub in the bearing, horn underneath, rods and spine on top.",
@@ -46,16 +46,14 @@ const INFO = {
   can_bumper: { t: "Can bumper", what: "Silicone strip", why: "The can is placed against it, so every grip starts from the same spot." },
   test_can: { t: "The can", what: "12 oz Coke can, empty (122 × 66 mm)", why: "Start upright at the start mark, end upside down at the target ~90° away at ~5 in.",
     also: "New can? The calibration page works out the grip height and lift for any can size." },
-  electronics_tray: { t: "Electronics tray", what: "Printed, slides under the base", why: "Everything electrical in one tray: Arduino, buck, breadboard, battery. Lifts out for fixing, two screws.",
+  electronics_tray: { t: "Electronics tray", what: "Printed, slides under the base", why: "Everything electrical in one tray, taped down: Arduino, breadboard, battery, power terminal block. Lifts out for fixing, two screws.",
     not: "Electronics on top of the base would be inside the arm's sweep." },
-  arduino_uno: { t: "Arduino Uno", what: "Runs concept_a.ino · powered by the 9 V battery on its barrel jack", why: "Required by the assignment (Uno or similar). The Servo library drives 4 servos from any pins. Pins: D9 turntable, D10 lift, D6 wrist, D5 gripper (servo signals plugged straight in), D4 button, D13 LED; D0/D1 left free for USB serial.",
+  arduino_uno: { t: "Arduino Uno", what: "Runs concept_a.ino · powered by the 9 V battery on its barrel jack", why: "Required by the assignment (Uno or similar). The Servo library drives 4 servos from any pins. Pins: D9 turntable, D10 lift, D6 wrist, D5 gripper (signals via the breadboard, short jumpers), D4 button, D13 LED; D0/D1 left free for USB serial.",
     not: "A servo driver board (PCA9685) isn't needed for 4 servos; an ESP32 adds Wi-Fi nobody asked for.", also: "Calibration numbers are pasted into the code and flashed once: then it runs on the button alone." },
-  buck_XL4015: { t: "Buck converter (XL4015)", what: "12 V in → 5.8 V out, 5 A · stands on its edge next to the power rails", why: "Steady 5.8 V for the servos even when they stall (SPICE: servos stay ≥ 5.5 V).",
-    not: "A 5 V 4 A adapter direct scored 6/9 vs 7/9; AA packs and 9 V batteries sag under servo current. The LIZVOR set to 5.8 V works for testing, the buck is safer for the demo." },
-  mini_breadboard: { t: "Breadboard + power rails", what: "Half-size 400-point (82.5 × 54.6 mm): rows 1–30, columns a–j, + / − rails on both sides", why: "Power only: + rail = 5.8 V, − rail = GND; each servo's red / brown jumper goes in the rails, the capacitor across them, and the START button is the one part in the middle. Signals skip the board and go straight to the Uno. 13 jumpers in all.",
+  mini_breadboard: { t: "Breadboard + power rails", what: "Half-size 400-point: rows 1–30, columns a–j, ONE + / − rail pair (the far pair snapped off)", why: "Every servo plug ends here: red / brown in the rails (+ 5.8 V, − GND), orange in column a of its row, a short jumper from column b to the Uno. The capacitor sits across the rails and the START button straddles the gap. 17 jumpers in all.",
     not: "A panel-mounted button was the first plan: on the breadboard it's one less part. A soldered perfboard is neater but can't be changed while calibrating.", also: "The MG996R's power skips the breadboard (2.5 A stall > ~1 A per contact): only its orange signal comes here." },
-  capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail: long leg (+) in L+23, short striped leg (−) in L−23", why: "A local reservoir: servo start-up spikes last milliseconds, faster than the buck reacts, so the capacitor supplies them and the rail doesn't dip and twitch the other servos.", not: "Bigger isn't better here: 1000 µF covers the spikes; a 100 µF would be too small for the MG996R. Optional while testing, fitted for the final runs." },
-  dc_jack: { t: "12 V power jack", what: "On the front panel", why: "Servo power in, to the buck. Unplug it for transport." },
+  capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail: long leg (+) in L+23, short striped leg (−) in L−23", why: "A local reservoir: servo start-up spikes last milliseconds, faster than the adapter reacts, so the capacitor supplies them and the rail doesn't dip and twitch the other servos.", not: "Bigger isn't better here: 1000 µF covers the spikes; a 100 µF would be too small for the MG996R. Optional while testing, fitted for the final runs." },
+  dc_jack: { t: "Servo power in: LIZVOR at 5.8 V", what: "Adapter plug → terminal-block tip at the tray's back corner", why: "The LIZVOR adjustable adapter is set to 5.8 V (meter-checked, knob taped) and feeds the servos directly: its + / − go to the rails (L+24 / L−24) and the MG996R's red / brown screw into the same terminals. Unplug it for transport.", not: "A 12 V adapter + buck converter was the first plan; dropped: the adjustable adapter does the same job with one part less (the assignment sets no power requirement).", also: "Trade-off: 2 A for the servos (normal run ~0.6 A, power-up ~1.5 A); only a blocked turntable (2.5 A stall) would sag the rail." },
   battery: { t: "9 V battery (Arduino only)", what: "With a snap clip + 5.5 × 2.1 mm barrel plug", why: "The Arduino gets its own supply, so a servo stall can never brown it out or reset it mid-run. ~9 h of use.",
     not: "Running the Uno from the servo supply: a stall drops the rail and resets the sequence. USB only: then it can't run away from the laptop.", also: "Grounds are still joined (rail − to Arduino GND): the servo signals need a common reference." },
   button: { t: "START button", what: "12 mm tactile switch on the breadboard, D4 → GND", why: "The assignment allows one start and no other human input: one press runs everything, a second press (can removed) goes home.",
@@ -70,31 +68,27 @@ const INFO = {
 const CIRCUIT_QA = [
  {
   "q": "Why not plug the robot straight into the wall outlet?",
-  "a": "The outlet is 120 V AC; servos need 4.8–6.0 V DC and the Arduino 7–12 V DC on its jack. The 12 V adapter does the dangerous part (isolates mains, rectifies to DC) in a closed, certified box, so nothing on the robot ever carries mains."
+  "a": "The outlet is 120 V AC; servos need 4.8–6.0 V DC and the Arduino 7–12 V DC on its jack. The adapter does the dangerous part (isolates mains, rectifies to DC) in a closed, certified box, so nothing on the robot ever carries mains."
  },
  {
-  "q": "Why a buck converter, not the 12 V straight to the servos?",
-  "a": "12 V would burn the servos (rated 6.0 V max). A buck steps it down efficiently (~90 %): at 2 A it wastes ~1 W. A linear regulator (7805) would burn (12 − 5.8) × 2 A ≈ 12 W as heat and is limited to ~1 A. The buck is adjustable, so it's set to exactly 5.8 V, and it holds that under load (simulated: servos stay ≥ 5.5 V during a stall)."
+  "q": "Why no buck converter?",
+  "a": "The first plan was a fixed 12 V adapter, which would burn the servos (rated 6.0 V max), so a buck stepped it down to 5.8 V. The LIZVOR adapter is adjustable (3.5–24 V, 2 A): set to 5.8 V it feeds the servos directly, one part less, and the assignment sets no power requirement. What a buck would add: ~3.5 A instead of 2 A (only matters if the turntable is blocked, 2.5 A stall) and protection if the knob is bumped, so the knob is taped and checked with the meter. (A linear regulator like a 7805 would have been worse: (12 − 5.8) × 2 A ≈ 12 W of heat, max ~1 A.)"
  },
  {
   "q": "A power source isn't just a voltage: why does current matter too?",
   "a": "Every supply has two limits: the <b>voltage</b> it holds and the <b>current</b> it can deliver before that voltage collapses. The servos need 5–6 V <i>and</i> up to ~1.7 A (one MG996R stalled) plus millisecond start-up spikes. A source with the right voltage but too little current (a 9 V battery, the Arduino's 5 V pin, a weak USB port) sags as soon as the servos pull: they jitter, lose torque, and the Arduino may reset. So pick a supply by both numbers: voltage within the servos' rating, current rating above the worst case with margin (2–3 A here)."
  },
  {
-  "q": "Do we still need the buck if the LIZVOR adapter is adjustable?",
-  "a": "Not strictly. The buck was added when the plan was a fixed 12 V adapter. The LIZVOR (3.5–24 V, 2 A) can be set straight to 5.8 V. Without the buck: fewer parts, but only 2 A for the servos (worst case 1.7 A: tight) and a bumped knob sends the new voltage straight to every servo. With the buck from 12 V: ~3.5 A available (12 V × 2 A at ~85 %) and the buck keeps 5.8 V out even if the adapter knob moves anywhere from ~7 to 24 V. Test for dropping it: LIZVOR at 5.8 V, knob taped, 1000 µF cap on the rail, 5 full runs with a meter on the rail: never below ~5.5 V and no jitter or reset."
- },
- {
-  "q": "Is the buck there to smooth out the adapter's fluctuation?",
-  "a": "Only as a side effect. A buck regulates its output, so slow drift or ripple on its input is removed as long as the input stays ~2 V above the output. But the LIZVOR is already a regulated switching adapter. The fluctuation that actually causes trouble is the millisecond dip when a servo starts or stalls, which is faster than either the buck or the adapter can react: the <b>1000 µF capacitor</b> handles that, so it stays in every version of the circuit."
+  "q": "Wouldn't a buck smooth out the adapter's fluctuation?",
+  "a": "Only a little. A buck regulates its output, so slow drift or ripple on its input is removed as long as the input stays ~2 V above the output. But the LIZVOR is already a regulated switching adapter. The fluctuation that actually causes trouble is the millisecond dip when a servo starts or stalls, which is faster than either the buck or the adapter can react: the <b>1000 µF capacitor</b> handles that, so it stays in every version of the circuit."
  },
  {
   "q": "If we buy a fixed adapter, which one?",
-  "a": "With the buck: <b>12 V DC, 2 A minimum (3 A better)</b>, UL/ETL listed, either with bare 'pigtail' leads (CCTV / LED-strip supplies) or a normal 5.5 × 2.1 mm barrel plug + a $1–3 female barrel-to-screw-terminal adapter (easier to swap). Check polarity and ~12 V with the meter before connecting. Without the buck: a fixed <b>6 V 3 A</b> (or 5 V 3 A) adapter straight to the servo rail: no buck, no knob to bump."
+  "a": "A fixed <b>6 V 3 A</b> (or 5 V 3 A) adapter, UL/ETL listed, straight onto the servo rail like the LIZVOR now: no buck, no knob to bump. Bare 'pigtail' leads, or a normal 5.5 × 2.1 mm barrel plug + a $1–3 female barrel-to-screw-terminal adapter (easier to swap). Check polarity and the voltage with the meter before connecting. A 12 V adapter would need a buck converter again (12 V burns the servos)."
  },
  {
-  "q": "Can a 9 V battery power the servos through the buck?",
-  "a": "No: it has the voltage but not the current. A 9 V (PP3) battery is comfortable at ~0.1 A and gives 0.5–1 A only briefly with big sag; the servos need 1.7 A worst case plus spikes. Under load it drops to 6–7 V, below the ~7.5 V the buck needs to hold 5.8 V, so the rail sags and the servos jitter; it would also be flat in minutes (~500 mAh). Sharing the Uno's 9 V battery is worse: every servo spike would reset the Arduino. Cordless options that work: a USB power bank (5 V 2–3 A, cut cable red + / black − straight to the rail, no buck), 4× AA NiMH (4.8 V, no buck), or 6× AA → buck."
+  "q": "Can a 9 V battery power the servos?",
+  "a": "No: it has the voltage range but not the current. A 9 V (PP3) battery is comfortable at ~0.1 A and gives 0.5–1 A only briefly with big sag; the servos need ~1.5 A at power-up plus spikes. It would also need a buck to bring 9 V down to 5.8 V, and under load it drops to 6–7 V, too low for a buck to hold 5.8 V; and it'd be flat in minutes (~500 mAh). Sharing the Uno's 9 V battery is worse: every servo spike would reset the Arduino. Cordless options that work: a USB power bank (5 V 2–3 A, cut cable red + / black − straight to the rail), or 4× AA NiMH (4.8 V)."
  },
  {
   "q": "Why 5.8 V and not 5.0 or 6.0?",
@@ -118,10 +112,10 @@ const CIRCUIT_QA = [
  },
  {
   "q": "Why the 1000 µF capacitor?",
-  "a": "When a servo starts it pulls a big current spike for milliseconds, faster than the buck can react, and the wires add resistance. The capacitor is a small local reservoir right on the servo rail: it supplies the spike so the rail doesn't dip and make the other servos twitch. Striped leg to −; 16 V+ rating for the 5.8 V rail."
+  "a": "When a servo starts it pulls a big current spike for milliseconds, faster than the adapter can react, and the wires add resistance. The capacitor is a small local reservoir right on the servo rail: it supplies the spike so the rail doesn't dip and make the other servos twitch. Striped leg to −; 16 V+ rating for the 5.8 V rail."
  },
  {
-  "q": "Why does the MG996R go straight to the buck terminals?",
+  "q": "Why does the MG996R go straight to the adapter's terminal block?",
   "a": "It's the biggest load (up to 2.5 A stalled). Breadboard contacts are rated ~1 A and have resistance; that current through them drops voltage and heats the contacts. The small servos (≤ 0.7 A each) are fine on the breadboard rail."
  },
  {
@@ -155,7 +149,7 @@ const ROOMS = [
   ["Motion: turn", ["base", "bearing_6807", "turntable_servo_MG996R", "turntable_horn", "turret_plate"]],
   ["Motion: lift", ["spine", "rod_L", "top_cap_through", "carriage_arm", "LM6UU_L1", "lift_servo_MG90S", "lift_crank", "lift_link"]],
   ["Motion: flip + grip", ["wrist_servo", "wrist_horn", "gripper_frame_v2", "gripper_servo_SG90", "gripper_horn", "finger_L_v2", "finger_R_v2", "axle_R", "can_bumper", "test_can"]],
-  ["Electronics", ["electronics_tray", "arduino_uno", "buck_XL4015", "dc_jack", "battery", "mini_breadboard", "capacitor_1000uF", "button", "led"]],
+  ["Electronics", ["electronics_tray", "arduino_uno", "dc_jack", "battery", "mini_breadboard", "capacitor_1000uF", "button", "led"]],
   ["Wiring", ["cable", "tie"]],
 ];
 
@@ -166,7 +160,7 @@ const ROOMS = [
 const BB = {
   rowsN: 30, cols: "abcdefghij", pitch: 2.54, railN: 25,
   // 3D placement on the tray (mm): long side along y, row 1 nearest the base. ONE rail pair only (the far one is snapped off):
-  // the L rails on the Uno + buck side, − on the outside edge (nearest the arm's centre line), + inside it. Outline x 15.5..59.3
+  // the L rails on the Uno side, − on the outside edge (nearest the arm's centre line), + inside it. Outline x 15.5..59.3
   cx: 42.8, y1: -86.0, z: 12.6, outline: [15.5, 59.3, -164.0, -81.5],
   rails: { "L-": -20.3, "L+": -17.8 },                                // x offset from the centre line
   parts: [
@@ -177,7 +171,7 @@ const BB = {
   // Each servo plug is FEMALE: a male-to-male jumper goes into each of its 3 sockets (red → + rail, brown → − rail,
   // orange → a row next to it); a short jumper takes the signal from that row to the Uno. The LED + 220 Ω plug straight into the Uno.
   wires: [
-    ["5V8", "buck OUT+", "L+1", "r", "short wire from the screw terminal"], ["GND", "buck OUT−", "L-1", "k", "short wire from the screw terminal"],
+    ["5V8", "adapter +", "L+24", "r", "short wire from the terminal block"], ["GND", "adapter −", "L-24", "k", "short wire from the terminal block"],
     ["5V8", "lift red", "L+3", "r", "M-M jumper"], ["GND", "lift brown", "L-3", "b", "M-M jumper"], ["D10", "lift orange", "a3", "o", "M-M jumper"], ["D10", "b3", "Uno D10", "o", "short M-M jumper"],
     ["5V8", "wrist red", "L+5", "r", "M-M jumper"], ["GND", "wrist brown", "L-5", "b", "M-M jumper"], ["D6", "wrist orange", "a5", "o", "M-M jumper"], ["D6", "b5", "Uno D6", "o", "short M-M jumper"],
     ["5V8", "gripper red", "L+7", "r", "M-M jumper"], ["GND", "gripper brown", "L-7", "b", "M-M jumper"], ["D5", "gripper orange", "a7", "o", "M-M jumper"], ["D5", "b7", "Uno D5", "o", "short M-M jumper"],
@@ -189,16 +183,17 @@ const BB = {
     "LED + 220 Ω straight in the Uno's header (D13 and the GND beside it are neighbours): one resistor leg in D13 (a resistor has no direction), its other leg twisted to the LED's LONG leg (+, anode); the LED's SHORT leg (−, cathode, the flat side of the rim) in GND. LED backwards = it just stays dark, no damage: turn it round. No jumper, no breadboard.",
     "1000 µF capacitor: LONG leg (+) → L+23, SHORT leg (−, the side with the stripe of − signs) → L−23. Backwards it heats up and can bulge or pop: check before power-on.",
     "START button (4 legs): straddles the gap, legs in e16 / e18 / f16 / f18. The legs on the same side are always connected; if it reads as always pressed, turn it 90°.",
-    "Turntable MG996R red / brown → buck OUT+ / OUT− screw terminals (its lead is cut for this); only its orange gets a jumper (row 9 → D9).",
+    "LIZVOR adapter set to 5.8 V (meter-checked, knob taped) → terminal-block tip at the tray's back corner: + → L+24, − → L−24.",
+    "Turntable MG996R red / brown → the same terminal block + / − (its lead is cut for this); only its orange gets a jumper (row 9 → D9).",
     "9 V battery (lying flat behind the Uno) → snap → barrel plug in the Uno's jack.",
   ],
   notes: [
-    "17 male-to-male jumpers in all (3 per small servo + 1 turntable signal into the board, 4 short signal jumpers board → Uno, 2 for the button, 1 ground link) + 2 wires from the buck terminals.",
+    "17 male-to-male jumpers in all (3 per small servo + 1 turntable signal into the board, 4 short signal jumpers board → Uno, 2 for the button, 1 ground link) + 2 wires from the adapter's terminal block.",
     "Signals go through the board, not straight to the Uno: every servo plug ends on the board (L, W, G, T in rows 3, 5, 7, 9) and 4 short, equal jumpers (b3 → D10, b5 → D6, b7 → D5, b9 → D9) run side by side to the Uno. Neater, a servo swaps at the board only, and a moving cable never pulls on the Uno header. Electrically the same: the signal draws < 1 mA, so 2 extra contacts drop < 0.05 mV.",
     "Each servo's plug is female, so a male-to-male jumper goes into each socket: red → + rail, brown → − rail, orange → column a of its row (3 lift, 5 wrist, 7 gripper, 9 turntable).",
-    "One rail pair only (the far pair is snapped off to save space), on the Uno side, right next to the buck; − is the outer line: + = 5.8 V, − = GND. The buck stands on its edge between the Uno and the breadboard, so its OUT terminals are ~2 cm from the rails. Nothing from the Arduino's 5 V goes on the board; only GND is shared (rail − → Uno GND on the power header).",
+    "One rail pair only (the far pair is snapped off to save space), on the Uno side; − is the outer line: + = 5.8 V, − = GND. The adapter's terminal block is at the rails' row-24 end, ~2 cm away. Nothing from the Arduino's 5 V goes on the board; only GND is shared (rail − → Uno GND on the power header).",
     "Only the START button uses the middle: it straddles the gap; D4 on row 16, GND on row 18 → − rail (both jumpers on the Uno side).",
-    "The MG996R's red / brown go to the buck terminals (2.5 A stall > ~1 A per breadboard contact).",
+    "The MG996R's red / brown go to the adapter's terminal block (2.5 A stall > ~1 A per breadboard contact).",
   ],
 };
 function bbHole(h) {                       // hole name -> 3D position on the tray (x, y, z)

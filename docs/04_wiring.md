@@ -8,7 +8,7 @@
 circuit live, use **Wokwi** (`archive/wokwi/concept_a/`) or **Tinkercad Circuits**
 (`archive/docs/tinkercad_concept_a.md`). Both run the real sketch.
 
-There are no optional parts: 4 servos, 1 START button, 1 status LED, 1 power adapter, 1 buck converter.
+There are no optional parts: 4 servos, 1 START button, 1 status LED, 1 power adapter (LIZVOR, set to 5.8 V; no buck converter).
 
 ## Schematic (standard symbols)
 
@@ -17,62 +17,53 @@ There are no optional parts: 4 servos, 1 START button, 1 status LED, 1 power ada
 `docs/wiring/schematic.svg` / `.png`, drawn by `python3.13 backend/ee/schematic.py`. Net labels with the
 same name are connected; every ground symbol is the same GND.
 
-## Power: Uno on its own 9 V battery, servos on 12 V adapter + buck
+## Power: Uno on its own 9 V battery, servos on the LIZVOR adapter at 5.8 V (no buck)
 
 ```
 9 V battery ──> Uno barrel jack (or + → VIN, − → GND)        the Uno only (~59 mA, ~9 h per battery)
 
-12 V 2 A adapter ──> DC jack / LIZVOR terminal-block tip
- └── XL4015 buck, set to 5.8 V with a meter before any servo is connected
-      ├── OUT terminals ──> MG996R + / −  (straight to the terminals: its 2.5 A stall skips the breadboard)
-      └── breadboard servo rail ──> lift, wrist, gripper servos (+ 1000 µF capacitor)
-All grounds are joined: battery − (through the Uno), Uno GND, buck −, rail GND.
+LIZVOR adjustable adapter, set to 5.8 V with a meter, knob taped ──> terminal-block tip (tray's back corner)
+ ├── + / − ──> breadboard rail L+24 / L−24 ──> lift, wrist, gripper servos (+ 1000 µF capacitor)
+ └── + / − ──> MG996R red / brown (screwed in the same terminals: its 2.5 A stall skips the breadboard)
+All grounds are joined: battery − (through the Uno), Uno GND, adapter −, rail GND.
 ```
 
-**Why the Uno gets its own battery:** it no longer shares a supply with the servos, so a stalled
-servo can't reset it, and the Uno can be flashed and tested on USB or the battery with the servo power
-off. Simulated in ngspice (`backend/ee/power_final.py`, `EE/out/power_final_report.txt`): the Uno stays
-at 5.00 V (4.92 V with a nearly flat 7.2 V battery) in a normal run, with the MG996R stalled and at power-up.
-The adapter now only feeds the servos: 0.32 A in a normal run, 1.69 A worst case (stall), under its 2 A.
+**Why no buck converter (2026-12-01).** The first plan used a fixed 12 V adapter, which needs a buck to
+bring it down to 5.8 V (12 V burns the servos). The LIZVOR is adjustable (3.5–24 V, 2 A), so set to 5.8 V
+it feeds the servos directly: one part less, and the assignment sets no power requirement.
+
+| | **LIZVOR at 5.8 V, no buck (selected)** | 12 V + buck (first plan) |
+|---|---|---|
+| Normal run | ~0.6 A, fine | fine |
+| Power-up (servos attached 0.3 s apart) | ~1.5 A of 2 A, OK | OK |
+| Turntable blocked (MG996R stall 2.5 A) | over 2 A: the rail sags until it's freed | ~3.5 A available, fine |
+| Knob bumped | every servo gets the new voltage: **tape the knob**, meter-check before runs | the buck still holds 5.8 V |
+| Parts | adapter only | adapter + buck, set once |
+
+**Check before the final runs:** 5 full cycles with a meter on the rail: never below ~5.5 V, no jitter.
+If it sags, put a buck back (12 V in, 5.8 V out).
+
+**Why the Uno gets its own battery:** it doesn't share a supply with the servos, so a stalled servo can't
+reset it, and the Uno can be flashed and tested on USB or the battery with the servo power off (simulated in
+ngspice, `backend/ee/power_final.py`: the Uno stays at 5.00 V in a normal run, a stall and at power-up).
 
 **The ground link is not optional.** Uno GND must be wired to the servo rail GND. Without it the servo
 signals have no reference and the servos twitch or do nothing.
 
-**The 1000 µF capacitor:** fine to leave out while testing. The buck board has its own ~220 µF output
-capacitor, and the firmware attaches the servos 0.3 s apart and moves one at a time. In the worst case
-(all four servos starting within 0.6 ms), the simulation shows the servo supply dipping to 4.65 V and
-ringing to 6.6 V without it, against 5.11 V and 6.15 V with it. Fit it (≥ 470 µF, ≥ 10 V, stripe to GND)
-before the final runs.
+**The 1000 µF capacitor:** fine to leave out while testing, fit it before the final runs. The firmware
+attaches the servos 0.3 s apart and moves one at a time, but a servo start is a spike of a few ms, faster
+than the adapter reacts; the capacitor supplies it so the rail doesn't dip (simulated: 4.65 V dip without,
+5.11 V with, all four starting together).
 
-**Flashing the code:** always possible over USB, whatever else is connected. With the 9 V battery
-plugged in too, the Uno switches USB power off by itself (above 6.6 V on VIN). The servos only move if
-the 12 V adapter is on.
+**Flashing the code:** always possible over USB, whatever else is connected. With the 9 V battery plugged
+in too, the Uno switches USB power off by itself (above 6.6 V on VIN). The servos only move if the servo
+adapter is on.
 
-**Do we need the buck? Yes.** Both designs were simulated in ngspice with the real servo
-currents, in a normal run, with the MG996R stalled (arm blocked), and at power-up away from
-home (`EE/README.md`, section 6):
+Why 5.8 V and not 6.0 V: the MG90S and SG90 are rated to 6.0 V, and 5.8 V leaves room for the adapter's
+knob to drift.
 
-| | **12 V + buck (selected)** | 5 V 4 A adapter, no buck |
-|---|---|---|
-| Normal run | Uno 5.00 V, servos ≥ 5.72 V | Uno 4.86 V, servos ≥ 4.82 V |
-| MG996R stalled 0.5 s | **Uno 5.00 V**, servos ≥ 5.50 V | Uno **4.43 V** (below its 4.5 V / 16 MHz minimum), servos 4.25 V |
-| Power-up away from home | Uno 5.00 V, servos ≥ 5.52 V | servos 4.34 V |
-| USB plugged in while powered | Fine: the Uno switches USB power off above 6.6 V on VIN | Not allowed: two 5 V sources fight, so no Serial Monitor while calibrating |
-| Parts | adapter $8 + buck $5, set once with a meter | adapter $9 |
-
-Both pass the normal run. The buck wins on every fault case and lets the Serial Monitor stay open
-while you calibrate the angles. That is worth $5 and one adjustment. Power decision matrix:
-12 V + buck **7/9**, 5 V direct 6/9, LiPo + buck 5/9, 9 V battery 4/9, AA NiMH pack 4/9
-(`docs/decision_matrix_and_bom.xlsx`, sheet *Power source*).
-
-Why 5.8 V and not 6.0 V: the MG90S and SG90 are rated to 6.0 V, and 5.8 V leaves room for the
-buck's adjustment screw to drift.
-
-**A 9 V battery can't run the servos.** A PP3 gives about 0.5–1 A; one servo stall needs 2.5 A, so it
+**A 9 V battery can't run the servos.** A PP3 gives about 0.5–1 A; the servos need ~1.5 A at power-up, so it
 would sag. That's why the 9 V battery powers **only the Uno** (59 mA).
-
-The firmware attaches the servos 0.3 s apart. If the robot is powered up away from home, only one
-servo jumps at a time. All four at once would pull 4.8 A, over the 12 V adapter's limit.
 
 ## Wire list (matches `firmware/concept_a/concept_a.ino`)
 
@@ -80,12 +71,11 @@ servo jumps at a time. All four at once would pull 4.8 A, over the 12 V adapter'
 |---|---|---|---|
 | 9 V battery + | Uno barrel jack + (or **VIN**) | red | Uno power only. Snap clip with a 5.5 × 2.1 mm plug |
 | 9 V battery − | Uno barrel jack − (or **GND**) | black | |
-| 12 V jack + | XL4015 IN+ | red | Servo power only. "Jack" = the DC panel jack or the LIZVOR terminal-block tip |
-| 12 V jack − | XL4015 IN− | black | |
-| XL4015 OUT+ / OUT− | servo rail + / GND, and the MG996R's red / brown | red / black | 5.8 V. MG996R power on the terminals, not the breadboard |
+| LIZVOR adapter (set to **5.8 V**, knob taped) | terminal-block tip at the tray's back corner | — | Servo power only. Meter-check 5.8 V before connecting servos |
+| Terminal block + / − | rail **L+24 / L−24**, and the MG996R's red / brown | red / black | MG996R power on the terminals, not the breadboard |
 | 1000 µF capacitor | **long leg (+) → L+23**, short leg (−, stripe side) → **L−23** | — | Backwards it heats up and can bulge or pop: check before power-on. Optional while testing; fit before the final runs |
 | GND rail | Uno GND | black | **common ground: required** (the servo signals need it) |
-| Turntable servo MG996R | signal → breadboard **a9**, jumper **b9 → D9** (+ / − at the buck terminals) | orange | One extension lead is cut to split its power from its signal |
+| Turntable servo MG996R | signal → breadboard **a9**, jumper **b9 → D9** (+ / − at the adapter's terminal block) | orange | One extension lead is cut to split its power from its signal |
 | Lift servo MG90S | signal → breadboard **a3**, jumper **b3 → D10** (+ L+3, − L−3) | orange | 300 mm extension lead |
 | Wrist servo MG90S | signal → breadboard **a5**, jumper **b5 → D6** (+ L+5, − L−5) | orange | 300 mm lead. Code widens its pulse range to 500–2500 µs to reach 180° |
 | Gripper servo SG90 | signal → breadboard **a7**, jumper **b7 → D5** (+ L+7, − L−7) | orange | 500 mm extension lead (or a taped jumper chain, see 11_bom) |
@@ -102,9 +92,9 @@ battery, and stray IR could start it. A timer start couldn't be controlled at th
 
 ### Cable labels and tray (repairable, easy to maintain)
 
-The breadboard, buck converter, 9 V battery and Uno are **taped** to the tray (removable tape, no glue), so any of
-them lifts off and swaps. The breadboard keeps **one rail pair** (the far pair is snapped off): the pair on the Uno /
-buck side, **− on the outer edge**, + inside it. Every servo plug ends on the board: red → + rail, brown → − rail,
+The breadboard, power terminal block, 9 V battery and Uno are **taped** to the tray (removable tape, no glue), so any of
+them lifts off and swaps. The breadboard keeps **one rail pair** (the far pair is snapped off): the pair on the Uno
+side, **− on the outer edge**, + inside it. Every servo plug ends on the board: red → + rail, brown → − rail,
 orange → column a of its own row; a **short jumper from column b** takes each signal to the Uno, the 4 side by side in
 pin order. Electrically the same as going straight to the Uno (the signal draws < 1 mA: 2 more contacts drop < 0.05 mV),
 but neater: a servo swaps at the board only and a moving cable never pulls on the Uno header.
@@ -116,7 +106,7 @@ A **service card** with this table is taped next to the breadboard. Printable ca
 | **L** | Lift MG90S | a3, b3 → Uno **D10** | rail L+3 | rail L−3 |
 | **W** | Wrist MG90S | a5, b5 → Uno **D6** | rail L+5 | rail L−5 |
 | **G** | Gripper SG90 | a7, b7 → Uno **D5** | rail L+7 | rail L−7 |
-| **T** | Turntable MG996R | a9, b9 → Uno **D9** | buck OUT+ | buck OUT− |
+| **T** | Turntable MG996R | a9, b9 → Uno **D9** | terminal block + | terminal block − |
 
 START button: straddles the gap at rows 16–18, a16 → D4, a18 → L−15. Capacitor L+23 / L−23. L−25 → Uno GND.
 Bundle each servo's three wires loosely with tape; leave the loops at the turntable and spine free for the 90°

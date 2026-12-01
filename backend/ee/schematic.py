@@ -3,7 +3,7 @@
     python3.13 backend/ee/schematic.py      -> docs/wiring/schematic.svg (+ .png via the docs renderer)
 
 Same connections as docs/04_wiring.md (Wire list) and firmware/concept_a/concept_a.ino.
-Nets with the same name are connected (+12V, +5V8, VIN, D4 ... D13). Every ground symbol is the same GND.
+Nets with the same name are connected (+5V8, VIN, D4 ... D13). Every ground symbol is the same GND.
 """
 import os
 
@@ -32,26 +32,18 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     schemdraw.config(fontsize=12, lw=1.4)
     with schemdraw.Drawing(show=False) as d:
-        d.add(elm.Label().at((0, 3.2)).label("ME 2331 Project 2 · Concept A schematic", fontsize=17, halign="left"))
+        d.add(elm.Label().at((0, 3.2)).label("Can flipping robot arm · schematic", fontsize=17, halign="left"))
         d.add(elm.Label().at((0, 2.5)).label("Net labels with the same name are connected; every ground symbol is the same GND (servo GND and Uno GND joined).",
                                              fontsize=11, halign="left", color="#555"))
 
-        # ---- block 1: servo power, 12 V adapter -> XL4015 -> +5V8 rail with C1
+        # ---- block 1: servo power, LIZVOR adjustable adapter set to 5.8 V straight onto the +5V8 rail with C1 (no buck)
         d.add(elm.Label().at((0, 1.4)).label("SERVO POWER", fontsize=12, halign="left", color="#888"))
         v1 = d.add(elm.SourceV().at((1, -3)).up().length(3))
-        d.add(elm.Label().at((0.4, -1.5)).label("V1\n12 V 2 A\nadapter", halign="right", fontsize=12))
+        d.add(elm.Label().at((0.4, -1.5)).label("V1\nLIZVOR adapter\nset to 5.8 V, 2 A\n(knob taped)", halign="right", fontsize=12))
         d.add(elm.Ground().at(v1.start))
-        buck = d.add(elm.Ic(pins=[elm.IcPin(name="IN+", side="L", slot="2/2"), elm.IcPin(name="IN−", side="L", slot="1/2"),
-                                  elm.IcPin(name="OUT+", side="R", slot="2/2"), elm.IcPin(name="OUT−", side="R", slot="1/2")],
-                             size=(3.2, 2.4), pinspacing=1.2, label="U2  XL4015\nbuck, set 5.8 V").theta(0).at((4.5, -2.4)))
-        d.add(elm.Line().at(v1.end).to((v1.end[0], buck["IN+"][1])))
-        d.add(elm.Line().to(buck["IN+"]))
-        stub_label(d, (v1.end[0], buck["IN+"][1]), "+12V", "up", 0.6)
-        stub_gnd(d, buck["IN−"], "down", 0.8)
-        r = d.add(elm.Line().at(buck["OUT+"]).right(1.6)); d.add(elm.Dot())
+        r = d.add(elm.Line().at(v1.end).right(5.6)); d.add(elm.Dot())
         rail = r.end
         stub_label(d, rail, "+5V8", "up", 0.6)
-        stub_gnd(d, buck["OUT−"], "down", 0.8)
         c1 = d.add(elm.Capacitor(polar=True).at(rail).down().length(2.2).label("C1  1000 µF ≥10 V\n(− stripe to GND;\noptional while testing)", loc="bottom", ofst=0.2))
         d.add(elm.Ground().at(c1.end))
 
@@ -93,7 +85,7 @@ def main():
             stub_label(d, s["+"], pwr, "left", 1.2)
             stub_label(d, s["SIG"], sig, "left", 1.2, color="#c06000")
             stub_gnd(d, s["−"], "down", 0.5)
-        d.add(elm.Label().at((17.2, -15.4)).label("* M1 + / − go straight to the buck OUT terminals,\n  not through the breadboard (2.5 A stall).",
+        d.add(elm.Label().at((17.2, -15.4)).label("* M1 + / − go straight to the adapter's terminal block,\n  not through the breadboard (2.5 A stall).",
                                                   fontsize=10, halign="left", color="#555"))
         d.save(os.path.join(OUT, "schematic.svg"))
     print("wrote docs/wiring/schematic.svg")

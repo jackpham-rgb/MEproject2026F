@@ -33,13 +33,13 @@
   <h2>1 · The circuit (LTspice)</h2>
   <div class="card">
     <p class="sub" style="margin:0 0 8px">Simulated in LTspice / ngspice before anything was wired: <code>EE/ltspice/concept_a.asc</code> (schematic), <code>concept_a_run.cir</code> and <code>concept_a_stall.cir</code> (netlists: File → Open in LTspice, then Run). The breadboard below is this circuit, net for net.</p>
-    <img src="../docs/wiring/schematic.png" alt="Schematic: 12 V adapter → buck → 5.8 V servo rail with 1000 µF; 9 V battery → Arduino; servo signals D9, D10, D6, D5; button D4 to GND; LED D13 through 220 Ω" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff">
+    <img src="../docs/wiring/schematic.png" alt="Schematic: LIZVOR adapter at 5.8 V → servo rail with 1000 µF; 9 V battery → Arduino; servo signals D9, D10, D6, D5; button D4 to GND; LED D13 through 220 Ω" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
       <figure style="margin:0"><img src="../EE/out/spice_rail.png" alt="Simulated servo rail and Arduino voltage, normal run and MG996R stall" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"><figcaption class="sub">Servo rail stays ≥ 5.5 V and the Arduino at 5.0 V, even in a stall: why the rails are fed by the buck and the Arduino has its own 9 V.</figcaption></figure>
       <figure style="margin:0"><img src="../EE/out/power_compare.png" alt="Power comparison: 5 V direct vs 12 V plus buck in normal, stall and power-up cases" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"><figcaption class="sub">5 V direct vs 12 V + buck: the buck wins the stall and power-up cases.</figcaption></figure>
     </div>
     <table style="margin-top:10px"><thead><tr><th>Circuit net</th><th>On the breadboard / board</th></tr></thead><tbody>
-      <tr><td><b>+5V8</b> (U2 XL4015 OUT+)</td><td>+ rail on the Uno side (next to the buck)</td></tr>
+      <tr><td><b>+5V8</b> (V1 LIZVOR adapter +, set to 5.8 V)</td><td>terminal block → L+24 (+ rail, Uno side); the MG996R + on the terminal block</td></tr>
       <tr><td><b>GND</b> (U2 OUT−, M2–M4 −, U1 GND)</td><td>− rail on the Uno side, linked to the Uno's GND</td></tr>
       <tr><td><b>D10 / D6 / D5 / D9</b> (M2 lift, M3 wrist, M4 gripper, M1 turntable SIG)</td><td>orange → a3 / a5 / a7 / a9, short jumpers b3 → D10, b5 → D6, b7 → D5, b9 → D9</td></tr>
       <tr><td><b>S1</b> START: D4 → switch → GND</td><td>a16 → Uno D4 · button across the gap · a18 → − rail</td></tr>
@@ -50,13 +50,13 @@
   </div>
 
   <h2>2 · Breadboard mock-up</h2>
-  <div class="card"><svg id="bb" viewBox="0 0 1010 440" role="img" aria-label="Breadboard drawing: power rail strip on top, 17-column mini breadboard below, wires to servos, buck converter and Arduino pins"></svg></div>
+  <div class="card"><svg id="bb" viewBox="0 0 1010 440" role="img" aria-label="Breadboard drawing: power rail strip on top, 17-column mini breadboard below, wires to servos, the power terminal block and Arduino pins"></svg></div>
 
   <div class="card">
     <h3 style="margin:0 0 6px">How to read it</h3>
     <ul>
       <li><b>Your board</b>: a half-size 400-point breadboard (82.5 × 54.6 mm, about the size of the Uno), drawn turned sideways: rows 1–30 run left → right.</li>
-      <li><b>Bottom rails</b> (the a side, facing the Uno and the buck): <b>+ 5.8 V</b> (buck OUT+) and <b>− GND</b>. Every hole along a rail is connected. The other rail pair is snapped off. Each servo's orange goes into column a of its row (3, 5, 7, 9) and a short jumper from column b takes it to the Uno.</li>
+      <li><b>Bottom rails</b> (the a side, facing the Uno): <b>+ 5.8 V</b> (from the adapter's terminal block at row 24) and <b>− GND</b>. Every hole along a rail is connected. The other rail pair is snapped off. Each servo's orange goes into column a of its row (3, 5, 7, 9) and a short jumper from column b takes it to the Uno.</li>
       <li>In the middle, each <b>half-row</b> of 5 holes (a–e or f–j) is one connection; the gap separates the halves.</li>
       <li>Servo plugs are female: a male-to-male jumper in each socket. Red → + rail, brown → − rail, orange → column a of its row; a short jumper from column b to the Uno pin.</li>
       <li>START straddles the gap (rows 16–18): the only part in the middle. The LED + 220 Ω plug straight into the Uno (D13 + GND).</li>
@@ -80,7 +80,7 @@ const hole = h => {
 const OFF = {
   "lift red": [20, 40], "lift brown": [20, 58], "lift orange": [20, 76], "wrist red": [20, 110], "wrist brown": [20, 128], "wrist orange": [20, 146],
   "gripper red": [20, 180], "gripper brown": [20, 198], "gripper orange": [20, 216], "turntable orange": [20, 250],
-  "buck OUT+": [175, 330], "buck OUT−": [175, 352],
+  "adapter +": [960, 395], "adapter −": [990, 395],
   "Uno D10": [40, 410], "Uno D6": [95, 410], "Uno D5": [150, 410], "Uno D9": [205, 410], "Uno D4": [550, 410], "Uno D13": [680, 410], "Uno GND (power header)": [800, 410],
 };
 const pos = n => OFF[n] || hole(n);

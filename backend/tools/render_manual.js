@@ -29,7 +29,7 @@ const BOUGHT_NAME = { bearing_6807: "6807 ball bearing", turntable_servo_MG996R:
   capacitor_1000uF: "1000 µF capacitor", start_button: "push button", status_led: "LED + 220 Ω", dc_jack: "DC jack / terminal tip" };
 // steps where a fit needs care (tolerance): what, the size, how to test / fix
 const BOUGHT_SHOW = ["bearing_6807", "LM6UU_L1", "rod_L", "turntable_servo_MG996R", "lift_servo_MG90S", "gripper_servo_SG90", "turntable_horn",
-  "axle_R", "can_bumper", "arduino_uno", "buck_XL4015", "mini_breadboard", "capacitor_1000uF", "start_button", "status_led"];
+  "axle_R", "can_bumper", "arduino_uno", "mini_breadboard", "capacitor_1000uF", "start_button", "status_led"];
 const NOTES = JSON.parse(fs.readFileSync(path.join(ROOT, "backend/tools/assembly_notes.json"), "utf8"));
 const FIT = Object.fromEntries(Object.entries(NOTES.steps).filter(([, v]) => v.fit).map(([k, v]) => [k, v.fit]));
 const LEVEL = Object.fromEntries(Object.entries(NOTES.steps).map(([k, v]) => [k, v.level || "easy"]));
@@ -259,12 +259,12 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
       <span style="font-size:15px">In each step the <b>new</b> parts are strong colour with black edges; parts already in place are pale.</span></div>
     <div class="note">1 person · ~3 h after printing · read each page, then build. <b>Servo angles:</b> the laptop control panel (or <code>firmware/servo_setup</code>) moves the servo to the angle in the round badge before you fit the horn.</div></div>`;
   H += `<div class="pg"><h2>You need</h2><div class="two"><div><table><tr><th>Tool</th></tr>
-    ${["Phillips screwdrivers #1 and #2", "Multimeter", "Hot-glue gun", "Superglue", "Wire stripper", "Small flat screwdriver (buck pot)", "Hacksaw (6 mm rod) + file", "Vise or clamp (bearing press)", "12 mm drill bit, turned by hand", "Sandpaper 120 + 240, craft knife, flush cutters"].map(t => `<tr><td>${t}</td></tr>`).join("")}</table></div>
+    ${["Phillips screwdrivers #1 and #2", "Multimeter", "Hot-glue gun", "Superglue", "Wire stripper", "Small flat screwdriver (terminal block)", "Hacksaw (6 mm rod) + file", "Vise or clamp (bearing press)", "12 mm drill bit, turned by hand", "Sandpaper 120 + 240, craft knife, flush cutters"].map(t => `<tr><td>${t}</td></tr>`).join("")}</table></div>
     <div><table><tr><th>Hardware</th><th>Qty</th></tr>
     <tr><td>${screw("#6")} #6-32 × ½″</td><td>8</td></tr><tr><td>${screw("#8")} #8-32 × ½″</td><td>4</td></tr><tr><td>${screw("s")} servo-bag screws</td><td>~14</td></tr>
     <tr><td>6807-2RS bearing</td><td>1</td></tr><tr><td>LM6UU linear bearing</td><td>4</td></tr><tr><td>6 mm rod, cut 2 × 112 mm</td><td>2</td></tr>
     <tr><td>Servos: MG996R / MG90S / SG90</td><td>1 / 2 / 1</td></tr></table>
-    <p style="font-size:16px;margin-top:4mm"><span class="warn"></span>Before building: bench-test the electronics (docs/13_electronics_bench_test.md) and set the buck to <b>5.8 V</b>.</p></div></div></div>`;
+    <p style="font-size:16px;margin-top:4mm"><span class="warn"></span>Before building: bench-test the electronics (docs/13_electronics_bench_test.md) and set the LIZVOR adapter to <b>5.8 V</b> (tape the knob).</p></div></div></div>`;
   H += `<div class="pg"><h2><span class="chip pr" style="font-size:22px">PRINTED parts</span> &nbsp;blue in every drawing · 10 parts</h2><div class="grid">${printed.map(n => `<div class="cell" style="border-color:#1a4fa8"><img src="${img(`part_${n}.png`)}"><b>${PN[n]}</b><br>${NAME[n]}</div>`).join("")}</div></div>`;
   H += `<div class="pg"><h2><span class="chip bo" style="font-size:22px">BOUGHT parts</span> &nbsp;orange in every drawing · not printed</h2><div class="grid">${BOUGHT_SHOW.map(n => `<div class="cell" style="border-color:#a85f00"><img src="${img(`bought_${n}.png`)}"><b>${BOUGHT_NAME[n]}</b>${{ LM6UU_L1: " ×4", rod_L: " ×2", lift_servo_MG90S: " ×2" }[n] || ""}</div>`).join("")}</div></div>`;
   H += `<div class="pg"><h2>Fit level of every step: start with the easy ones while the precise parts print</h2>
@@ -283,7 +283,7 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     `<p><b>Never</b> connect the 5.8 V rail to the Uno's 5V pin: the Uno gets its power only from the 9 V battery. Servo plug: brown = GND, red = +, orange = signal. Diagram: page "PART E".</p>`);
   H += `<div class="pg"><div class="num">E1b</div><div class="ttl" style="left:62mm">Schematic: same circuit, same net name = connected</div>
     <div class="img" style="left:14mm;top:26mm;bottom:20mm"><img src="${imgAny("docs/wiring/schematic.png")}"></div>
-    <div class="note">Uno on its own 9 V battery; the 12 V adapter feeds only the buck (servos). Uno GND and servo GND must be joined.</div></div>`;
+    <div class="note">Uno on its own 9 V battery; the LIZVOR adapter at 5.8 V feeds only the servos (no buck). Uno GND and servo GND must be joined.</div></div>`;
   H += ePage("E2", "Bench test 1: power, no servos yet", mdSection("docs/13_electronics_bench_test.md", "1. Power"));
   H += ePage("E3", "Bench test 2: one servo at a time (firmware/bench_test)", mdSection("docs/13_electronics_bench_test.md", "2. One servo"));
   H += ePage("E3b", "Laptop control panel (viewer/control_panel.html)", mdSection("docs/13_electronics_bench_test.md", "2b. Laptop control panel"));
@@ -390,7 +390,7 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   H += `<div class="pg"><div class="num">${steps.length + 1}</div><div class="ttl">Wiring</div>
     <div class="img" style="left:14mm;right:110mm;top:28mm"><img src="${imgAny("docs/wiring/wiring_3d_column_clean.png")}"></div>
     <div style="position:absolute;right:14mm;top:28mm;width:92mm"><table><tr><th>Servo lead</th><th>Pin</th></tr>
-    <tr><td>MG996R turntable</td><td>D9 (+/− on the buck)</td></tr><tr><td>MG90S lift</td><td>D10</td></tr><tr><td>MG90S wrist</td><td>D6</td></tr><tr><td>SG90 gripper</td><td>D5</td></tr>
+    <tr><td>MG996R turntable</td><td>D9 (+/− on the adapter terminal block)</td></tr><tr><td>MG90S lift</td><td>D10</td></tr><tr><td>MG90S wrist</td><td>D6</td></tr><tr><td>SG90 gripper</td><td>D5</td></tr>
     <tr><td>START button</td><td>D4 + GND</td></tr><tr><td>LED + 220 Ω</td><td>D13 + GND</td></tr></table>
     <p style="font-size:12.5px">Route: claw → wrist loop → along the arm → lift loop → spine window → down the back → turret notch → turn loop → base hole → tray. <b>Tie at the tie points, leave the 3 loops free.</b> Wrist loop ≥ 70 mm of cable.</p>
     <p style="font-size:12.5px">3D view: viewer/wiring_360.html · moves: viewer/wiring_motion.html</p></div>

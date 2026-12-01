@@ -66,12 +66,12 @@ nav a{display:inline-block;margin:0 6px 6px 0}
       <tr><td>Gripper SG90 → <b>D5</b></td><td>loop over the wrist → carriage → loop → same path</td></tr>
       <tr><td>Turntable MG996R → <b>D9</b></td><td>inside the base → front exit → tray</td></tr>
       <tr><td><i class="sw" style="background:#1f9d55"></i>START · <i class="sw" style="background:#e3c400"></i>LED</td><td>START on the breadboard: D4 → button → GND · LED + 220 Ω plugged straight into the Uno (D13 + its GND)</td></tr>
-      <tr><td><i class="sw" style="background:#d42020"></i><i class="sw" style="background:#222"></i>Power</td><td>12 V jack → buck IN; buck OUT 5.8 V → servo rails; <b>9 V battery → Arduino jack</b> (logic only); grounds joined</td></tr>
+      <tr><td><i class="sw" style="background:#d42020"></i><i class="sw" style="background:#222"></i>Power</td><td>LIZVOR adapter at 5.8 V → terminal block → servo rails (+ the turntable servo); <b>9 V battery → Arduino jack</b> (logic only); grounds joined</td></tr>
     </table>
 
     <h2>The circuit: why it's built this way</h2>
-    <a href="../docs/wiring/wiring_diagram.png" target="_blank" title="Open the full wiring diagram"><img src="../docs/wiring/wiring_diagram.png" alt="Wiring diagram: 12 V adapter to buck to servo rail, 9 V battery to the Arduino, signals on D9, D10, D6, D5, button D4, LED D13" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"></a>
-    <p class="sub" style="margin-top:4px">Two separate power paths that only share ground: <b>servos</b> (12 V → buck → 5.8 V rail) and <b>logic</b> (9 V → Arduino). Click a question.</p>
+    <a href="../docs/wiring/wiring_diagram.png" target="_blank" title="Open the full wiring diagram"><img src="../docs/wiring/wiring_diagram.png" alt="Wiring diagram: 5.8 V adapter to the servo rail, 9 V battery to the Arduino, signals on D9, D10, D6, D5, button D4, LED D13" style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff"></a>
+    <p class="sub" style="margin-top:4px">Two separate power paths that only share ground: <b>servos</b> (LIZVOR adapter at 5.8 V → rail) and <b>logic</b> (9 V → Arduino). Click a question.</p>
     <div class="qa" id="qa"></div>
 
     <h2>Neat, for the car</h2>
@@ -79,7 +79,7 @@ nav a{display:inline-block;margin:0 6px 6px 0}
       <li><b>Through the holes:</b> the spine window, the turret notch, the base hole and the base's front exit exist for the cables: nothing hangs outside to snag.</li>
       <li><b>Service loops:</b> turret notch → base hole (turns 90°), carriage → spine (lifts), over the wrist (flips). A hand-width of slack each, nothing tight at either end.</li>
       <li><b>Zip-tie</b> the bundle at the back of the spine (2 ties) and at the tray (1 tie). <b>Tape</b> the jumper joints.</li>
-      <li><b>Carry pose:</b> lift down, wrist upright, claw closed, turret centred. Unplug the 9 V clip and the 12 V jack. Tape or foam on the rod tops (~10 cm above the cap).</li>
+      <li><b>Carry pose:</b> lift down, wrist upright, claw closed, turret centred. Unplug the 9 V clip and the servo adapter. Tape or foam on the rod tops (~10 cm above the cap).</li>
       <li>Upright in a box, towels round the base; lift it by the base, never the arm or rods.</li>
     </ul>
     <h2>Sequence (one button)</h2>
@@ -207,22 +207,17 @@ const unoPin = n => { const [X, Y] = n in DPIN ? U(DPIN[n], 50.8) : U(PPIN[n.sta
   boxM(0.4, 0.4, 2, 0xaaaaaa, rx, ry, top, "led"); boxM(0.4, 0.4, 2, 0xaaaaaa, gx, gy, top, "led");
   const led = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 12), mat(0xffd400, { emissive: 0x332a00 })); led.position.set((rx + gx) / 2, ry, top + 10); addPart(led, "led");
   boxM(Math.abs(rx - gx) + 0.4, 0.4, 0.4, 0xaaaaaa, (rx + gx) / 2, ry, top + 8, "led"); }
-// buck (XL4015, 54 x 23 mm) standing on its edge between the Uno and the breadboard: OUT terminals ~2 cm from the power rails
-{ const bx = 4, y0 = -158, y1 = -104, z0 = 4, z1 = 27;
-  boxM(1.6, y1 - y0, z1 - z0, 0x1d4fa0, bx, (y0 + y1) / 2, z0, "buck_XL4015");
-  const tor = new THREE.Mesh(new THREE.TorusGeometry(5.5, 2.6, 10, 24), mat(0xd9b400)); tor.rotation.y = Math.PI / 2; tor.position.set(bx + 3.5, -131, 15); addPart(tor, "buck_XL4015");
-  for (const [y, z] of [[-147, 12], [-117, 12]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 9, 18), mat(0x2b2b2b)); c.rotation.z = Math.PI / 2; c.position.set(bx + 5.3, y, z); addPart(c, "buck_XL4015"); }
-  boxM(5, 10, 8, 0x8a8f96, bx + 3.3, -138, 18, "buck_XL4015");                                       // heatsink on the XL4015 chip
-  for (const yc of [-154, -108]) { boxM(8, 10, 9, 0x2e7dd1, bx + 4.8, yc, 18, "buck_XL4015");          // screw terminals (IN at the front, OUT at the back)
-    for (const dy of [-2.5, 2.5]) { const sc = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 1, 12), mat(0xcccccc, { metalness: .6 })); sc.rotation.x = Math.PI / 2; sc.position.set(bx + 4.8, yc + dy, 27.5); addPart(sc, "buck_XL4015"); } }
-  boxM(4, 4, 4, 0x2a6ad6, bx + 3, -124, 22, "buck_XL4015"); }                                          // trim pot (set 5.8 V)
+// servo power in: the LIZVOR adapter (set to 5.8 V) plugs through the panel hole into a terminal-block tip taped inside the back corner
+{ boxM(9, 7, 8, 0x2b2b2b, 64.5, -166.5, 4, "dc_jack");                                                   // barrel socket body
+  boxM(9, 5, 4, 0x2e7dd1, 64.5, -161.5, 4, "dc_jack");                                                   // + / − screw terminals
+  for (const x of [62.5, 66.5]) { const sc = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 1, 12), mat(0xcccccc, { metalness: .6 })); sc.rotation.x = Math.PI / 2; sc.position.set(x, -161.5, 8.5); addPart(sc, "dc_jack"); } }
 // 9 V battery (Arduino supply): lying flat in the strip behind the Uno (48.5 x 26.5 x 17.5), clip end toward the Uno's jack side
 boxM(48.5, 26.5, 17.5, 0x2a2f3a, -46, -93, 4, "battery");
 boxM(30, 26.6, 0.4, 0xf2c94c, -42, -93, 21.5, "battery");
 for (const dy of [-4, 4]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3, 12), mat(0xc0c0c0, { metalness: .6 })); t.rotation.z = Math.PI / 2; t.position.set(-71.5, -93 + dy, 13); addPart(t, "battery"); }
 const label = (txt, x, y, z) => { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const k = c.getContext("2d"); k.font = "bold 34px system-ui"; k.fillStyle = dark ? "#e8ecf1" : "#14181d"; k.fillText(txt, 6, 44);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(28, 7, 1); s.position.set(x, y, z); ensure("fixed").add(s); return s; };
-const labels = [label("START", 38, -126, 28), label("LED", -44, -108, 36), label("9 V", -46, -93, 30), label("+5.8V | GND", 24, -76, 24), label("BUCK", 4, -131, 38)];
+const labels = [label("START", 38, -126, 28), label("LED", -44, -108, 36), label("9 V", -46, -93, 30), label("+5.8V | GND", 24, -76, 24), label("5.8 V IN", 64, -164, 26)];
 
 // ---------------- kinematics
 function rotAbout(p, axis, deg) {
@@ -258,22 +253,20 @@ const servoLead = (name, pts, ends) => ["o", "r", "b"].map((c, i) => {
   const over = last.clone().lerp(end, .55).setZ(Math.max(last.z, end.z) + 6);          // one gentle arc to the end, then straight down into it
   return { name, col: c, r: 0.75, pts: p.concat([{ g: "fixed", p: over }, { g: "fixed", p: end.clone().setZ(end.z + 7) }, { g: "fixed", p: end }]) };
 });
-const BUCK = { "OUT+": [8.8, -110.5, 27], "OUT−": [8.8, -105.5, 27], "IN+": [8.8, -156.5, 27], "IN−": [8.8, -151.5, 27] };
+const TERM = { "+": [62.5, -161.5, 9], "−": [66.5, -161.5, 9] };   // adapter terminal block
 const lead = n => ({ o: `a${n}`, r: `L+${n}`, b: `L-${n}` });   // signal into column a of its row; a short jumper b → Uno (BB.wires)
 const CABLES = [
   ...servoLead("lift", [A("turret", 14, -12, 126), A("turret", 7, -13, 116), A("turret", 2, -16, 106), A("turret", 0, -22, 100), ...DOWN(0), A("fixed", 2, -86, 20)], lead(3)),
   ...servoLead("wrist", [A("lift", 6, 34, 42), A("lift", 16, 24, 48), A("lift", 29, 12, 66), A("lift", 31, 0, 84), ...SIDE(1), ...DOWN(5), A("fixed", 5, -86, 20)], lead(5)),
   ...servoLead("grip", [A("wrist", -28, 82, 104), A("wrist", -16, 72, 98), A("wrist", -6, 64, 82), A("lift", -12, 54, 84), A("lift", -29, 32, 92), A("lift", -31, 10, 98),
     ...SIDE(-1), ...DOWN(-5), A("fixed", -1, -86, 20)], lead(7)),
-  ...servoLead("turn", [A("fixed", 0, -30, 28), A("fixed", 6, -50, 18), A("fixed", 10, -70, 14), A("fixed", 10, -80, 15), A("fixed", 8, -86, 20)], { o: "a9", r: BUCK["OUT+"], b: BUCK["OUT−"] }),
-  // breadboard → Uno jumpers and the buck → rail feeds, straight from the layout table
+  ...servoLead("turn", [A("fixed", 0, -30, 28), A("fixed", 6, -50, 18), A("fixed", 10, -70, 14), A("fixed", 10, -80, 15), A("fixed", 8, -86, 20)], { o: "a9", r: TERM["+"], b: TERM["−"] }),
+  // breadboard → Uno jumpers and the adapter → rail feeds, straight from the layout table
   ...BB.wires.filter(w => !/ (red|brown|orange)$/.test(w[1])).map(([net, from, to, c]) => {
-    const P = x => x.startsWith("Uno ") ? unoPin(x.slice(4)) : x.startsWith("buck ") ? new THREE.Vector3(...BUCK[x.slice(5)]) : holeP(x);
+    const P = x => x.startsWith("Uno ") ? unoPin(x.slice(4)) : x.startsWith("adapter ") ? new THREE.Vector3(...TERM[x.slice(8)]) : holeP(x);
     const a = P(from), b = P(to), up = Math.max(a.z, b.z) + 6 + a.distanceTo(b) * 0.05;
     return { name: net, col: c, r: 0.6, pts: [a, a.clone().setZ(a.z + 4), a.clone().lerp(b, .25).setZ(up), a.clone().lerp(b, .75).setZ(up), b.clone().setZ(b.z + 4), b].map(p => ({ g: "fixed", p })) };
   }),
-  { name: "12V+", col: "r", r: 0.9, part: "dc_jack", pts: [A("fixed", 62, -161, 16), A("fixed", 58, -166, 24), A("fixed", 30, -166, 28), A("fixed", 12, -162, 32), A("fixed", 8.8, -156.5, 31), A("fixed", 8.8, -156.5, 27)] },
-  { name: "12V-", col: "k", r: 0.9, part: "dc_jack", pts: [A("fixed", 66, -161, 16), A("fixed", 62, -166.5, 25), A("fixed", 30, -166.5, 29.5), A("fixed", 13, -160, 33), A("fixed", 8.8, -151.5, 31), A("fixed", 8.8, -151.5, 27)] },
   { name: "9V+", col: "r", r: 0.9, part: "battery", pts: [A("fixed", -73, -97, 13), A("fixed", -71.5, -104, 22), A("fixed", -71.5, -125, 26), A("fixed", -76, -146, 22), A("fixed", -80, -155.5, 17), A("fixed", -74, -155.5, 17)] },
   { name: "9V-", col: "k", r: 0.9, part: "battery", pts: [A("fixed", -73, -89, 13), A("fixed", -70, -104, 24), A("fixed", -70, -125, 28), A("fixed", -75, -146, 24), A("fixed", -80, -154, 18), A("fixed", -74, -154, 17)] },
 ];
@@ -352,7 +345,7 @@ function pose(q, Tcan, canVisible) {
   if (cableMeshes[0].visible) updateCables(T);
 }
 function frame(now) {
-  if (carry) { pose(CARRY, new THREE.Matrix4(), false); $("phTitle").textContent = "Carry pose"; $("phJoints").textContent = "lift down · wrist upright · claw closed · turret centred · 9 V and 12 V unplugged"; }
+  if (carry) { pose(CARRY, new THREE.Matrix4(), false); $("phTitle").textContent = "Carry pose"; $("phJoints").textContent = "lift down · wrist upright · claw closed · turret centred · 9 V and servo adapter unplugged"; }
   else {
     const tt = playing ? ((now - t0) / 1000) % END : tp; tp = tt;
     let i = 0; while (i < times.length - 1 && times[i + 1] <= tt) i++;

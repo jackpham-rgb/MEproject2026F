@@ -31,7 +31,7 @@ Status as of the detail design (before hardware). Update the Status column as te
 | DR3 | Turntable 90° ± 2° | Landing within 0.17 in | T | Calibrate `TURN_TARGET` | Pending |
 | DR4 | Grip ≥ 0.39 N per arm, below the dent force | Slip vs dent | A, T | `backend/sim/concept_a.py` § 3; crush test | Analysis ✔, test pending |
 | DR5 | Lift carriage slides without jamming (2μe/L < 1) | Drawer effect | A, T | CAD masses: LM6UU 0.018; printed slide 0.55 (rejected) | Analysis ✔ |
-| DR6 | Servo supply stays in the 4.8–6.0 V rating, Uno ≥ 4.5 V, in a normal run and a servo stall | Stall 2.5 A; the Uno must not misbehave | A (SPICE), T | `EE/README.md`: servos ≥ 5.50 V, Uno 5.00 V (12 V + buck 5.8 V) | Simulated ✔, bench pending |
+| DR6 | Servo supply stays in the 4.8–6.0 V rating, Uno ≥ 4.5 V, in a normal run and a servo stall | Stall 2.5 A; the Uno must not misbehave | A (SPICE), T | `EE/README.md`: Uno 5.00 V on its own battery; servos on the LIZVOR at 5.8 V (no buck, 2026-12-01): rail ≥ 5.5 V in 5 runs to measure | Simulated (with buck) ✔, bench pending |
 | DR7 | Moves eased (zero speed and accel at both ends) | Don't shake the 15 g can loose | A, T | `concept_a_sequence.png`; emulator log | ✔ |
 | DR8 | Home only after the can is removed | The open arms straddle the can | D | Firmware DONE → button → HOMING | Design ✔ |
 | DR9 | No part collides with another or the table in any pose of the run and homing | 4 joints moving near each other and the can | A | `backend/cad/check.py`: 289 poses, solid booleans → no collisions | CAD ✔ |

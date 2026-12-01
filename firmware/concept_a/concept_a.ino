@@ -8,7 +8,7 @@
 // Wiring (see docs/04_wiring.md):
 //   D9  turntable servo      D10 lift servo       D6 wrist servo     D5 gripper servo
 //   D4  start button to GND  D13 LED (+220 ohm)
-// Real robot: Uno on its own 9 V battery; 12 V adapter -> XL4015 buck at 5.8 V -> servos only (docs/04_wiring.md, EE/).
+// Real robot: Uno on its own 9 V battery; LIZVOR adapter set to 5.8 V -> servos only, no buck (docs/04_wiring.md).
 //
 // Button: press to run. After DONE, take the can away, then press again to go home:
 // close the gripper -> wrist upright (still raised) -> lift down -> turn back -> open.

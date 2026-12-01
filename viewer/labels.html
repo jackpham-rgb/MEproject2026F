@@ -58,7 +58,7 @@
 
   <h2>Design philosophy</h2>
   <div class="phil">
-    <div><b>Repairable</b>Every electrical part is taped, not glued or soldered: the breadboard, buck converter, 9 V battery and Uno lift off and swap in minutes. Servo leads plug into jumpers, so a dead servo is unplugged and replaced without touching the rest.</div>
+    <div><b>Repairable</b>Every electrical part is taped, not glued or soldered: the breadboard, power terminal block, 9 V battery and Uno lift off and swap in minutes. Servo leads plug into jumpers, so a dead servo is unplugged and replaced without touching the rest.</div>
     <div><b>Replicable</b>Printed parts come from the repeatable print plates (<code>cad/print/reprint/</code>), the wiring from one table, the servo numbers from one calibration record. A second robot is built from the same three sources.</div>
     <div><b>Easy to maintain</b>The answer is on the robot: the service card on the tray lists every connection, and the T / L / W / G flags tell you which cable is which without tracing it through the spine.</div>
   </div>
@@ -66,11 +66,11 @@
   <h2>How to label</h2>
   <div class="box">
     <ul>
-      <li><b>Tape down</b> the breadboard, buck converter, 9 V battery and Uno on the tray (removable tape: painter's or electrical, not hot glue). Tape the service card beside the breadboard where you can read it.</li>
+      <li><b>Tape down</b> the breadboard, power terminal block, 9 V battery and Uno on the tray (removable tape: painter's or electrical, not hot glue). Tape the service card beside the breadboard where you can read it.</li>
       <li><b>One flag per servo cable, at the breadboard end:</b> wrap the flag round the cable just before the plug joint so it folds onto itself (letter on both sides). If you have spare flags, add a second one at the servo end of the extension.</li>
       <li><b>Signals go through the board:</b> each orange goes into column a of its row, and a short jumper from column b goes to the Uno. Put a small tape band with the same letter on each short jumper (e.g. "L" on b3 → D10). Then a loose orange wire is never a mystery.</li>
       <li><b>Bundle, don't tie tight:</b> one loose tape bundle per servo (its red, brown and orange together) keeps each cable in one piece. Leave the loops at the turntable and spine free so the 90° turn and the lift don't pull on them.</li>
-      <li><b>Turntable (T) is different:</b> its red / brown go to the buck screw terminals, only its orange goes on the board (row 9). Flag the cut point.</li>
+      <li><b>Turntable (T) is different:</b> its red / brown go to the adapter's terminal block, only its orange goes on the board (row 9). Flag the cut point.</li>
     </ul>
   </div>
 
@@ -86,8 +86,8 @@
   <table id="tbl2"></table>
   <div class="card2">
     <div><b>Power (two paths, shared ground only)</b><ul>
-      <li>12 V adapter → buck IN+ / IN− → OUT 5.8 V</li>
-      <li>Buck OUT+ / OUT− → rail L+1 / L−1 (Uno side)</li>
+      <li>LIZVOR adapter set to <b>5.8 V</b> (meter, knob taped) → terminal block</li>
+      <li>Terminal block + / − → rail L+24 / L−24 (Uno side)</li>
       <li>9 V battery → Uno barrel jack (logic only)</li>
       <li>Rail L−25 → Uno GND (common ground: required)</li>
       <li>1000 µF cap: <b>long leg L+23</b>, short / striped leg L−23 (backwards = can pop)</li>
@@ -107,7 +107,7 @@
 </main>
 <script>
 const S = [
-  { k:"T", n:"Turntable", s:"MG996R", pin:"D9", row:9,  plus:"buck OUT+", minus:"buck OUT−", lead:"cut extension: power to buck, signal to Uno", route:"inside the base → front exit" },
+  { k:"T", n:"Turntable", s:"MG996R", pin:"D9", row:9,  plus:"terminal block +", minus:"terminal block −", lead:"cut extension: power to the terminal block, signal to the board", route:"inside the base → front exit" },
   { k:"L", n:"Lift",      s:"MG90S",  pin:"D10", row:3, plus:"L+3", minus:"L−3", lead:"300 mm extension", route:"spine → turret notch → base hole → front exit" },
   { k:"W", n:"Wrist",     s:"MG90S",  pin:"D6", row:5,  plus:"L+5", minus:"L−5", lead:"300 mm extension", route:"carriage loop → spine → base hole → front exit" },
   { k:"G", n:"Gripper",   s:"SG90",   pin:"D5", row:7,  plus:"L+7", minus:"L−7", lead:"500 mm extension", route:"claw → wrist loop → spine → base hole → front exit" },
