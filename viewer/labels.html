@@ -90,11 +90,11 @@
       <li>Buck OUT+ / OUT− → rail L+1 / L−1 (Uno side)</li>
       <li>9 V battery → Uno barrel jack (logic only)</li>
       <li>Rail L−25 → Uno GND (common ground: required)</li>
-      <li>1000 µF cap L+23 / L−23, stripe to −</li>
+      <li>1000 µF cap: <b>long leg L+23</b>, short / striped leg L−23 (backwards = can pop)</li>
     </ul></div>
     <div><b>Button, LED, fixes</b><ul>
       <li>START: a16 → Uno D4, a18 → L−15</li>
-      <li>LED + 220 Ω in Uno D13 / GND (off idle, blink moving, on done)</li>
+      <li>LED: 220 Ω in D13 → <b>LED long leg</b>; short leg (flat side) in GND (off idle, blink moving, on done)</li>
       <li>Servo buzzes / jitters → check rail = 5.8 V and the GND link</li>
       <li>One servo dead → swap the jumper pins to test, then the servo</li>
       <li>Values changed → <code>viewer/control.html</code>, re-flash</li>

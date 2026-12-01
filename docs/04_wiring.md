@@ -83,14 +83,14 @@ servo jumps at a time. All four at once would pull 4.8 A, over the 12 V adapter'
 | 12 V jack + | XL4015 IN+ | red | Servo power only. "Jack" = the DC panel jack or the LIZVOR terminal-block tip |
 | 12 V jack − | XL4015 IN− | black | |
 | XL4015 OUT+ / OUT− | servo rail + / GND, and the MG996R's red / brown | red / black | 5.8 V. MG996R power on the terminals, not the breadboard |
-| 1000 µF capacitor | across the servo rail, stripe (−) to GND | — | Optional while testing; fit before the final runs |
+| 1000 µF capacitor | **long leg (+) → L+23**, short leg (−, stripe side) → **L−23** | — | Backwards it heats up and can bulge or pop: check before power-on. Optional while testing; fit before the final runs |
 | GND rail | Uno GND | black | **common ground: required** (the servo signals need it) |
 | Turntable servo MG996R | signal → breadboard **a9**, jumper **b9 → D9** (+ / − at the buck terminals) | orange | One extension lead is cut to split its power from its signal |
 | Lift servo MG90S | signal → breadboard **a3**, jumper **b3 → D10** (+ L+3, − L−3) | orange | 300 mm extension lead |
 | Wrist servo MG90S | signal → breadboard **a5**, jumper **b5 → D6** (+ L+5, − L−5) | orange | 300 mm lead. Code widens its pulse range to 500–2500 µs to reach 180° |
 | Gripper servo SG90 | signal → breadboard **a7**, jumper **b7 → D5** (+ L+7, − L−7) | orange | 500 mm extension lead (or a taped jumper chain, see 11_bom) |
-| START button (12 mm) | **D4** → button → GND | green / black | `INPUT_PULLUP`, debounced in code |
-| Status LED | **D13** → 220 Ω → LED → GND | yellow / black | off = idle, blinking = moving, on = done |
+| START button (4 legs) | **D4** → button → GND: straddles the gap, e16 / e18 / f16 / f18 (if it reads always pressed, turn it 90°) | green / black | `INPUT_PULLUP`, debounced in code |
+| Status LED | **D13** → 220 Ω (either way round) → LED **long leg (+)**; LED **short leg (−, flat side of the rim)** → the GND beside D13 | — | off = idle, blinking = moving, on = done |
 
 The Servo library works on any pin. It disables `analogWrite` on D9/D10, which this design
 doesn't need. The lift, wrist and gripper servos ride on the moving column, so their leads go

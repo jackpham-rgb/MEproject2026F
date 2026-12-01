@@ -54,13 +54,13 @@ const INFO = {
     not: "A 5 V 4 A adapter direct scored 6/9 vs 7/9; AA packs and 9 V batteries sag under servo current. The LIZVOR set to 5.8 V works for testing, the buck is safer for the demo." },
   mini_breadboard: { t: "Breadboard + power rails", what: "Half-size 400-point (82.5 × 54.6 mm): rows 1–30, columns a–j, + / − rails on both sides", why: "Power only: + rail = 5.8 V, − rail = GND; each servo's red / brown jumper goes in the rails, the capacitor across them, and the START button is the one part in the middle. Signals skip the board and go straight to the Uno. 13 jumpers in all.",
     not: "A panel-mounted button was the first plan: on the breadboard it's one less part. A soldered perfboard is neater but can't be changed while calibrating.", also: "The MG996R's power skips the breadboard (2.5 A stall > ~1 A per contact): only its orange signal comes here." },
-  capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail, striped leg to −", why: "A local reservoir: servo start-up spikes last milliseconds, faster than the buck reacts, so the capacitor supplies them and the rail doesn't dip and twitch the other servos.", not: "Bigger isn't better here: 1000 µF covers the spikes; a 100 µF would be too small for the MG996R. Optional while testing, fitted for the final runs." },
+  capacitor_1000uF: { t: "1000 µF capacitor", what: "Across the servo rail: long leg (+) in L+23, short striped leg (−) in L−23", why: "A local reservoir: servo start-up spikes last milliseconds, faster than the buck reacts, so the capacitor supplies them and the rail doesn't dip and twitch the other servos.", not: "Bigger isn't better here: 1000 µF covers the spikes; a 100 µF would be too small for the MG996R. Optional while testing, fitted for the final runs." },
   dc_jack: { t: "12 V power jack", what: "On the front panel", why: "Servo power in, to the buck. Unplug it for transport." },
   battery: { t: "9 V battery (Arduino only)", what: "With a snap clip + 5.5 × 2.1 mm barrel plug", why: "The Arduino gets its own supply, so a servo stall can never brown it out or reset it mid-run. ~9 h of use.",
     not: "Running the Uno from the servo supply: a stall drops the rail and resets the sequence. USB only: then it can't run away from the laptop.", also: "Grounds are still joined (rail − to Arduino GND): the servo signals need a common reference." },
   button: { t: "START button", what: "12 mm tactile switch on the breadboard, D4 → GND", why: "The assignment allows one start and no other human input: one press runs everything, a second press (can removed) goes home.",
     not: "An IR remote needs a receiver, a library and a battery, and stray IR could start it; a timer start can't be controlled at the demo." },
-  led: { t: "Status LED + 220 Ω", what: "Plugged straight into the Uno's header: resistor in D13, LED short leg in the GND next to it", why: "Off = waiting, blinking = moving, on = done: you see the state without a laptop. D13 and GND are neighbours on the header, so it needs no jumper and no breadboard space.", not: "On the breadboard it would need a jumper from D13 and a spot in the middle; the Uno's own 'L' LED shows the same thing but is small and under the arm." },
+  led: { t: "Status LED + 220 Ω", what: "Plugged straight into the Uno's header: resistor in D13 → LED long leg (+); LED short leg (−, flat side) in the GND next to it", why: "Off = waiting, blinking = moving, on = done: you see the state without a laptop. D13 and GND are neighbours on the header, so it needs no jumper and no breadboard space.", not: "On the breadboard it would need a jumper from D13 and a spot in the middle; the Uno's own 'L' LED shows the same thing but is small and under the arm." },
   cable: { t: "Servo cables", what: "Orange signal, red +, brown −", why: "Each lead goes through the holes made for it: spine window → turret notch → base hole → inside the base → front exit → tray.",
     not: "Running them outside the robot: they snag on the arm's sweep and get pulled during transport.", also: "Loops at every moving joint; zip ties on the spine." },
   tie: { t: "Zip ties", what: "Small, black", why: "Hold the bundle to the back of the spine and at the tray so a tug can't pull a plug." },
@@ -171,7 +171,7 @@ const BB = {
   rails: { "L-": -20.3, "L+": -17.8 },                                // x offset from the centre line
   parts: [
     { id: "button", holes: ["e16", "f16", "e18", "f18"], label: "START button, straddles the gap (rows 16-18)" },
-    { id: "cap", holes: ["L+23", "L-23"], label: "1000 µF capacitor across the power rails (stripe to −)" },
+    { id: "cap", holes: ["L+23", "L-23"], label: "1000 µF capacitor across the power rails: long leg (+) L+23, short leg / stripe (−) L−23" },
   ],
   // [net, from, to, colour, how]   holes: a1..j30, L+1..L+25 / L-1..L-25 (the one rail pair), or a terminal / pin name
   // Each servo plug is FEMALE: a male-to-male jumper goes into each of its 3 sockets (red → + rail, brown → − rail,
@@ -186,7 +186,9 @@ const BB = {
     ["GND", "L-25", "Uno GND (power header)", "k", "M-M jumper"],
   ],
   offboard: [
-    "LED + 220 Ω straight in the Uno's header: resistor leg in D13, LED long leg on the resistor, short leg in the GND next to D13 (they're neighbours): no jumper, no breadboard.",
+    "LED + 220 Ω straight in the Uno's header (D13 and the GND beside it are neighbours): one resistor leg in D13 (a resistor has no direction), its other leg twisted to the LED's LONG leg (+, anode); the LED's SHORT leg (−, cathode, the flat side of the rim) in GND. LED backwards = it just stays dark, no damage: turn it round. No jumper, no breadboard.",
+    "1000 µF capacitor: LONG leg (+) → L+23, SHORT leg (−, the side with the stripe of − signs) → L−23. Backwards it heats up and can bulge or pop: check before power-on.",
+    "START button (4 legs): straddles the gap, legs in e16 / e18 / f16 / f18. The legs on the same side are always connected; if it reads as always pressed, turn it 90°.",
     "Turntable MG996R red / brown → buck OUT+ / OUT− screw terminals (its lead is cut for this); only its orange gets a jumper (row 9 → D9).",
     "9 V battery (lying flat behind the Uno) → snap → barrel plug in the Uno's jack.",
   ],
