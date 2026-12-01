@@ -39,11 +39,7 @@ The robot changed after the CAD / drawings / report were made. Before hand-in, u
 
 | Item | State |
 |---|---|
-| 3D robot page (`web/data/final.json`) | ✔ updated (`personal/backend/tools/update_final.py`) |
-| Wiring doc, bench test, schematic, wiring diagram, manual PART E | ✔ updated |
-| CAD model `cad/step/` (STEP, last export 2026-11-26) | ✘ re-export: new spine, frame v5, no buck |
-| `Drawings.pdf` (CA-202 spine, CA-401 gripper frame, CA-102 tray) | ✘ regenerate |
-| `Assembly_Manual.pdf` PART M (mechanical steps, part pictures) | ✘ old spine / frame / buck in the pictures |
-| `BOM.md` / `BOM.csv` | ✘ remove the buck, check part revisions |
-| `Engineering_Report.docx` | ✘ buck, sequence + timing, values, LED, wiring, test results |
-| Collision / mech checks (`cad/check/`) | ✘ re-run on the updated model |
+| CAD parts list | ✔ `personal/backend/cad/as_built.py` (export, drawings, checks, BOM, manual all use it) |
+| 3D page, STEP model, Drawings.pdf, BOM, Assembly_Manual.pdf, Engineering_Report.docx | ✔ regenerated 2026-12-01 |
+| Checks | ✔ mech 55/55, wiring PASS, assembly order PASS; collision: one open item below |
+| **Open** | gripper frame v5 grazes the base top edge (~1 mm, 2.8 mm³) at the end of the FLIP over the target with the 10 mm lift; 12 mm lift clears it (user to decide) |

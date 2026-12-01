@@ -112,7 +112,7 @@ C.push(para([r("The selected design (Concept A) is a small crane on a turntable.
 C.push(para("Before ordering hardware, the design was verified as far as possible on the laptop:"));
 [
   "Detail CAD of every printed and purchased part, with PETG print tolerances and screws from the team's Harbor Freight #67675 kit.",
-  "A collision check that runs the real firmware sequence through the CAD in 289 poses: no part touches another or the table, the can lands inverted at (127.0, 0.0) mm with 0.0° tilt, and the robot stays 37 mm inside its tip-over footprint.",
+  "A collision check that runs the firmware sequence through the as-built CAD in 313 poses: the can lands inverted at (127.0, 0.0) mm with 0.0° tilt, the robot stays 36 mm inside its tip-over footprint, and the only contact is a 1 mm graze of the gripper frame on the base at the end of the flip (fixed by a 12 mm lift).",
   "Mechanical analysis: lift clearance, grip force, servo torques (5× and 30× margins), lift jam check.",
   "Electrical analysis: servo signals replayed from the firmware, a current budget, and an ngspice/LTspice circuit run comparing power designs. As built, the Uno runs on its own 9 V battery and the servos on an adjustable adapter set to 5.8 V (no buck converter).",
   "The firmware compiles for the Uno (29.7 % flash) and passes 25 tests on a simulated Uno (sequence, homing, button, LED).",
@@ -264,7 +264,7 @@ C.push(spacer());
 
 // 11 conclusion
 C.push(h1("11. Conclusion"));
-C.push(para("The robot is built and calibrated, and the CAD, drawings and BOM in this package match it. The as-built design runs collision-free through the full firmware sequence in CAD (the can lands inverted and level at the target and clears the table by 4.1 mm mid-flip), every servo has at least a 5× torque margin, and the Uno has its own supply so a servo stall cannot reset it. What remains is the demo itself: the trial runs in the requirement check, whose results go in section 10."));
+C.push(para("The robot is built and calibrated, and the CAD, drawings and BOM in this package match it. In CAD the as-built design runs the full firmware sequence with the can landing inverted and level at the target and clearing the table by 4.1 mm mid-flip; one contact remains: at the end of the flip over the target, the gripper frame's widened outer post touches the base's top edge (about 1 mm, 2.8 mm³), which a 12 mm lift (LIFT_UP re-calibrated 2 mm higher) removes, every servo has at least a 5× torque margin, and the Uno has its own supply so a servo stall cannot reset it. What remains is the demo itself: the trial runs in the requirement check, whose results go in section 10."));
 
 // appendix
 C.push(h1("Appendix A. Drawings"));

@@ -1,10 +1,10 @@
 COLLISION SWEEP: 313 poses x 32 parts, solid booleans, tolerance 1.0 mm^3
   sequence: HOME > GRIP > LIFT > TURN > FLIP > LOWER > RELEASE > RAISE > OPEN > H-CLOSE > H-WRIST > H-LOWER > H-TURN > H-OPEN
-  FAIL  turntable_servo_MG996R x turret_plate: 313 poses, first at HOME (43.5 mm^3), max 43.5 mm^3
   FAIL  base x gripper_frame: 4 poses, first at FLIP (2.8 mm^3), max 2.8 mm^3
   tightest gaps between parts that move relative to each other (< 4.0 mm):
      0.00 mm  finger_R x gripper_frame  (at HOME)
      0.00 mm  finger_L x gripper_frame  (at HOME)
+     0.00 mm  turntable_servo_MG996R x turret_plate  (at HOME)
      0.01 mm  LM6UU_R1 x rod_R  (at H-TURN)
      0.01 mm  LM6UU_R2 x rod_R  (at H-TURN)
      0.01 mm  LM6UU_L1 x rod_L  (at TURN)
@@ -12,7 +12,6 @@ COLLISION SWEEP: 313 poses x 32 parts, solid booleans, tolerance 1.0 mm^3
      0.14 mm  finger_L x finger_R  (at RELEASE)
      0.23 mm  base x turntable_horn  (at HOME)
      0.26 mm  base x gripper_frame  (at FLIP)
-     0.32 mm  can_bumper x finger_R  (at RELEASE)
   can after LOWER: centre (127.0, 0.0) mm (target (127.0, 0.0)), INVERTED, tilt 0.0 deg, bottom at z = -0.02 mm -> PASS
   gap measurement: every 4th pose (78); collision booleans: every pose
   pads at GRIP end: 0.00 mm from the can (0 = touching; the servo then squeezes past contact); at RELEASE end: 7.3 mm clear
@@ -22,7 +21,7 @@ COLLISION SWEEP: 313 poses x 32 parts, solid booleans, tolerance 1.0 mm^3
 MASS (printed: volume x 1.27 g/cc x 0.60 fill factor, EST; purchased: typical datasheet mass)
   robot total 536 g (printed 284 g, purchased 252 g), can 15 g
   PETG filament ~284 g (+ supports / purge ~15 %)
-  CG at home: (-3.4, -20.9, 57.8) mm
+  CG at home: (-3.4, -20.9, 57.7) mm
     turret     127.4 g
     crank        1.0 g
     lift        85.5 g
@@ -36,4 +35,4 @@ SERVO LOADS FROM CAD MASSES (stall ratings at 5 V: MG996R 9.4, MG90S 1.8, SG90 1
   wrist: 53 g rotating (incl. can), CG 10.3 mm off the roll axis -> 0.05 kg*cm vs micro servo 1.8 -> 33x margin
   turntable: J = 7.2 kg*cm^2, accel torque 0.029 kg*cm vs MG996R 9.4 (weight on the 6807 bearing)
 
-(run time 960 s)
+(run time 966 s)
