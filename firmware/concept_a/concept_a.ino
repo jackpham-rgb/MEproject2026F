@@ -15,7 +15,7 @@
 // close the gripper -> wrist upright (still raised) -> lift down -> turn back -> open.
 // (Going home with the can still there would knock it over: the open arms are on both sides.)
 //
-// Laptop control (USB, 9600 baud, one command per line; viewer/control_panel.html does this for you):
+// Laptop control (USB, 9600 baud, one command per line; web/control_panel.html does this for you):
 //   s            same as pressing START (run, or go home after DONE)
 //   t 135        move one servo to an angle, eased: t = turntable, l = lift, w = wrist, g = gripper
 //   h            go to the HOME pose safely, one servo at a time (lift up, close, wrist, lift down, turn, open)
@@ -255,7 +255,7 @@ void setup() {
   now = makePose(TURN_START, LIFT_DOWN, WRIST_UP, GRIP_OPEN);
   writePose(now);                          // set the angle before attach so nothing jumps
   // Attach one servo at a time: if the robot was left away from home, only one servo jumps
-  // (and pulls stall current) at once, not all 4 (4.8 A). See EE/README.md.
+  // (and pulls stall current) at once, not all 4 (4.8 A). See personal/EE/README.md.
   turnServo.attach(PIN_TURN);                                  delay(ATTACH_GAP_MS);
   liftServo.attach(PIN_LIFT);                                  delay(ATTACH_GAP_MS);
   wristServo.attach(PIN_WRIST, WRIST_MIN_US, WRIST_MAX_US);    delay(ATTACH_GAP_MS);

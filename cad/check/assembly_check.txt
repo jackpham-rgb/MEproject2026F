@@ -1,4 +1,4 @@
-ASSEMBLY CHECK: every part slides to its place along its arrow (backend/tools/make_manual.py)
+ASSEMBLY CHECK: every part slides to its place along its arrow (personal/backend/tools/make_manual.py)
 solid booleans every 3 mm of travel; overlap > 1.0 mm³ with an assembled part = blocked
 
  1. Linear bearings into the carriage    PASS

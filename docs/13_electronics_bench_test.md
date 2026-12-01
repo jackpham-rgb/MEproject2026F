@@ -4,7 +4,7 @@ Wire everything flat on the table, servos loose (no horns, nothing printed neede
 power and every servo work. Do this **while the parts print** (the prints take ~29 h). If something is
 wrong here, it is a 5-minute fix; inside the robot it is an hour.
 
-Sketch: `firmware/bench_test/bench_test.ino` (button + LED driven, Serial Monitor optional at 9600).
+Sketch: `personal/firmware/bench_test/bench_test.ino` (button + LED driven, Serial Monitor optional at 9600).
 Diagram: `docs/wiring/wiring_diagram.png`. Have the multimeter ready.
 
 ## 1. Power, no servos yet
@@ -42,7 +42,7 @@ Each test: smooth, no buzzing, the Uno doesn't reset (no 3× blink in the middle
 
 1. Upload `firmware/concept_a/concept_a.ino` with the Arduino IDE, then **close the IDE's Serial Monitor**
    (only one program can use the USB port).
-2. Open `viewer/control_panel.html` in **Chrome or Edge** (or the project site link). Click
+2. Open `web/control_panel.html` in **Chrome or Edge** (or the project site link). Click
    **Connect to Arduino** and pick the Uno's port. The Uno restarts; after ~2 s the angles appear.
 3. Each servo has a slider, ±5° buttons and its working angles (base START 135° / TARGET 45°, lift DOWN / UP,
    wrist UPRIGHT / FLIPPED, grip OPEN / RELEASE / CLOSED). Every move is smooth and stays inside safe limits.
@@ -58,7 +58,7 @@ Each test: smooth, no buzzing, the Uno doesn't reset (no 3× blink in the middle
 | Press during the action | Nothing happens (the button only starts the action or sends it home) |
 | STOP during a move | Holds; HOME before the next START |
 
-Tested without hardware: the firmware's commands on a simulated Uno (`backend/tools/firmware_test/run.sh`,
+Tested without hardware: the firmware's commands on a simulated Uno (`personal/backend/tools/firmware_test/run.sh`,
 15 checks) and the page driving the live firmware through a fake USB port (`panel_test.js`, 11 checks).
 
 ## 3. If something is wrong

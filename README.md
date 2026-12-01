@@ -11,12 +11,12 @@ Live site: **https://jackpham-rgb.github.io/MEproject2026F/**
 
 | I want to… | Open |
 |---|---|
-| **See it** | [3D robot](viewer/robot.html): every cable, the sequence animated · [Design story](viewer/design.html) |
-| **Build / wire it** | [Assembly manual (PDF)](docs/12_assembly_manual.pdf) · [Wiring](docs/04_wiring.md) · [Breadboard layout](viewer/breadboard.html) · [Service card + cable labels](viewer/labels.html) |
-| **Test the electronics** | [Bench test](docs/13_electronics_bench_test.md) (`firmware/bench_test/`) |
-| **Calibrate** | Upload `firmware/calibrate/calibrate.ino`, then [Quick calibration](viewer/control.html) · [Lift calibration](viewer/lift_cal.html) · [Horn setup](viewer/horn_setup.html) · [Calibration record](firmware/CALIBRATION.md) |
-| **Run it** | Upload `firmware/concept_a/concept_a.ino` (Arduino IDE, board Uno), press START · [Laptop control panel](viewer/control_panel.html) |
-| **Test day** | [Requirement check](viewer/final_check.html): recalibration, every requirement measured, trial runs |
+| **See it** | [3D robot](web/robot.html): every cable, the sequence animated · [Design story](web/design.html) |
+| **Build / wire it** | [Assembly manual (PDF)](Assembly_Manual.pdf) · [Wiring](docs/04_wiring.md) · [Breadboard layout](web/breadboard.html) · [Service card + cable labels](web/labels.html) |
+| **Test the electronics** | [Bench test](docs/13_electronics_bench_test.md) (`personal/firmware/bench_test/`) |
+| **Calibrate** | Upload `firmware/calibrate/calibrate.ino`, then [Quick calibration](web/control.html) · [Lift calibration](web/lift_cal.html) · [Horn setup](web/horn_setup.html) · [Calibration record](firmware/CALIBRATION.md) |
+| **Run it** | Upload `firmware/concept_a/concept_a.ino` (Arduino IDE, board Uno), press START · [Laptop control panel](web/control_panel.html) |
+| **Test day** | [Requirement check](web/final_check.html): recalibration, every requirement measured, trial runs |
 | **Print parts / spares** | [cad/print/README.md](cad/print/README.md) |
 
 ## Deliverables (per the assignment)
@@ -25,24 +25,23 @@ Live site: **https://jackpham-rgb.github.io/MEproject2026F/**
 |---|---|---|
 | A · PDR | 3+ concepts, decision matrix | [Concepts + decision matrix](docs/01_concepts_and_decision_matrix.md) · [matrix (xlsx)](docs/decision_matrix_and_bom.xlsx) |
 | A · PDR | Preliminary CAD, load-bearing function resolved | [CAD model (STEP)](cad/step/concept_a_assembly.step) · [engineering checks](cad/check/mech_report.txt) · [collision check](cad/check/check_report.txt) |
-| B · Demo | Live functional test | [Assembly manual](docs/12_assembly_manual.pdf) · [Requirement check + trial runs](viewer/final_check.html) |
-| C · Package | Detailed CAD | [Assembly STEP](cad/step/concept_a_assembly.step) + part STEPs in `cad/step/parts/` · [3D robot](viewer/robot.html) |
-| C · Package | 2D dimensioned drawings | [All drawings (PDF)](docs/drawings/all_drawings.pdf) |
-| C · Package | Top-level BOM | [BOM](docs/05_bom.md) · [bom.csv](docs/bom.csv) |
-| C · Package | Engineering report + RTM | [Engineering report (docx)](docs/Engineering_Report_ConceptA.docx) · [RTM](docs/06_rvtm.md) |
+| B · Demo | Live functional test | [Assembly manual](Assembly_Manual.pdf) · [Requirement check + trial runs](web/final_check.html) |
+| C · Package | Detailed CAD | [Assembly STEP](cad/step/concept_a_assembly.step) + part STEPs in `cad/step/parts/` · [3D robot](web/robot.html) |
+| C · Package | 2D dimensioned drawings | [All drawings (PDF)](Drawings.pdf) |
+| C · Package | Top-level BOM | [BOM](BOM.md) · [bom.csv](BOM.csv) |
+| C · Package | Engineering report + RTM | [Engineering report (docx)](Engineering_Report.docx) · [RTM](docs/06_rvtm.md) |
 | C · Package | Wiring diagram | [Wiring diagram](docs/wiring/wiring_diagram.png) · [Schematic](docs/wiring/schematic.png) · [Wiring](docs/04_wiring.md) |
 | C · Package | Code + discussion | [`firmware/concept_a/concept_a.ino`](firmware/concept_a/concept_a.ino) (report section 7) |
-| C · Package | Test results | Report section 10, from the [requirement check](viewer/final_check.html) after the demo |
+| C · Package | Test results | Report section 10, from the [requirement check](web/final_check.html) after the demo |
 
 ## Folders
 
-| Folder | What's in it |
+| | |
 |---|---|
-| `firmware/` | `concept_a/` (the robot), `calibrate/`, `bench_test/`, calibration record |
-| `viewer/` | Web pages: 3D robot, design story, breadboard, calibration, lift calibration, horn setup, control panel, requirement check, service card |
-| `docs/` | Report, RTM (06), BOM (05), concepts + decision matrix (01), drawings, wiring (04), assembly manual (12), bench test (13) |
-| `cad/` | `step/` (the CAD model, open in SolidWorks / Fusion), `print/` (print plates, STL, spares), `check/` (collision + engineering checks) |
-| `EE/` | Circuit (LTspice) and power simulation |
-| `backend/` | The code that generates everything ([backend/README.md](backend/README.md)) |
-| `personal/` | For later (an Instructable / journal): design notes, animations, wiring videos |
-| `archive/` | Old or replaced material, kept for reference |
+| `Engineering_Report.docx` · `Drawings.pdf` · `BOM.md` · `Assembly_Manual.pdf` | The hand-in documents |
+| `firmware/` | `concept_a/` (what the robot runs), `calibrate/`, calibration record |
+| `web/` | The pages above (3D robot, calibration, requirement check, service card…) |
+| `cad/` | `step/` (CAD model), `print/` (print plates, spares), `check/` (engineering checks) |
+| `docs/` | Concepts + decision matrix, wiring, RTM, bench test, per-part drawings, images |
+| `personal/` | Generators (`backend/`, `EE/`), bench-test sketch, journal + media for a later Instructable |
+| `archive/` | Old or replaced material |

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Card and Labels</title>
+<meta name="description" content="Can flipping robot arm: printable service card for the tray and tape-flag labels T / L / W / G for the servo cables.">
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#14181d; --muted:#5d6670; --line:#c9ced6; --acc:#2f72e0; --tint:#eef3fd;
+          --T:#c0392b; --L:#1e7d4f; --W:#2f62c9; --G:#8a4fbf; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121417; --card:#1c1f24; --ink:#e8eaed; --muted:#9aa3ad; --line:#353a42; --acc:#5b93f0; --tint:#1d2633; } }
+  :root[data-theme="dark"] { --bg:#121417; --card:#1c1f24; --ink:#e8eaed; --muted:#9aa3ad; --line:#353a42; --acc:#5b93f0; --tint:#1d2633; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:16px; }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:18px; margin:24px 0 8px; }
+  .sub { color:var(--muted); margin:0 0 12px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .phil { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:10px; }
+  .phil div { background:var(--tint); border-radius:10px; padding:10px 12px; font-size:14px; }
+  .phil b { display:block; font-size:15px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--tint); }
+  .tag { display:inline-block; min-width:26px; text-align:center; font-weight:800; color:#fff; border-radius:5px; padding:0 6px; }
+  .tT { background:var(--T); } .tL { background:var(--L); } .tW { background:var(--W); } .tG { background:var(--G); }
+  .r { color:#c0392b; font-weight:600; } .b { color:#8a5a2b; font-weight:600; } .o { color:#d9822b; font-weight:600; }
+  ul { margin:6px 0; padding-left:20px; } li { margin:3px 0; }
+  .btn { border:1px solid var(--acc); background:var(--acc); color:#fff; border-radius:8px; padding:7px 14px; font:inherit; cursor:pointer; }
+  /* printable sheet: always light, real size */
+  .sheet { background:#fff; color:#111; border:1px dashed #999; border-radius:6px; padding:8mm; margin-top:10px; }
+  .sheet h3 { margin:0 0 2mm; font-size:13pt; }
+  .sheet table { font-size:9.5pt; } .sheet th { background:#eef1f5; } .sheet th, .sheet td { border-color:#999; padding:1.2mm 2mm; }
+  .flags { display:flex; flex-wrap:wrap; gap:4mm; margin-top:4mm; }
+  .flag { width:44mm; height:16mm; border:1px solid #777; display:flex; }
+  .flag > div { flex:1; display:flex; align-items:center; justify-content:center; gap:2mm; font-weight:800; font-size:12pt; color:#fff; }
+  .flag > div + div { border-left:1px dashed #fff; }
+  .flag small { font-weight:600; font-size:8pt; }
+  .cut { font-size:8.5pt; color:#555; margin-top:2mm; }
+  .card2 { display:grid; grid-template-columns:1fr 1fr; gap:4mm; font-size:9pt; margin-top:3mm; }
+  .card2 ul { padding-left:4mm; margin:0; }
+  @media (max-width:640px) { .card2 { grid-template-columns:1fr; } }
+  @media print {
+    body { background:#fff; } main { padding:0; max-width:none; }
+    .noprint { display:none !important; }
+    .sheet { border:none; padding:0; margin:0; }
+    .flag > div { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .tag { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+<div class="noprint">
+  <h1>Service card and cable labels</h1>
+  <p class="sub">Can flipping robot arm. Everything that can need service sits taped to the tray, and every cable says where it goes. Print the sheet below, tape the card next to the breadboard and wrap a flag on each servo cable. <a href="../index.html">Home</a> · <a href="breadboard.html">Breadboard layout</a> · <a href="design.html">Design story</a></p>
+
+  <h2>Design philosophy</h2>
+  <div class="phil">
+    <div><b>Repairable</b>Every electrical part is taped, not glued or soldered: the breadboard, power terminal block, 9 V battery and Uno lift off and swap in minutes. Servo leads plug into jumpers, so a dead servo is unplugged and replaced without touching the rest.</div>
+    <div><b>Replicable</b>Printed parts come from the repeatable print plates (<code>cad/print/reprint/</code>), the wiring from one table, the servo numbers from one calibration record. A second robot is built from the same three sources.</div>
+    <div><b>Easy to maintain</b>The answer is on the robot: the service card on the tray lists every connection, and the T / L / W / G flags tell you which cable is which without tracing it through the spine.</div>
+  </div>
+
+  <h2>How to label</h2>
+  <div class="box">
+    <ul>
+      <li><b>Tape down</b> the breadboard, power terminal block, 9 V battery and Uno on the tray (removable tape: painter's or electrical, not hot glue). Tape the service card beside the breadboard where you can read it.</li>
+      <li><b>One flag per servo cable, at the breadboard end:</b> wrap the flag round the cable just before the plug joint so it folds onto itself (letter on both sides). If you have spare flags, add a second one at the servo end of the extension.</li>
+      <li><b>Signals go through the board:</b> each orange goes into column a of its row, and a short jumper from column b goes to the Uno. Put a small tape band with the same letter on each short jumper (e.g. "L" on b3 → D10). Then a loose orange wire is never a mystery.</li>
+      <li><b>Bundle, don't tie tight:</b> one loose tape bundle per servo (its red, brown and orange together) keeps each cable in one piece. Leave the loops at the turntable and spine free so the 90° turn and the lift don't pull on them.</li>
+      <li><b>Turntable (T) is different:</b> its red / brown go to the adapter's terminal block, only its orange goes on the board (row 9). Flag the cut point.</li>
+    </ul>
+  </div>
+
+  <h2>The label table</h2>
+  <div class="scroll"><table id="tbl"></table></div>
+  <p class="sub" style="margin-top:6px">Same table as on the printable card. Source: <code>docs/04_wiring.md</code> "Cable labels" and the breadboard layout.</p>
+
+  <p><button class="btn" onclick="window.print()">Print the card + flags</button> <span class="sub">Print at 100 % (no "fit to page"). The flags are real size.</span></p>
+</div>
+
+<div class="sheet">
+  <h3>Can flipping robot arm · service card</h3>
+  <table id="tbl2"></table>
+  <div class="card2">
+    <div><b>Power (two paths, shared ground only)</b><ul>
+      <li>LIZVOR adapter set to <b>5.8 V</b> (meter, knob taped) → terminal block</li>
+      <li>Terminal block + / − → rail L+24 / L−24 (Uno side)</li>
+      <li>9 V battery → Uno barrel jack (logic only)</li>
+      <li>Rail L−25 → Uno GND (common ground: required)</li>
+      <li>1000 µF cap: <b>long leg L+23</b>, short / striped leg L−23 (backwards = can pop)</li>
+    </ul></div>
+    <div><b>Button, LED, fixes</b><ul>
+      <li>START: a16 → Uno D4, a18 → L−15</li>
+      <li>LED: 220 Ω in D13 → <b>LED long leg</b>; short leg (flat side) in GND (off at home, flashing during the action, off at DONE, steady on while returning home)</li>
+      <li>Servo buzzes / jitters → check rail = 5.8 V and the GND link</li>
+      <li>One servo dead → swap the jumper pins to test, then the servo</li>
+      <li>Values changed → <code>web/control.html</code>, re-flash</li>
+    </ul></div>
+  </div>
+  <div class="card2" id="calib"></div>
+  <div class="flags" id="flags"></div>
+  <div class="cut">Cut out each flag, fold on the dashed line round the cable so the letter shows on both sides, and wrap clear tape over it.</div>
+</div>
+</main>
+<script>
+const S = [
+  { k:"T", n:"Turntable", s:"MG996R", pin:"D9", row:9,  plus:"terminal block +", minus:"terminal block −", lead:"cut extension: power to the terminal block, signal to the board", route:"inside the base → front exit" },
+  { k:"L", n:"Lift",      s:"MG90S",  pin:"D10", row:3, plus:"L+3", minus:"L−3", lead:"300 mm extension", route:"spine → turret notch → base hole → front exit" },
+  { k:"W", n:"Wrist",     s:"MG90S",  pin:"D6", row:5,  plus:"L+5", minus:"L−5", lead:"300 mm extension", route:"carriage loop → spine → base hole → front exit" },
+  { k:"G", n:"Gripper",   s:"SG90",   pin:"D5", row:7,  plus:"L+7", minus:"L−7", lead:"500 mm extension", route:"claw → wrist loop → spine → base hole → front exit" },
+];
+const CAL = [["TURN_START",180],["TURN_TARGET",87],["LIFT_DOWN",139],["LIFT_UP",52],["WRIST_UP",7],["WRIST_FLIP",180],["GRIP_OPEN",20],["GRIP_CLOSED",100],["GRIP_RELEASE",60]];
+const head = `<tr><th>Tag</th><th>Servo</th><th>Signal <span class="o">orange</span></th><th>+ <span class="r">red</span></th><th>− <span class="b">brown</span></th><th>Lead</th><th>Route</th></tr>`;
+const rows = S.map(x => `<tr><td><span class="tag t${x.k}">${x.k}</span></td><td>${x.n} (${x.s})</td><td>a${x.row} → b${x.row} → Uno <b>${x.pin}</b></td><td>${x.plus}</td><td>${x.minus}</td><td>${x.lead}</td><td>${x.route}</td></tr>`).join("");
+document.getElementById("tbl").innerHTML = head + rows;
+document.getElementById("tbl2").innerHTML = head + rows;
+document.getElementById("calib").innerHTML = `<div style="grid-column:1/-1"><b>Calibrated raw values (in concept_a.ino; write new ones here in pencil if re-calibrated)</b><br>` +
+  CAL.map(([k,v]) => `${k} <b>${v}</b>`).join(" · ") + `</div>`;
+const col = k => getComputedStyle(document.documentElement).getPropertyValue("--" + k).trim();
+document.getElementById("flags").innerHTML = S.map(x =>
+  `<div class="flag"><div style="background:${col(x.k)}">${x.k}<small>${x.pin}</small></div><div style="background:${col(x.k)}">${x.k}<small>${x.pin}</small></div></div>`).join("").repeat(2)
+  + S.map(x => `<div class="flag" style="width:30mm;height:10mm"><div style="background:${col(x.k)};font-size:10pt">${x.k}</div><div style="background:${col(x.k)};font-size:10pt">${x.k}</div></div>`).join("");
+</script>
+</body>
+</html>

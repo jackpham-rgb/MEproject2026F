@@ -1,6 +1,6 @@
 # Design Analysis: Concept A (Claw + Wrist Flip + Turntable)
 
-Numbers come from `backend/sim/concept_a.py`, which reads the servo angles and move times straight out of
+Numbers come from `personal/backend/sim/concept_a.py`, which reads the servo angles and move times straight out of
 `firmware/concept_a/concept_a.ino`. Output: `personal/journal/sim/concept_a.txt`, `concept_a_clearance.png`,
 `concept_a_sequence.png`. Values marked **EST** get replaced with CAD mass properties and
 bench measurements.
@@ -48,7 +48,7 @@ both ends.
   hangs upside down in the arms.
 - **Minimum squeeze per arm:** SF·m·a / (2μ) = 3 × 0.015 × 10.5 / (2 × 0.6) = **0.39 N**.
 - **Dent onset:** about 8 N per arm (**EST**).
-- **Setting:** `GRIP_CLOSED` is set just past pad contact, so the soft pads squeeze about 0.5–1 N per arm (the SG90 can make at most 1.8 N per arm through the 44 mm finger lever; see `EE/README.md`).
+- **Setting:** `GRIP_CLOSED` is set just past pad contact, so the soft pads squeeze about 0.5–1 N per arm (the SG90 can make at most 1.8 N per arm through the 44 mm finger lever; see `personal/EE/README.md`).
   That's well inside the 0.4–8 N window.
 - **Why a fixed angle:** a hobby servo can't report when it has stopped, so the code goes to a
   fixed angle, calibrated once on a real can. No force sensor: the soft pads and the
@@ -61,7 +61,7 @@ both ends.
 | Turntable | inertia 8.2 kg·cm², α = 4.0 rad/s² | 0.03 | MG996R (9.4) | large. The 6807 bearing carries the weight, and the big servo is there for stiffness, not torque |
 | Lift, LM6UU bushings | 112 g moving, CG 2.9 in out from the column | 0.10 | MG90S (1.8) | ~18× |
 | Wrist | gripper + can ≈ 47 g, CG ~0.25 in off the axis (**EST**) | 0.03 | micro servo (1.8) | large |
-| Gripper | pad squeeze 0.5–1 N per arm (0.72 kg·cm at 0.8 N) | 0.72 | SG90 (1.6) | 2.2×; holding draws ~0.3 A (`EE/README.md`) |
+| Gripper | pad squeeze 0.5–1 N per arm (0.72 kg·cm at 0.8 N) | 0.72 | SG90 (1.6) | 2.2×; holding draws ~0.3 A (`personal/EE/README.md`) |
 
 ### Lift carriage: the jamming check (the drawer effect)
 
@@ -91,7 +91,7 @@ both ends.
 - **Tip-over:** the outboard moment is only 0.019 N·m. Add washers and rubber feet anyway, so the
   reaction from the turntable doesn't slide the base.
 - **Electronics:** all electrical calculations (servo PWM signals in firmware order, current
-  budget, rail voltage, LED / button values, LTspice circuit) are in **`EE/README.md`**. In short:
+  budget, rail voltage, LED / button values, LTspice circuit) are in **`personal/EE/README.md`**. In short:
   a 12 V wall adapter feeds the Uno's VIN and an XL4015 buck at 5.8 V for the servos; peak normal
   draw ≈ 0.65 A; the Uno holds 5.00 V even with a servo stalled (ngspice).
   The power-source comparison is in `docs/04_wiring.md` and `docs/decision_matrix_and_bom.xlsx`.
@@ -109,7 +109,7 @@ both ends.
 - **Homing only after the can is removed:** after release, the open arms are still on both sides
   of the can. Turning back would knock it over.
 - **Tested:** it compiles for the Uno at 6.3 KB (19 % flash). On an emulated ATmega328P it runs
-  the full sequence and the logged angles ease in and out (`backend/tools/emulate_concept_a.sh`).
+  the full sequence and the logged angles ease in and out (`personal/backend/tools/emulate_concept_a.sh`).
 
 ## 9. Known weaknesses and next steps
 

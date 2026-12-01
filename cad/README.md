@@ -1,6 +1,6 @@
 # CAD: Concept A
 
-Only CAD files live here. The code that makes them is in `backend/cad/`.
+Only CAD files live here. The code that makes them is in `personal/backend/cad/`.
 
 | Folder | What | Open with |
 |---|---|---|
@@ -9,7 +9,7 @@ Only CAD files live here. The code that makes them is in `backend/cad/`.
 | `step/fusion_sequence.json` | Joint values of the firmware sequence, read by the Fusion 360 animation script | — |
 | `print/stl/*.stl` | **Print-ready parts**, each turned to its best side and placed on the bed | any slicer (Cura, PrusaSlicer, Bambu Studio) |
 | `print/print_orientations.png`, `print/print_table.csv` | How each part sits on the bed, supports, time, mass | — |
-| `claw/` | **Claw only** (`claw.step` + motion file) for a close-up Fusion animation of the gripper: see `claw/README.md` | Fusion (script `backend/cad/fusion_claw/`) |
+| `claw/` | **Claw only** (`claw.step` + motion file) for a close-up Fusion animation of the gripper: see `claw/README.md` | Fusion (script `personal/backend/cad/fusion_claw/`) |
 | `wiring/wiring_harness.step` | Every wire as a solid, same origin as the assembly; `wiring/wiring_report.txt` is the routing check. See `archive/retired_2026-12-01/docs/10_wiring_3d.md` | open with the assembly |
 | `check/check_report.txt` | Motion check: collisions in 289 poses, landing, tip-over, servo loads | text |
 | `check/mass_table.csv` | Mass and centre of gravity of every part | Excel |
@@ -30,7 +30,7 @@ Coke can (66.2 × 122.2 mm) at START. 2D drawings: `docs/drawings/`.
    new features on top of the body. A single part can also be opened from `step/parts/`.
 
 Fusion 360 opens the same STEP (**File → Open → Open from my computer**). The script in
-`backend/cad/fusion_animate/` plays the firmware sequence on it with an interference check at every
+`personal/backend/cad/fusion_animate/` plays the firmware sequence on it with an interference check at every
 move (written without access to Fusion, so not yet run there).
 
 ## SolidWorks mates (to animate it by hand)
@@ -49,12 +49,12 @@ grip → lift → flip → turn → lower → release.
 
 ## Regenerating
 
-The CAD is parametric Python (CadQuery). After changing `backend/cad/model.py`:
+The CAD is parametric Python (CadQuery). After changing `personal/backend/cad/model.py`:
 
 ```bash
-python3.13 backend/cad/export.py       # cad/step/
-python3.13 backend/cad/check.py        # cad/check/ (~5 min)
-python3.13 backend/cad/print_prep.py   # cad/print/
-python3.13 backend/cad/drawings.py     # docs/drawings/
-python3.13 backend/cad/wiring.py       # cad/wiring/ (then node backend/tools/render_wiring_360.js)
+python3.13 personal/backend/cad/export.py       # cad/step/
+python3.13 personal/backend/cad/check.py        # cad/check/ (~5 min)
+python3.13 personal/backend/cad/print_prep.py   # cad/print/
+python3.13 personal/backend/cad/drawings.py     # docs/drawings/
+python3.13 personal/backend/cad/wiring.py       # cad/wiring/ (then node personal/backend/tools/render_wiring_360.js)
 ```

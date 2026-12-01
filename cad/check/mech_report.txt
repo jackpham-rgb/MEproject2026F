@@ -1,5 +1,5 @@
 ENGINEERING CHECKS: 55 checks, 55 PASS, 0 FAIL
-(backend/mech/mech_checks.py; CAD masses/inertias, firmware timing; EST = datasheet value)
+(personal/backend/mech/mech_checks.py; CAD masses/inertias, firmware timing; EST = datasheet value)
 
    area       check                                                      value                          limit                    result
    Servos     SG90 (grip): torque demand / torque available              44.9%                          ≤ 50%                    PASS

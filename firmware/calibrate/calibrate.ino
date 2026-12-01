@@ -14,7 +14,7 @@
 //     ts = TURN_START    tt = TURN_TARGET    ld = LIFT_DOWN    lu = LIFT_UP
 //     wu = WRIST_UP      wf = WRIST_FLIP     go = GRIP_OPEN    gc = GRIP_CLOSED   gr = GRIP_RELEASE
 //   r       run the whole sequence ONE MOVE AT A TIME with the saved numbers: press Enter for each move, q to stop
-//   ?       print the current angles      v ts 133  set a saved number without moving (used by viewer/control.html)
+//   ?       print the current angles      v ts 133  set a saved number without moving (used by web/control.html)
 //   p       print the saved numbers as the lines to paste at the top of firmware/concept_a/concept_a.ino
 //
 // The first move of a limp servo jumps it to its last known angle (180/139/7/20 at power-up): hold the arm clear.

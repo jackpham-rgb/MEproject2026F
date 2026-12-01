@@ -1,7 +1,7 @@
 # How the motors and the claw work: Concept A
 
 Four hobby servos, **one moving at a time**. Each servo holds an angle set by a pulse from the Uno
-(see `EE/README.md` for the signals). Every move eases in and out (slow, fast, slow) so the light
+(see `personal/EE/README.md` for the signals). Every move eases in and out (slow, fast, slow) so the light
 can isn't shaken loose.
 
 ![Home pose](../../docs/report_img/cad_home.png)
@@ -51,7 +51,7 @@ again, because the open arms straddle the can.
 ## See it in Fusion 360
 
 Same 4 files as before: `cad/step/concept_a_assembly.step` + `cad/step/fusion_sequence.json` in one
-folder, and `backend/cad/fusion_animate/fusion_animate.py` + `.manifest` in a folder named
+folder, and `personal/backend/cad/fusion_animate/fusion_animate.py` + `.manifest` in a folder named
 `fusion_animate`. (Download `fusion_animate.py` again: the guided tour is new.)
 
 1. **Shift + S** → select **fusion_animate** → **Run** → choose `concept_a_assembly.step`.

@@ -29,5 +29,5 @@ Printer problems: `archive/retired_2026-11-30/docs/15_cr6se_print_troubleshootin
 
 ![Print orientations](print_orientations.png)
 
-Regenerate after changing `backend/cad/model.py`: `python3.13 backend/cad/export.py && python3.13 backend/cad/print_prep.py`,
-then `backend/tools/make_plate_inis.py` and `backend/tools/make_plate_files.py`.
+Regenerate after changing `personal/backend/cad/model.py`: `python3.13 personal/backend/cad/export.py && python3.13 personal/backend/cad/print_prep.py`,
+then `personal/backend/tools/make_plate_inis.py` and `personal/backend/tools/make_plate_files.py`.

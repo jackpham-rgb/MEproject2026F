@@ -1,6 +1,6 @@
 # Servo calibration record (raw values)
 
-Raw servo angles measured on the assembled robot with `firmware/calibrate/calibrate.ino` + `viewer/control.html`.
+Raw servo angles measured on the assembled robot with `firmware/calibrate/calibrate.ino` + `web/control.html`.
 These are the numbers the servos actually need, not nominal design angles: each horn sits on its own spline tooth.
 They are the defaults in `concept_a.ino`, `calibrate.ino`, `control.html` and `horn_setup.html`.
 
@@ -16,4 +16,4 @@ They are the defaults in `concept_a.ino`, `calibrate.ino`, `control.html` and `h
 | GRIP_CLOSED | **100** | pads on the can + a little squeeze |
 | GRIP_RELEASE | **60** | with the wrist flipped |
 
-History: 2026-11-30 first pass (turntable 180 / 87, wrist 0 / 169); 2026-11-30 full pass (all 9, above). 2026-12-01 lift re-horned at 90 with `viewer/lift_cal.html`: Down 139 / Up 52 (10 mm). 2026-12-01 final pass: all the same except GRIP_CLOSED 100.
+History: 2026-11-30 first pass (turntable 180 / 87, wrist 0 / 169); 2026-11-30 full pass (all 9, above). 2026-12-01 lift re-horned at 90 with `web/lift_cal.html`: Down 139 / Up 52 (10 mm). 2026-12-01 final pass: all the same except GRIP_CLOSED 100.

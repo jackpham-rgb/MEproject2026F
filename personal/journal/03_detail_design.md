@@ -5,9 +5,9 @@ the robot's kinematics. The collision check, the STEP/STL exports, the Fusion 36
 3D page (`archive/retired_2026-12-01/viewer/concept_a_detail.html`) all use that same model.
 
 ```bash
-python3.13 backend/cad/check.py    # motion + collision + mass + loads -> out/check_report.txt
-python3.13 backend/cad/export.py   # STEP assembly, per-part STEP/STL, viewer + Fusion data
-python3 backend/tools/build_detail_viewer.py        # rebuild the 3D page
+python3.13 personal/backend/cad/check.py    # motion + collision + mass + loads -> out/check_report.txt
+python3.13 personal/backend/cad/export.py   # STEP assembly, per-part STEP/STL, viewer + Fusion data
+python3 personal/backend/tools/build_detail_viewer.py        # rebuild the 3D page
 ```
 (`pip install cadquery`; CadQuery needs Python ≥ 3.10.)
 
@@ -29,12 +29,12 @@ missed. Each fix below closes a problem the check found.
 | Pads touched the can 6–26 mm above its middle (the voted design grips the middle) | Pads made 40 mm tall (z 46–86 mm), so they cover the middle of the can |
 | The can is a standard Coke can (66.2 × 122.2 mm, tapered top and bottom), not a generic 2.4 × 4.7 in cylinder | Grip axis raised to 61.1 mm (mid-height); finger pivots moved to y = 83 mm and the plates trimmed; carriage and lift servo up 2 mm; can bumper narrowed so it stays ≥ 0.5 mm from the closed fingers |
 | Routing the wires in 3D (`archive/retired_2026-12-01/docs/10_wiring_3d.md`): the START button and DC jack are ~16 mm deep behind the panel, but the buck sat only 7 mm behind it | **Buck moved 12 mm back, breadboard 4 mm back**; button, LED, jack and the 1000 µF capacitor added to the CAD. The gripper lead with its three loops is 516 mm, so its extension is **500 mm** |
-| Assembly check (`backend/tools/make_manual.py`: every part slid in along its arrow, plus a scan of parts that move together, which the motion check skips) | Spine foot sat inside the turret plate's foot (2304 mm³): now a flange on top of it. Tray tabs could not pass the base wall or the ballast pockets: notches cut. Link end dipped 1.5 mm into the carriage: relief slot; link boss no longer enters the LM6UU pocket. SG90 posts reached under the servo body: 4 mm wide, only under the tabs. Tray wall lowered under the Uno's jack. Panel parts no wider than their holes. All 23 steps now assemble |
+| Assembly check (`personal/backend/tools/make_manual.py`: every part slid in along its arrow, plus a scan of parts that move together, which the motion check skips) | Spine foot sat inside the turret plate's foot (2304 mm³): now a flange on top of it. Tray tabs could not pass the base wall or the ballast pockets: notches cut. Link end dipped 1.5 mm into the carriage: relief slot; link boss no longer enters the LM6UU pocket. SG90 posts reached under the servo body: 4 mm wide, only under the tabs. Tray wall lowered under the Uno's jack. Panel parts no wider than their holes. All 23 steps now assemble |
 | One MG996R mounting block rose into the turret hub | Block shortened to stop 1 mm under the hub |
 | The claw's gears were plain pitch-circle discs: printed like that, the right arm wouldn't follow the left | **Real involute gears**: 16 teeth, module 1, 20°, profile shift +0.1 each (16 teeth is under the 17-tooth undercut limit; the shift also fits the 16.2 mm pivots), 0.2 mm backlash. CAD: no overlap and a constant 0.1 mm flank gap over the full 75° |
 | The real gear teeth reached the 9 mm can bumper | Bumper narrowed to 5 mm: tooth tips clear it by 0.67 mm |
 | The sweep cut left two sharp tips on the base with no function | Tips chamfered (30 mm / 15 mm, the right one limited by the ballast pocket) with a wall on the new faces; tip-over margin 39 → 37 mm, 7 g of PETG saved |
-| Power: is the buck needed? A 5 V adapter wired straight to the servos and the Uno was simulated against 12 V + buck | **Buck kept** (set to 5.8 V): with a servo stalled, the 5 V direct design drops the Uno to 4.43 V and the servos to 4.25 V; with the buck they hold 5.00 V and 5.50 V (`EE/README.md`). The MG996R's power goes straight to the buck terminals |
+| Power: is the buck needed? A 5 V adapter wired straight to the servos and the Uno was simulated against 12 V + buck | **Buck kept** (set to 5.8 V): with a servo stalled, the 5 V direct design drops the Uno to 4.43 V and the servos to 4.25 V; with the buck they hold 5.00 V and 5.50 V (`personal/EE/README.md`). The MG996R's power goes straight to the buck terminals |
 
 ## Final check (`out/check_report.txt`)
 
@@ -52,7 +52,7 @@ missed. Each fix below closes a problem the check found.
 
 ## Engineering checks (`cad/check/mech_report.txt`)
 
-`backend/mech/mech_checks.py` takes the real mass, centre of gravity and inertia of every CAD part
+`personal/backend/mech/mech_checks.py` takes the real mass, centre of gravity and inertia of every CAD part
 and the firmware's move times, and checks every mechanism against a stated limit.
 **43 checks, 43 PASS.** The tightest of each kind:
 
@@ -111,7 +111,7 @@ one print) · `lift_link` · `gripper_frame` (flange + 2 plates + posts) · `fin
 - **STEP:** `cad/step/concept_a_assembly.step` opens in both. It has one
   component per moving group: `grp_fixed`, `grp_turret`, `grp_crank`, `grp_lift`, `grp_wrist`,
   `grp_finger_L`, `grp_finger_R`, `grp_can`.
-- **Fusion 360:** run the script `backend/cad/fusion_animate/`. It imports the STEP,
+- **Fusion 360:** run the script `personal/backend/cad/fusion_animate/`. It imports the STEP,
   plays the firmware sequence, and runs Fusion's own interference check at the end of every
   move. Its transforms match the model to 1e-14. It **has not been run inside Fusion yet**; if
   an API call fails, it reports which one.

@@ -1,4 +1,4 @@
-Wiring through each move (backend/cad/wiring_motion.py)
+Wiring through each move (personal/backend/cad/wiring_motion.py)
 ============================================================
 slack used = length the motion needs between the tie points / loop length (<= 80 % passes)
 clearance = tied runs of the 3 column leads to every part that moves against them, every 3rd frame (>= 0.3 mm passes)
