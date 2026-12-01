@@ -52,88 +52,59 @@
 </head>
 <body>
 <main>
-  <h1>Lift calibration: horn to numbers</h1>
-  <p class="sub">Lift servo only (D10). One page, top to bottom: take the horn off, send a reference, put the horn back at the right tooth, check the direction, then find and save <b>Down</b> and <b>Up</b> and test them. Needs <code>firmware/calibrate/calibrate.ino</code> on the Uno and Chrome or Edge. <a href="../index.html">Home</a> · <a href="control.html">Quick calibration (all 4)</a></p>
+  <h1>Lift calibration</h1>
+  <p class="sub">Needs <code>calibrate.ino</code> on the Uno · Chrome / Edge · <a href="../index.html">Home</a></p>
   <div class="card row">
-    <button class="pri" id="bConn">Connect Arduino</button><span class="sub" style="margin:0" id="stat">not connected (the steps and picture work without it)</span>
+    <button class="pri" id="bConn">Connect Arduino</button><span class="sub" style="margin:0" id="stat">not connected</span>
     <span style="flex:1"></span><button class="stop" id="bLimp">ALL LIMP (Esc)</button>
   </div>
   <div class="lay">
   <div>
-    <div class="step" id="s0"><h3><span class="n">0</span>Before you start</h3>
-      <ul>
-        <li><code>calibrate.ino</code> uploaded to the Uno, Uno on USB to the laptop.</li>
-        <li>Lift servo plugged in: <b>orange → D10</b>, red → + rail, brown → − rail (tag <b>L</b>).</li>
-        <li>Servo power on (5.8 V on the rail), rail − joined to the Uno GND.</li>
-        <li>The other servos can stay plugged in: they stay limp, nothing moves them on this page except the optional gripper test in step 6.</li>
-        <li>Have ready: the small screwdriver for the horn screw, a ruler, a strip of tape for the 10 mm mark.</li>
-      </ul>
-      <div class="tip"><b>Why we re-horn:</b> the old numbers (Down 30 / Up 0) put Up at the servo's end of travel (0), with no room left. This time the horn goes on with the servo at <b>90</b>, the middle of its range, so both Down and Up land well inside 0–180 (about 90 and 56).</div>
+    <div class="step" id="s0"><h3><span class="n">0</span>Setup</h3>
+      <ul><li>Lift orange → <b>D10</b>, red/brown → rails, 5.8 V on.</li><li>Have: screwdriver, ruler, tape.</li></ul>
     </div>
 
-    <div class="step" id="s1"><h3><span class="n">1</span>Horn off, carriage to the bottom</h3>
-      <ul>
-        <li>Remove the horn screw and pull the horn straight off the servo spline (keep the link on the horn's <b>17.4 mm hole</b>; it can stay on the carriage pin).</li>
-        <li>Push the carriage down by hand: it should <b>slide to the bottom freely</b>. If it sticks or needs force, fix that first (bearing, rod, wire caught): the servo can't fix friction.</li>
-      </ul>
+    <div class="step" id="s1"><h3><span class="n">1</span>Horn off</h3>
+      <ul><li>Unscrew and pull off the horn (link stays on it).</li><li>Carriage slides to the bottom freely. Sticks? Fix first.</li></ul>
     </div>
 
-    <div class="step" id="s2"><h3><span class="n">2</span>Reference: servo holds 90, horn on</h3>
-      <div class="row"><button class="ref" id="bRef">Send reference (90)</button><span class="sub" style="margin:0">horn is off, so the spline turns freely, nothing can jam</span></div>
-      <ol>
-        <li>While the servo holds 90, put the horn on the spline <b>pointing toward the rods, about 20° below horizontal</b> (picture, right).</li>
-        <li>The carriage must still be <b>sitting on the bottom</b> when the horn is on. If pressing the horn on lifts the carriage or the link is stretched, pull it off and go <b>one tooth lower</b>.</li>
-        <li>Fit the horn screw.</li>
-      </ol>
-      <div class="tip">The spline has teeth, so you can't hit exactly 20°: the nearest tooth is right. Step 4 finds the exact Down number anyway.</div>
+    <div class="step" id="s2"><h3><span class="n">2</span>Reference 90, horn on</h3>
+      <div class="row"><button class="ref" id="bRef">Send 90</button></div>
+      <ul><li>Horn on: toward the rods, ~20° below horizontal (picture).</li><li>Carriage still on the bottom? If not, one tooth lower.</li><li>Screw in.</li></ul>
     </div>
 
-    <div class="step" id="s3"><h3><span class="n">3</span>Direction test</h3>
-      <div class="row"><button id="bDirTest">Move 5° "up"</button><span class="sub" style="margin:0" id="dirTxt"></span></div>
-      <div class="dir">The carriage… <button id="dirOk">lifted ✔</button><button id="dirBad">pushed down / buzzed ✘</button></div>
+    <div class="step" id="s3"><h3><span class="n">3</span>Direction</h3>
+      <div class="row"><button id="bDirTest">Move 5° up</button><span class="sub" style="margin:0" id="dirTxt"></span></div>
+      <div class="dir">Carriage… <button id="dirOk">lifted ✔</button><button id="dirBad">pushed down ✘</button></div>
       <div class="msg" id="dirMsg"></div>
     </div>
 
-    <div class="step" id="s4"><h3><span class="n">4</span>Find Down (carriage resting, servo quiet)</h3>
-      <div class="row"><button id="dUp1">1° up</button><button id="dDn1">1° down</button><button id="dRef">back to 90</button>
+    <div class="step" id="s4"><h3><span class="n">4</span>Down</h3>
+      <div class="row"><button id="dUp1">1° up</button><button id="dDn1">1° down</button><button id="dRef">90</button>
         <span style="flex:1"></span><button class="save" id="saveD">Save Down</button></div>
-      <ul>
-        <li>Goal: the carriage <b>sits fully on the bottom</b> and the servo is <b>quiet</b> (ear close to it, finger on the case: no hum, no buzz).</li>
-        <li>Hums or buzzes? It's pushing into the bottom: press <b>1° up</b> until it's quiet.</li>
-        <li>Carriage not quite down (gap under it)? Press <b>1° down</b> until it touches. If it then hums, 1° back up.</li>
-      </ul>
+      <ul><li>On the bottom + quiet. Hums → 1° up.</li></ul>
       <div class="msg" id="dMsg"></div>
     </div>
 
-    <div class="step" id="s5"><h3><span class="n">5</span>Find Up (10 mm, at least 6 mm)</h3>
-      <ul>
-        <li>Put a strip of tape on a rod <b>10 mm above the top of the carriage</b> (ruler). That's the target; the flip needs at least <b>6 mm</b>.</li>
-        <li>Press <b>5° up</b> a few times, then <b>1° up</b> until the top of the carriage reaches the tape. Expected about <b id="expUp">56</b> (≈ 34° from Down).</li>
-        <li><b>Stop and go 2° back</b> if: it hums or strains, the link and horn line up almost straight (the knee), or the carriage touches anything at the top.</li>
-      </ul>
-      <div class="row"><button id="uUp5">5° up</button><button id="uUp1">1° up</button><button id="uDn1">1° down</button><button id="uDown">back to Down</button></div>
-      <div class="row" style="margin-top:6px">Measured lift <input id="mm" type="number" min="0" max="20" step="0.5" placeholder="mm"> mm
+    <div class="step" id="s5"><h3><span class="n">5</span>Up</h3>
+      <ul><li>Tape on a rod 10 mm above the carriage (min 6 mm).</li><li>Go up to the tape, expect ≈ <b id="expUp">56</b>. Hums or binds → 2° back.</li></ul>
+      <div class="row"><button id="uUp5">5° up</button><button id="uUp1">1° up</button><button id="uDn1">1° down</button><button id="uDown">Down</button></div>
+      <div class="row" style="margin-top:6px"><input id="mm" type="number" min="0" max="20" step="0.5" placeholder="mm"> mm
         <span style="flex:1"></span><button class="save" id="saveU">Save Up</button></div>
       <div class="msg" id="uMsg"></div>
-      <div class="tip">The servo lets go 8 s after the last button (a safety in calibrate.ino). The carriage then drops back down: normal, press 1° up / down again to take hold.</div>
+      <div class="tip">Goes limp 8 s after the last button: normal.</div>
     </div>
 
-    <div class="step" id="s6"><h3><span class="n">6</span>Test: 5 cycles</h3>
-      <div class="row"><button class="pri" id="bCycle">Run Down ↔ Up × 5</button><span class="sub" style="margin:0" id="cycTxt"></span></div>
-      <ul>
-        <li>Every cycle reaches the tape and comes back to rest on the bottom.</li>
-        <li>Quiet at both ends (a short hum while moving is fine).</li>
-        <li>After the test, touch the servo for 5 s: warm is fine, <b>too hot to hold = stop</b> (it's pushing against something; Down or Up is too far).</li>
-      </ul>
-      <div class="row" style="margin-top:4px"><span class="sub" style="margin:0">Optional, with a can in the claw:</span>
-        <button id="gClose">Close gripper (95)</button><button class="pri" id="bCycle2">Down ↔ Up × 2</button><button id="gOpen">Open gripper (20)</button></div>
-      <div class="warn">If the can makes it sag or hum at Up, the lift is at its limit: lower Up by 2–3° (still ≥ 6 mm) and save again.</div>
+    <div class="step" id="s6"><h3><span class="n">6</span>Test</h3>
+      <div class="row"><button class="pri" id="bCycle">Down ↔ Up × 5</button><span class="sub" style="margin:0" id="cycTxt"></span></div>
+      <ul><li>Reaches the tape, rests quiet. Servo warm OK, too hot = stop.</li></ul>
+      <div class="row"><span class="sub" style="margin:0">With a can:</span>
+        <button id="gClose">Close gripper</button><button class="pri" id="bCycle2">× 2</button><button id="gOpen">Open</button></div>
     </div>
 
-    <div class="step" id="s7"><h3><span class="n">7</span>Your numbers</h3>
+    <div class="step" id="s7"><h3><span class="n">7</span>Numbers</h3>
       <pre class="res" id="consts"></pre>
-      <div class="row" style="margin-top:6px"><button class="pri" id="bCopy">Copy (paste in the chat)</button>
-        <span class="sub" style="margin:0">or paste over lines 33–34 of <code>firmware/concept_a/concept_a.ino</code> and upload it. They're also saved in the quick-calibration page.</span></div>
+      <div class="row" style="margin-top:6px"><button class="pri" id="bCopy">Copy</button><span class="sub" style="margin:0">paste in the chat</span></div>
     </div>
   </div>
 
@@ -184,18 +155,18 @@ function draw(cmd) {
     <line x1="${CX}" y1="${Y(CZ)}" x2="${tx}" y2="${Y(tz)}" stroke="#555" stroke-width="3.6" stroke-linecap="round"/>
     <line x1="${CX}" y1="${Y(CZ)}" x2="${tx}" y2="${Y(tz)}" stroke="var(--horn)" stroke-width="2.4" stroke-linecap="round"/>
     <circle cx="${CX}" cy="${Y(CZ)}" r="2" fill="var(--horn)" stroke="#555" stroke-width=".5"/>
-    <text x="-38" y="113" font-size="4.4" font-weight="700" fill="${knee || below ? "var(--bad)" : "var(--ink)"}">${knee ? "PAST THE EXPECTED RANGE: go back" : below ? "PUSHING INTO THE BOTTOM: 1° up" : `horn ${ph < 0 ? (-ph).toFixed(0) + "° below" : ph.toFixed(0) + "° above"} horizontal · up ≈ ${rise.toFixed(1)} mm`}</text>
-    <text x="-38" y="176" font-size="3.4" fill="var(--muted)">side view (estimate) · white = horn · blue = link</text>`;
+    <text x="-38" y="113" font-size="4.4" font-weight="700" fill="${knee || below ? "var(--bad)" : "var(--ink)"}">${knee ? "TOO FAR: go back" : below ? "PUSHING DOWN: 1° up" : `horn ${ph < 0 ? (-ph).toFixed(0) + "° below" : ph.toFixed(0) + "° above"} horizontal · up ≈ ${rise.toFixed(1)} mm`}</text>
+    `;
   $("lA").textContent = cmd ?? "—";
   $("lTxt").textContent = cmd === REF && st.d === null ? "reference" : "";
 }
 function paint() {
   $("vD").textContent = st.d ?? "—"; $("vU").textContent = st.u ?? "—";
   $("expUp").textContent = (st.d ?? REF) + (st.dir < 0 ? -34 : 34);
-  $("dirTxt").innerHTML = `sends <b>${REF + (st.dir < 0 ? -5 : 5)}</b> (up = ${st.dir < 0 ? "smaller" : "bigger"} numbers)`;
+  $("dirTxt").innerHTML = `sends ${REF + (st.dir < 0 ? -5 : 5)}`;
   $("s4").classList.toggle("done", st.d !== null); $("s5").classList.toggle("done", st.u !== null);
   const D = st.d ?? saved.ld, U = st.u ?? saved.lu;
-  $("consts").textContent = `const int LIFT_DOWN   = ${D};    // MEASURED: carriage resting at the bottom, servo quiet\nconst int LIFT_UP     = ${U};    // MEASURED: ${st.mm ? st.mm + " mm" : "up"} (${Math.abs(D - U)} deg of swing)`;
+  $("consts").textContent = `const int LIFT_DOWN   = ${D};  // MEASURED\nconst int LIFT_UP     = ${U};  // MEASURED${st.mm ? " " + st.mm + " mm" : ""}`;
   $("goD").disabled = st.d === null; $("goU").disabled = st.u === null;
   draw(cur);
 }
@@ -207,12 +178,12 @@ function go(a) { a = Math.max(0, Math.min(180, Math.round(a))); const from = cur
 const toward = n => go((cur ?? REF) + (st.dir < 0 ? -n : n));    // n > 0 = up, n < 0 = down
 $("bRef").onclick = () => go(REF);
 $("bDirTest").onclick = () => go(REF + (st.dir < 0 ? -5 : 5));
-$("dirOk").onclick = () => { $("dirMsg").innerHTML = `<span class="ok">✔ Up = ${st.dir < 0 ? "smaller" : "bigger"} numbers. Back to 90 and on to step 4.</span>`; go(REF); };
+$("dirOk").onclick = () => { $("dirMsg").innerHTML = `<span class="ok">✔ OK</span>`; go(REF); };
 $("dirBad").onclick = () => { send("x"); st.dir = -st.dir; keep(); cur = null; paint();
-  $("dirMsg").innerHTML = `<span class="bad">✘ Up is the other way: now set to up = <b>${st.dir < 0 ? "smaller" : "bigger"}</b> numbers. The horn stays where it is (90 is the middle): press "Move 5° up" again to confirm.</span>`; };
+  $("dirMsg").innerHTML = `<span class="bad">✘ Flipped. Press Move 5° up again.</span>`; };
 $("dUp1").onclick = () => toward(1); $("dDn1").onclick = () => toward(-1); $("dRef").onclick = () => go(REF);
 $("saveD").onclick = () => { if (cur === null) return; st.d = cur; st.u = null; saved.ld = cur; keep(); send("ld"); paint();
-  $("dMsg").innerHTML = `<span class="ok">✔ Down = ${cur}. Expect Up near ${cur + (st.dir < 0 ? -34 : 34)}.</span>`; };
+  $("dMsg").innerHTML = `<span class="ok">✔ Down = ${cur}</span>`; };
 $("uUp5").onclick = () => toward(5); $("uUp1").onclick = () => toward(1); $("uDn1").onclick = () => toward(-1);
 $("uDown").onclick = () => st.d !== null && go(st.d);
 $("saveU").onclick = () => { if (cur === null || st.d === null) { $("uMsg").innerHTML = '<span class="bad">Save Down first (step 4).</span>'; return; }
@@ -221,10 +192,10 @@ $("saveU").onclick = () => { if (cur === null || st.d === null) { $("uMsg").inne
   if (!up) { $("uMsg").innerHTML = '<span class="bad">That is on the Down side of Down: go up first.</span>'; return; }
   st.u = cur; saved.lu = cur; keep(); send("lu"); paint();
   const w = [];
-  if (st.mm !== null && st.mm < 6) w.push(`only ${st.mm} mm: the flip needs ≥ 6 mm. Check for binding before going further up.`);
-  if (sw > 50) w.push(`${sw}° of swing is a lot (expected ~34°): check the horn tooth.`);
-  if (sw < 20) w.push(`${sw}° of swing is small: is something stopping it?`);
-  $("uMsg").innerHTML = w.length ? `<span class="bad">Saved Up = ${cur}, but ${w.join(" ")}</span>` : `<span class="ok">✔ Up = ${cur} (${sw}° of swing${st.mm !== null ? ", " + st.mm + " mm" : ""}). Now the test.</span>`; };
+  if (st.mm !== null && st.mm < 6) w.push(`under 6 mm.`);
+  if (sw > 50) w.push(`${sw}° swing: check horn tooth.`);
+  if (sw < 20) w.push(`${sw}° swing: something binding?`);
+  $("uMsg").innerHTML = w.length ? `<span class="bad">Saved Up = ${cur}, but ${w.join(" ")}</span>` : `<span class="ok">✔ Up = ${cur} (${sw}°)</span>`; };
 $("goD").onclick = () => go(st.d); $("goU").onclick = () => go(st.u);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function cycle(n, btn) {
@@ -232,7 +203,7 @@ async function cycle(n, btn) {
   btn.disabled = true;
   for (let i = 1; i <= n; i++) { $("cycTxt").textContent = `cycle ${i} / ${n}: up`; const a = moveMs(st.u); go(st.u); await sleep(a + 1500);
     $("cycTxt").textContent = `cycle ${i} / ${n}: down`; const b = moveMs(st.d); go(st.d); await sleep(b + 1500); }
-  $("cycTxt").textContent = `done: ${n} cycles. Touch the servo: warm OK, too hot = stop.`; btn.disabled = false;
+  $("cycTxt").textContent = `done`; btn.disabled = false;
 }
 $("bCycle").onclick = e => cycle(5, e.target); $("bCycle2").onclick = e => cycle(2, e.target);
 $("gClose").onclick = () => send(`g ${saved.gc}`); $("gOpen").onclick = () => send(`g ${saved.go}`);
