@@ -27,7 +27,7 @@ const LIB = path.join(ROOT, "web/lib");
 const PRINTED_PARTS = ["base", "electronics_tray", "turret_plate", "spine", "top_cap", "carriage_arm", "lift_link", "gripper_frame", "finger_R", "finger_L"];
 const BOUGHT_NAME = { bearing_6807: "6807 ball bearing", turntable_servo_MG996R: "MG996R servo", turntable_horn: "servo horn (round)",
   LM6UU_L1: "LM6UU linear bearing", LM6UU_L2: "LM6UU linear bearing", LM6UU_R1: "LM6UU linear bearing", LM6UU_R2: "LM6UU linear bearing",
-  rod_L: "6 mm steel rod, 112 mm", rod_R: "6 mm steel rod, 112 mm", lift_servo_MG90S: "MG90S servo", lift_crank: "servo horn, cut to 20 mm",
+  rod_L: "6 mm steel rod, 112 mm", rod_R: "6 mm steel rod, 112 mm", lift_servo_MG90S: "MG90S servo", lift_crank: "single-arm horn (17.4 mm hole)",
   wrist_servo: "MG90S servo", wrist_horn: "servo horn", gripper_servo_SG90: "SG90 servo", axle_R: "#6-32 screw (axle)",
   can_bumper: "rubber pad, cut 9 × 13.5 mm", arduino_uno: "Arduino Uno", buck_XL4015: "XL4015 buck converter", mini_breadboard: "mini breadboard",
   capacitor_1000uF: "1000 µF capacitor", start_button: "push button", status_led: "LED + 220 Ω", dc_jack: "DC jack / terminal tip" };
@@ -254,14 +254,14 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   };
   const ePage = (n, title, body, imgSrc) => `<div class="pg"><div class="num">${n}</div><div class="ttl" style="left:${n.length > 4 ? 86 : n.length > 2 ? 68 : 50}mm">${title}</div>
     <div class="ebody ${imgSrc ? "withimg" : ""}">${imgSrc ? `<img class="eimg" src="${imgSrc}">` : ""}<div>${body}</div></div></div>`;
-  let H = `<!doctype html><html><head><meta charset="utf-8"><title>Concept A Assembly Manual</title><style>${css}</style></head><body>`;
-  H += `<div class="pg"><h1>CONCEPT A</h1><div style="font-size:20px;margin-top:2mm;font-weight:700">Can-flipping robot · assembly manual · ME 2331/L</div>
+  let H = `<!doctype html><html><head><meta charset="utf-8"><title>Can Flipping Robot Arm: Assembly Manual</title><style>${css}</style></head><body>`;
+  H += `<div class="pg"><h1>CAN FLIPPING ROBOT ARM</h1><div style="font-size:20px;margin-top:2mm;font-weight:700">Assembly manual, as built · ME 2331/L</div>
     <div class="img" style="left:14mm;right:106mm;top:36mm;bottom:26mm"><img src="${img("cover.png")}"></div>
     <div style="position:absolute;right:14mm;top:14mm;width:88mm;display:grid;gap:3mm">
       <span class="chip pr" style="font-size:18px">BLUE = PRINTED part</span><span class="chip bo" style="font-size:18px">ORANGE = BOUGHT part</span>
       <span class="fit" style="font-size:16px"><span class="fitb">FIT</span><span>= this step needs a careful fit: measure, test, sand or drill</span></span>
       <span style="font-size:15px">In each step the <b>new</b> parts are strong colour with black edges; parts already in place are pale.</span></div>
-    <div class="note">1 person · ~3 h after printing · read each page, then build. <b>Servo angles:</b> the laptop control panel (or <code>firmware/servo_setup</code>) moves the servo to the angle in the round badge before you fit the horn.</div></div>`;
+    <div class="note">1 person · ~3 h after printing · read each page, then build. <b>Servo angles:</b> <code>firmware/calibrate</code> + <code>web/control.html</code> moves the servo to the number in the round badge before you fit the horn.</div></div>`;
   H += `<div class="pg"><h2>You need</h2><div class="two"><div><table><tr><th>Tool</th></tr>
     ${["Phillips screwdrivers #1 and #2", "Multimeter", "Hot-glue gun", "Superglue", "Wire stripper", "Small flat screwdriver (terminal block)", "Hacksaw (6 mm rod) + file", "Vise or clamp (bearing press)", "12 mm drill bit, turned by hand", "Sandpaper 120 + 240, craft knife, flush cutters"].map(t => `<tr><td>${t}</td></tr>`).join("")}</table></div>
     <div><table><tr><th>Hardware</th><th>Qty</th></tr>
@@ -292,7 +292,7 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   H += ePage("E3", "Bench test 2: one servo at a time (personal/firmware/bench_test)", mdSection("docs/13_electronics_bench_test.md", "2. One servo"));
   H += ePage("E3b", "Laptop control panel (web/control_panel.html)", mdSection("docs/13_electronics_bench_test.md", "2b. Laptop control panel"));
   H += ePage("E4", "If something is wrong", mdSection("docs/13_electronics_bench_test.md", "3. If something"));
-  H += ePage("E5", "Wiring dry run (decides what to return)", mdSection("docs/13_electronics_bench_test.md", "4. Then the wiring dry run") +
+  H += ePage("E1c", "Cable labels and tray", mdSection("docs/04_wiring.md", "Cable labels and tray") +
     `<h2 style="margin-top:6mm">Then: PART P, printing, and PART M, the mechanics</h2><p>Print the parts on the next page, then follow steps 1–${steps.length}. Keep the bench-test wiring: it moves into the tray in step ${steps.length - 2}.</p>`);
   // ---------------- PART P: what to print (as built). Files in cad/print/stl/, ready-made plates + spares in cad/print/README.md
   H += ePage("P1", "PART P: print these parts (as built)", `<table class="md"><tr><th>Part</th><th>Name</th><th>File (cad/print/stl/)</th><th>Note</th></tr><tr><td><b>CA-101</b></td><td>Base</td><td><code>CA-101_base.stl</code></td><td>as printed (23 Nov version)</td></tr><tr><td><b>CA-102</b></td><td>Electronics tray</td><td><code>CA-102_electronics_tray.stl</code></td><td></td></tr><tr><td><b>CA-201</b></td><td>Turret plate with horn boss</td><td><code>CA-205_turret_plate_boss.stl</code></td><td>the horn screws straight to it</td></tr><tr><td><b>CA-202</b></td><td>Spine</td><td><code>CA-202_spine.stl</code></td><td>8 mm lift-servo bracket + gusset</td></tr><tr><td><b>CA-203</b></td><td>Top cap</td><td><code>CA-204_top_cap_through.stl</code></td><td>rod holes through</td></tr><tr><td><b>CA-301</b></td><td>Carriage + arm</td><td><code>CA-301_carriage_arm.stl</code></td><td>4 walls, strong settings</td></tr><tr><td><b>CA-302</b></td><td>Lift link</td><td><code>CA-304_lift_link_r14.stl</code></td><td>2 notches; goes in the horn's 17.4 mm hole</td></tr><tr><td><b>CA-401</b></td><td>Gripper frame v5</td><td><code>CA-426_gripper_frame_strong.stl</code></td><td>outer tab post widened</td></tr><tr><td><b>CA-402</b></td><td>Finger, right</td><td><code>CA-412_finger_R_v2.stl</code></td><td></td></tr><tr><td><b>CA-403</b></td><td>Finger, left (v4)</td><td><code>CA-424_finger_L_v4.stl</code></td><td>pocket for the SG90 single-arm horn</td></tr><tr><td><b>CA-404</b></td><td>Can bumper</td><td><code>—</code></td><td>cut 9 × 13.5 mm from the silicone sheet</td></tr></table>
@@ -353,17 +353,17 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
       <div class="img" style="left:14mm;right:112mm;bottom:8mm;${pr.length + Object.keys(bo).length > 3 ? "top:44mm" : ""}"><img src="${img(`step_${String(s.n).padStart(2, "0")}.png`)}"></div>${side}</div>`;
   }
   H += `<div class="pg"><div class="num">${steps.length + 1}</div><div class="ttl">Wiring</div>
-    <div class="img" style="left:14mm;right:110mm;top:28mm"><img src="${imgAny("docs/wiring/wiring_3d_column_clean.png")}"></div>
+    <div class="img" style="left:14mm;right:110mm;top:28mm"><img src="${imgAny("docs/report_img/cad_home.png")}"></div>
     <div style="position:absolute;right:14mm;top:28mm;width:92mm"><table><tr><th>Servo lead</th><th>Pin</th></tr>
     <tr><td>MG996R turntable</td><td>D9 (+/− on the adapter terminal block)</td></tr><tr><td>MG90S lift</td><td>D10</td></tr><tr><td>MG90S wrist</td><td>D6</td></tr><tr><td>SG90 gripper</td><td>D5</td></tr>
     <tr><td>START button</td><td>D4 + GND</td></tr><tr><td>LED + 220 Ω</td><td>D13 + GND</td></tr></table>
     <p style="font-size:12.5px">Route: claw → wrist loop → along the arm → lift loop → spine window → down the back → turret notch → turn loop → base hole → tray. <b>Tie at the tie points, leave the 3 loops free.</b> Wrist loop ≥ 70 mm of cable.</p>
-    <p style="font-size:12.5px">3D view: web/wiring_360.html · moves: web/wiring_motion.html</p></div>
+    <p style="font-size:12.5px">Every cable in 3D, moving with the robot: web/robot.html · hole by hole: web/breadboard.html</p></div>
     <div class="note warn">Power off while wiring. Servo plugs: brown = GND, red = +5.8 V, orange = signal.</div></div>`;
   H += `<div class="pg"><div class="num">${steps.length + 2}</div><div class="ttl">Test</div>
     <div class="img"><img src="${img("cover.png")}"></div>
-    <div class="box" style="font-weight:400;font-size:12.5px">1. Upload <code>firmware/concept_a</code><br>2. Can on START, 5 in out<br>3. Press START<br>4. Can lands upside down at TARGET</div>
-    <div class="note">If a move is off: re-set its angle with servo_setup, then edit the constant at the top of concept_a.ino.</div></div>`;
+    <div class="box" style="font-weight:400;font-size:12.5px">1. Upload <code>firmware/concept_a</code><br>2. Can on START, 5 in out<br>3. Press START<br>4. Can lands upside down at TARGET (LED flashing, then off)<br>5. Remove the can, press again: home (LED steady)</div>
+    <div class="note">If a move is off: re-find its number in web/control.html (calibrate.ino), then edit the constant at the top of concept_a.ino.</div></div>`;
   H += `</body></html>`;
   const html = path.join(ROOT, "docs/manual/assembly_manual.html"); fs.writeFileSync(html, H);
   const b2 = await chromium.launch(); const p2 = await b2.newPage();

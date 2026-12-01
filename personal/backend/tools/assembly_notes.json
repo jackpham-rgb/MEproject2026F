@@ -60,7 +60,7 @@
   },
   "4": {
    "level": "try",
-   "fit": "<b>The link must turn on the crank screw.</b> Open the link's small hole to <b>3/32″ (2.4 mm)</b> so the screw only bites the horn. The servo now swings 68° (LIFT_UP 98): the carriage rises 15.7 mm.",
+   "fit": "<b>The link must turn on the horn screw.</b> Open the link's small hole to <b>3/32″ (2.4 mm)</b> so the screw only bites the horn. In the 17.4 mm hole the horn swings ~34° for the 10 mm lift (Down 139 → Up 52).",
    "how": "Everything still on the table: 1) Link's free end onto the single-arm horn's <b>17.4 mm hole</b>, servo-bag screw, snug then back off so the link turns. 2) Connect the Arduino with <code>calibrate.ino</code>, open <b>web/lift_cal.html</b>, send <b>90</b>. 3) Carriage resting at the bottom: press the horn on pointing toward the rods, <b>~20° below horizontal</b>, centre screw. Down / Up are found later on the same page (Down 139 / Up 52 on this robot)."
   },
   "6": {
@@ -72,7 +72,6 @@
    "level": "try"
   },
   "10": {
-   "fit": "<b>Gear mesh: try it on.</b> Teeth engage with a little play and no binding over the full swing. <u>Never sand or file gear teeth.</u> Printers rarely print teeth exactly, so the file is made to be edited: if they bind, print the <b>looser</b> pair (cad/print/stl/finger_variants/, gear_thin 0.18 or 0.25); if they rattle, the <b>tighter</b> pair (0.00). Or set gear_thin in personal/backend/cad/model.py and run personal/backend/cad/finger_variants.py.",
    "how": "Slide both fingers in together between the frame plates, both open by the same angle, so the gears mesh evenly.",
    "level": "try"
   },

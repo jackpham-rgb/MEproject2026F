@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # repo root (backend lives in personal/)
 sys.path.insert(0, HERE)
 import model as M  # noqa: E402
+import as_built as AB  # noqa: E402  (the robot as built)
 from model import P, TOL, box, cyl, cyl_dir, moved, trsf_axes, MICRO_HOLES_X  # noqa: E402
 
 NOTES = json.load(open(os.path.join(ROOT, "personal", "backend", "tools", "assembly_notes.json"), encoding="utf-8"))
@@ -150,7 +151,7 @@ def perp_of(d):
 # ------------------------------------------------------------------ the whole robot
 def build():
     p = P
-    parts = {pp["name"]: pp for pp in M.build_parts()}
+    parts = {pp["name"]: pp for pp in AB.build_parts()}
     meshes = []          # dict(owner, kind, color, shape)
 
     def add(owner, kind, shape, color):
@@ -360,22 +361,14 @@ def build():
         glue_blob("ballast", cx_, cy_, 23.0, 6.0)
     for hx, hy in [(14.0, 2.5), (15.3, 50.7), (66.1, 7.6), (66.1, 35.5)]:
         glue_blob("arduino_uno", uo[0] + hx, uo[1] + hy, zt, 2.2)
-    for hx, hy in ((3, 3), (51, 3), (3, 20), (51, 20)):
-        glue_blob("buck_XL4015", bo[0] + hx, bo[1] + hy, zt2, 2.0)
     py1 = p["plate_y1"]
     add("glue_bumper", "glue", box(-2.5, 2.5, py1 - 0.05, py1 + 0.35, p["plate_bot"][0] + 1, pt[1] - 1), C["glue"])
     glue.append(dict(name="glue_bumper", owner="can_bumper", at=[0, py1, gz]))
     cz1 = p["car_z1"]
-    callouts = {
-        16: [((23.5, 0, H), "pocket ~Ø47.0 printed · sand the wall to fit")],
-        19: [((17.5, 0, H - 4), "hub ~Ø34.9 printed · loose: tape / tight: sand")],
-        1: [((-rx - 6, ry, cz0 + 9), "pocket ~Ø12.25 printed · slides in; loose: tape")],
-        7: [((-rx, ry, tz1 + 6), "blind hole ~Ø5.95 printed · 15/64″ bit if tight")],
-        8: [((rx, ry, p["rod_top"]), "blind hole ~Ø5.95 · 15/64″ bit if tight, 8 mm deep")],
-        2: [((-7, 12, cz1 + 2), "#6 × ¼″ pointed · link must swing (5/32″ bit)")],
-        4: [((-7, pin[0], pin[1]), "drill to 3/32″ (2.4 mm) · must turn")],
-        11: [((pvx, pvy, pt[1]), "Ø3.9 running · 5/32″ bit")],
-        12: [((-pvx + p["ghorn_screw_r"], pvy, p["finger_z"][1]), "horn screws → 2 small holes, 5 mm from centre")],
+    callouts = {   # printer-specific fit sizes left out (fits depend on the printer)
+        2: [((-7, 12, cz1 + 2), "#6 × ¼″ pointed · link must swing")],
+        4: [((-7, pin[0], pin[1]), "link in the horn's 17.4 mm hole · must turn")],
+        12: [((-pvx, pvy, p["finger_z"][1]), "single-arm horn in the finger pocket · centre screw from below")],
     }
     return meshes, screws, glue, callouts
 
