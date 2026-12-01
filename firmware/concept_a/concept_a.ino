@@ -17,7 +17,7 @@
 // Laptop control (USB, 9600 baud, one command per line; viewer/control_panel.html does this for you):
 //   s            same as pressing START (run, or go home after DONE)
 //   t 135        move one servo to an angle, eased: t = turntable, l = lift, w = wrist, g = gripper
-//   h            go to the HOME pose safely, one servo at a time (lift up, wrist, turn, open, lift down)
+//   h            go to the HOME pose safely, one servo at a time (lift up, close, wrist, lift down, turn, open)
 //   x            stop: hold where it is
 //   ?            print the status line
 //   c            print the calibration constants and the laptop-move limits ("= NAME value ..." line)
@@ -29,7 +29,7 @@
 #define PRINT_ANGLES  0     // 1 = print the 4 servo angles (open the Serial Plotter to see the smooth moves)
 
 // ---------- Servo angles (degrees): RAW values measured on the robot with calibrate.ino + control.html ----------
-// Measured 2026-11-30, all 9 (control page). Lift: up = SMALLER numbers on this robot (30 -> 0).
+// Measured 2026-11-30 / 12-01 (control page, lift_cal.html). Lift: up = SMALLER numbers on this robot (139 -> 52).
 const int TURN_START  = 180;   // MEASURED: arm pointing at the start spot
 const int TURN_TARGET = 87;    // MEASURED: pointing at the target spot (93 deg of servo travel)
 const int LIFT_DOWN   = 139;   // MEASURED 2026-12-01: carriage resting at the bottom, servo quiet
@@ -94,7 +94,7 @@ int stepCount = RUN_STEPS, stepIndex = 0;
 Pose now, from;
 unsigned long stepStart = 0;
 Mode afterManual = IDLE;                   // where a laptop move returns to
-Step manualSteps[5];                       // built on the fly for laptop moves
+Step manualSteps[6];                       // built on the fly for laptop moves
 // Laptop moves stay inside these angles (a bit past the working angles, not the servo's full travel)
 // safe range per servo, whichever way round the calibrated numbers are (a mirrored servo turns the other way)
 #define LO2(a, b) ((a) < (b) ? (a) : (b))
@@ -203,13 +203,15 @@ void command(char c, int value, bool hasValue) {
   if (c == 's') { pressStart(); return; }  // same as the button
   if (busy) { Serial.println(F("Busy: wait, or x to stop.")); return; }
   afterManual = IDLE;                      // after a laptop move: IDLE (START then needs HOME)
-  if (c == 'h') {                          // HOME, one servo at a time
+  if (c == 'h') {                          // HOME, one servo at a time, in the same safe order as the button's homing:
+    // the claw must be CLOSED while the wrist turns back (open + flipped at the target hits the base, CAD check)
     Pose p = now; int n = 0;
     p.lift = LIFT_UP;     manualSteps[n].name = "M-LIFT";  manualSteps[n].to = p; manualSteps[n++].ms = moveMs(1, now.lift, LIFT_UP);
+    p.grip = GRIP_CLOSED; manualSteps[n].name = "M-CLOSE"; manualSteps[n].to = p; manualSteps[n++].ms = moveMs(3, now.grip, GRIP_CLOSED);
     p.wrist = WRIST_UP;   manualSteps[n].name = "M-WRIST"; manualSteps[n].to = p; manualSteps[n++].ms = moveMs(2, now.wrist, WRIST_UP);
-    p.turn = TURN_START;  manualSteps[n].name = "M-TURN";  manualSteps[n].to = p; manualSteps[n++].ms = moveMs(0, now.turn, TURN_START);
-    p.grip = GRIP_OPEN;   manualSteps[n].name = "M-GRIP";  manualSteps[n].to = p; manualSteps[n++].ms = moveMs(3, now.grip, GRIP_OPEN);
     p.lift = LIFT_DOWN;   manualSteps[n].name = "M-LOWER"; manualSteps[n].to = p; manualSteps[n++].ms = moveMs(1, LIFT_UP, LIFT_DOWN);
+    p.turn = TURN_START;  manualSteps[n].name = "M-TURN";  manualSteps[n].to = p; manualSteps[n++].ms = moveMs(0, now.turn, TURN_START);
+    p.grip = GRIP_OPEN;   manualSteps[n].name = "M-GRIP";  manualSteps[n].to = p; manualSteps[n++].ms = moveMs(3, GRIP_CLOSED, GRIP_OPEN);
     startSteps(manualSteps, n, MANUAL);
     return;
   }

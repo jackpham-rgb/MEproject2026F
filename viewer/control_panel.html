@@ -79,7 +79,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-b
 <div class="card" id="calib">
   <div class="bar" style="justify-content:space-between"><b>Calibration</b><span class="note">After assembly: find each angle on the real robot, then paste the code into <code>concept_a.ino</code> and upload.</span></div>
   <ol class="note" style="margin:8px 0 10px 18px;padding:0">
-    <li>Real empty can on the START mark (5 in from the turntable axis), against the bumper. 12 V on.</li>
+    <li>Real empty can on the START mark (5 in from the turntable axis), against the bumper. Servo power (LIZVOR, 5.8 V) on.</li>
     <li>For each row: move that servo with its card above (±1° for the last bit) until it looks right, then <b>Use current angle</b>.</li>
     <li><b>Test</b> sends the saved value again so you can check it. Saved values stay in this browser.</li>
     <li>Copy the code block, replace the angle lines at the top of <code>concept_a.ino</code>, upload, reconnect: the "firmware" column should now match.</li>
@@ -103,8 +103,8 @@ kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-b
 const $ = id => document.getElementById(id);
 // Calibration constants and laptop-move limits: defaults = concept_a.ino; replaced by what the firmware
 // reports ("= NAME value ..." line, sent at power-up and on "c").
-const CFG = {TURN_START:135, TURN_TARGET:45, LIFT_DOWN:30, LIFT_UP:98, WRIST_UP:0, WRIST_FLIP:180,
-             GRIP_OPEN:20, GRIP_CLOSED:95, GRIP_RELEASE:70, LIM_t:[35,145], LIM_l:[25,80], LIM_w:[0,180], LIM_g:[10,100]};
+const CFG = {TURN_START:180, TURN_TARGET:87, LIFT_DOWN:139, LIFT_UP:52, WRIST_UP:7, WRIST_FLIP:180,   // offline defaults; replaced by the Arduino's "c" line on connect
+             GRIP_OPEN:20, GRIP_CLOSED:100, GRIP_RELEASE:60, LIM_t:[77,180], LIM_l:[47,144], LIM_w:[0,180], LIM_g:[10,105]};
 const SERVOS = [
   {k:"t", name:"Base (turntable)", part:"MG996R · D9", presets:[["START","TURN_START"],["TARGET","TURN_TARGET"]]},
   {k:"l", name:"Lift", part:"MG90S · D10", presets:[["DOWN","LIFT_DOWN"],["UP","LIFT_UP"]]},
@@ -135,7 +135,7 @@ const CAL = [  // constant, servo, what it should look like
   ["TURN_START", "t", "Gripper centred on the START can"],
   ["TURN_TARGET", "t", "Gripper centred on the TARGET mark (90° away)"],
   ["LIFT_DOWN", "l", "Pads at the can's mid-height, can just on the table"],
-  ["LIFT_UP", "l", "≈ LIFT_DOWN + 45 (0.6 in up); the flipped can clears the table"],
+  ["LIFT_UP", "l", "≈ LIFT_DOWN − 87 (10 mm up); the flipped can clears the table"],
   ["WRIST_UP", "w", "Gripper level, can upright (phone level app on the frame)"],
   ["WRIST_FLIP", "w", "Gripper exactly upside down"],
   ["GRIP_OPEN", "g", "Arms open wide enough to pass around the can"],

@@ -53,7 +53,7 @@ Each test: smooth, no buzzing, the Uno doesn't reset (no 3× blink in the middle
 |---|---|
 | Each servo button | Only that servo moves, to that angle, smoothly |
 | HOME | Lift up → wrist → base → grip → lift down |
-| START at HOME | GRIP → LIFT → FLIP → TURN → LOWER → RELEASE, ends DONE |
+| START at HOME | GRIP → LIFT → TURN → FLIP → LOWER → RELEASE → RAISE → OPEN, ends DONE |
 | START again after DONE (can removed) | Goes home |
 | STOP during a move | Holds; HOME before the next START |
 

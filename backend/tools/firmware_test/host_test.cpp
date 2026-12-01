@@ -67,7 +67,7 @@ int main() {
   out.clear(); Serial.send("s"); runFor(100);
   expect(has("Not at HOME"), "START refused away from HOME (would swing several servos at once)");
 
-  out.clear(); Serial.send("h"); runFor(4000);
+  out.clear(); Serial.send("h"); runFor(8000);
   expect(lastStatus() == "@ IDLE - 180 139 7 20", "h: back to HOME, one servo at a time", lastStatus());
 
   out.clear(); unsigned long t0 = t_ms; Serial.send("t 90"); while (t_ms - t0 < 5000 && !has("Moved.")) loop();
@@ -77,19 +77,20 @@ int main() {
   int us1 = turnServo.us; runFor(10); int us2 = turnServo.us;
   expect(us1 > 0 && us1 != us2 && abs(us2 - us1) < 10, "fine steps: base gets microseconds, < 1 degree per update",
          std::to_string(us1) + " -> " + std::to_string(us2));
-  runFor(2000); out.clear(); Serial.send("h"); runFor(4000);
-  size_t a = out.find("M-LIFT"), b = out.find("M-WRIST"), c = out.find("M-TURN"), d = out.find("M-LOWER");
-  expect(a < b && b < c && c < d, "home order: lift up, wrist, turn, ..., lower");
+  runFor(2000); out.clear(); Serial.send("h"); runFor(8000);
+  size_t a = out.find("M-LIFT"), a2 = out.find("M-CLOSE"), b = out.find("M-WRIST"), d = out.find("M-LOWER"), c = out.find("M-TURN"), e2 = out.find("M-GRIP");
+  expect(a < a2 && a2 < b && b < d && d < c && c < e2 && e2 != std::string::npos,
+         "home order: lift up, close, wrist, lower, turn, open (claw closed while the wrist turns back)");
 
   out.clear(); Serial.send("t 10"); runFor(2500);
   expect(has("limited to 77"), "out-of-range angle is clamped (turntable 77..180)");
-  out.clear(); Serial.send("h"); runFor(4000);
+  out.clear(); Serial.send("h"); runFor(8000);
 
   out.clear(); Serial.send("l 75"); runFor(150); Serial.send("g 90"); runFor(50);
   expect(has("Busy"), "a second command while moving is refused");
   Serial.send("x"); runFor(50);
   expect(has("Stopped") && lastStatus().rfind("@ IDLE", 0) == 0, "x stops and holds", lastStatus());
-  out.clear(); Serial.send("h"); runFor(5000);
+  out.clear(); Serial.send("h"); runFor(8000);
   expect(lastStatus() == "@ IDLE - 180 139 7 20", "h after a stop returns HOME", lastStatus());
 
   out.clear(); Serial.send("s"); t0 = t_ms; while (t_ms - t0 < 12000 && !has("DONE")) loop();

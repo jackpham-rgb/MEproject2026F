@@ -93,7 +93,7 @@ and move it to a new spot roughly 90° around from the start, at about a 5 in ra
 
 <!-- ======================================================= TEST OBJECTIVE -->
 <h2>1. The test objective, point by point</h2>
-<p class="lead">The sequence: <b>grip → lift 0.6 in → wrist flips 180° → turntable turns 90° → lower → release</b>, 7.4 s, started by one button press.</p>
+<p class="lead">The sequence: <b>grip → lift 0.4 in → turntable turns 90° → wrist flips 180° → lower → release → raise → open</b>, 9.2 s, started by one button press.</p>
 
 <section class="req">
 <header><span class="id">T1</span><div class="txt"><q>An empty soda can (2.4 in diameter, 4.7 in tall, 0.53 oz)</q></div>
@@ -226,11 +226,11 @@ and move it to a new spot roughly 90° around from the start, at about a 5 in ra
 <div class="chips"><span class="chip sim">CAD + simulated Uno</span><span class="chip wait">Hardware test pending</span></div></header>
 <div class="body"><div>
 <h3>How the design meets it</h3>
-<ul><li>T1–T6 above, as one automatic sequence: GRIP → LIFT → FLIP → TURN → LOWER → RELEASE, then DONE.</li></ul>
+<ul><li>T1–T6 above, as one automatic sequence: GRIP → LIFT → TURN → FLIP → LOWER → RELEASE → RAISE → OPEN, then DONE.</li></ul>
 <h3>Proof</h3>
 <ul>
 <li>Motion check: the real firmware poses on the detail CAD, <span class="num">289 poses × 34 parts</span>, solid booleans: <b>no collisions</b>, nothing touches the table except the can.</li>
-<li>The same firmware compiled for a PC with a fake Arduino: <span class="num">20 / 20</span> tests, sequence <span class="num">7.41 s</span>.</li>
+<li>The same firmware compiled for a PC with a fake Arduino: <span class="num">19 / 19</span> tests, sequence <span class="num">9.2 s</span>.</li>
 <li>The laptop panel against that live firmware: <span class="num">15 / 15</span> tests.</li>
 </ul>
 <p class="ev">Evidence: <code>cad/check/check_report.txt</code>, <code>backend/tools/firmware_test/</code>. To finish: the live run (Part B).</p>
@@ -301,15 +301,16 @@ and move it to a new spot roughly 90° around from the start, at about a 5 in ra
 <li>Pressing again after the can is taken away sends the robot home for the next run.</li>
 </ul>
 <h3>Proof</h3>
-<ul><li>Simulated Uno: START at HOME → all six steps → DONE with no other input (firmware tests pass).</li></ul>
+<ul><li>Simulated Uno: START at HOME → all eight steps → DONE with no other input (firmware tests pass).</li></ul>
 <p class="ev">Evidence: <code>backend/tools/firmware_test/host_test.cpp</code>.</p>
 </div><div>
 <div class="tablewrap" style="margin:0"><table>
 <tr><th>Step</th><th>Time</th></tr>
-<tr><td>GRIP</td><td class="num">0.8 s</td></tr><tr><td>LIFT 0.6 in</td><td class="num">1.0 s</td></tr>
-<tr><td>FLIP 180°</td><td class="num">1.5 s</td></tr><tr><td>TURN 90°</td><td class="num">2.5 s</td></tr>
+<tr><td>GRIP</td><td class="num">0.8 s</td></tr><tr><td>LIFT 10 mm</td><td class="num">1.0 s</td></tr>
+<tr><td>TURN 90°</td><td class="num">2.5 s</td></tr><tr><td>FLIP 180°</td><td class="num">1.5 s</td></tr>
 <tr><td>LOWER</td><td class="num">1.0 s</td></tr><tr><td>RELEASE</td><td class="num">0.6 s</td></tr>
-<tr><td><b>Total, no human</b></td><td class="num"><b>7.4 s</b></td></tr>
+<tr><td>RAISE</td><td class="num">1.0 s</td></tr><tr><td>OPEN</td><td class="num">0.8 s</td></tr>
+<tr><td><b>Total, no human</b></td><td class="num"><b>9.2 s</b></td></tr>
 </table></div>
 </div></div></section>
 

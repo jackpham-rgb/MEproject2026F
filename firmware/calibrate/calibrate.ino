@@ -91,9 +91,16 @@ bool waitStep(const __FlashStringHelper *what) {         // Enter = do it, q = s
   return !(s.length() && s.charAt(0) == 'q');
 }
 
+// HOME in the safe order (same as concept_a's homing): the claw is CLOSED while the wrist turns back and the
+// lift goes down (open + flipped near the target hits the base, CAD check)
+void goHome() {
+  moveSlow(1, LIFT_UP); moveSlow(3, GRIP_CLOSED); moveSlow(2, WRIST_UP);
+  moveSlow(1, LIFT_DOWN); moveSlow(0, TURN_START); moveSlow(3, GRIP_OPEN);
+}
+
 void runSteps() {                                        // the concept_a sequence, one move per Enter
-  if (!waitStep(F("HOME: lift down, wrist up, gripper open, turntable at start"))) return;
-  moveSlow(1, LIFT_DOWN); moveSlow(2, WRIST_UP); moveSlow(3, GRIP_OPEN); moveSlow(0, TURN_START); show();
+  if (!waitStep(F("HOME: lift up, close, wrist up, lift down, turntable to start, open"))) return;
+  goHome(); show();
   if (!waitStep(F("GRIP: close on the can"))) return;
   moveSlow(3, GRIP_CLOSED); show();
   if (!waitStep(F("LIFT"))) return;
@@ -151,7 +158,7 @@ void loop() {
   if (c == 'x') { limpAll(); return; }
   if (c == 'p') { printConst(); return; }
   if (c == 'r') { runSteps(); lastCmd = millis(); return; }
-  if (c == 'h') { moveSlow(1, LIFT_DOWN); moveSlow(2, WRIST_UP); moveSlow(3, GRIP_OPEN); moveSlow(0, TURN_START); show(); lastCmd = millis(); return; }
+  if (c == 'h') { goHome(); show(); lastCmd = millis(); return; }
   for (int i = 0; i < 4; i++) {
     if (c != KEYS[i]) continue;
     int to = ang[i];
