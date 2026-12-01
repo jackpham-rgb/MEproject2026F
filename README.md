@@ -19,20 +19,34 @@ Live site: **https://jackpham-rgb.github.io/MEproject2026F/**
 | **Test day** | [Requirement check](https://jackpham-rgb.github.io/MEproject2026F/web/final_check.html): recalibration, every requirement measured, trial runs |
 | **Print parts / spares** | [cad/print/README.md](cad/print/README.md) |
 
-## Deliverables (per the assignment)
+## Deliverables
 
-| Part | Asked for | Where |
-|---|---|---|
-| A · PDR | 3+ concepts, decision matrix | [Concepts + decision matrix](docs/01_concepts_and_decision_matrix.md) · [matrix (xlsx)](docs/decision_matrix_and_bom.xlsx) |
-| A · PDR | Preliminary CAD, load-bearing function resolved | [CAD model (STEP)](cad/step/concept_a_assembly.step) · [engineering checks](cad/check/mech_report.txt) · [collision check](cad/check/check_report.txt) |
-| B · Demo | Live functional test | [Assembly manual](Assembly_Manual.pdf) · [Requirement check + trial runs](https://jackpham-rgb.github.io/MEproject2026F/web/final_check.html) |
-| C · Package | Detailed CAD | [Assembly STEP](cad/step/concept_a_assembly.step) + part STEPs in `cad/step/parts/` · [3D robot](https://jackpham-rgb.github.io/MEproject2026F/web/robot.html) |
-| C · Package | 2D dimensioned drawings | [All drawings (PDF)](Drawings.pdf) |
-| C · Package | Top-level BOM | [BOM](BOM.md) · [bom.csv](BOM.csv) |
-| C · Package | Engineering report + RTM | [Engineering report (docx)](Engineering_Report.docx) · [RTM](docs/06_rvtm.md) |
-| C · Package | Wiring diagram | [Wiring diagram](docs/wiring/wiring_diagram.png) · [Schematic](docs/wiring/schematic.png) · [Wiring](docs/04_wiring.md) |
-| C · Package | Code + discussion | [`firmware/concept_a/concept_a.ino`](firmware/concept_a/concept_a.ino) (report section 7) |
-| C · Package | Test results | Report section 10, from the [requirement check](https://jackpham-rgb.github.io/MEproject2026F/web/final_check.html) after the demo |
+### Part A · Design review
+
+| Asked for | Where |
+|---|---|
+| 3+ concepts | [Concepts](docs/01_concepts_and_decision_matrix.md) |
+| Decision matrix | [Matrix (xlsx)](docs/decision_matrix_and_bom.xlsx) |
+| Preliminary CAD | [CAD model (STEP)](cad/step/concept_a_assembly.step) |
+| Load-bearing function resolved | [Engineering checks](cad/check/mech_report.txt) · [Collision check](cad/check/check_report.txt) |
+
+### Part B · Demo
+
+| Asked for | Where |
+|---|---|
+| Live functional test | [Assembly manual](Assembly_Manual.pdf) · [Requirement check](https://jackpham-rgb.github.io/MEproject2026F/web/final_check.html) |
+
+### Part C · Design package
+
+| Asked for | Where |
+|---|---|
+| Detailed CAD | [Assembly STEP](cad/step/concept_a_assembly.step) · [Part STEPs](cad/step/parts) · [3D robot](https://jackpham-rgb.github.io/MEproject2026F/web/robot.html) |
+| 2D drawings | [Drawings.pdf](Drawings.pdf) |
+| BOM | [BOM.md](BOM.md) · [BOM.csv](BOM.csv) |
+| Report + RTM | [Engineering_Report.docx](Engineering_Report.docx) · [RTM](docs/06_rvtm.md) |
+| Wiring diagram | [Diagram](docs/wiring/wiring_diagram.png) · [Schematic](docs/wiring/schematic.png) · [Wiring](docs/04_wiring.md) |
+| Code | [concept_a.ino](firmware/concept_a/concept_a.ino) |
+| Test results | Report section 10 (after the demo) |
 
 ## Folders
 
