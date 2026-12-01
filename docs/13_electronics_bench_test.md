@@ -52,9 +52,10 @@ Each test: smooth, no buzzing, the Uno doesn't reset (no 3× blink in the middle
 | Check | Expected |
 |---|---|
 | Each servo button | Only that servo moves, to that angle, smoothly |
-| HOME | Lift up → wrist → base → grip → lift down |
-| START at HOME | GRIP → LIFT → TURN → FLIP → LOWER → RELEASE → RAISE → OPEN, ends DONE |
-| START again after DONE (can removed) | Goes home |
+| HOME | Lift up → close → wrist → lift down → base → open |
+| START at HOME | GRIP → LIFT → TURN → FLIP → LOWER → RELEASE → RAISE → OPEN, ends DONE; LED flashing, then off |
+| Press again (can removed) | Goes home: close → wrist → lower → turn → open; LED steady on, off at home |
+| Press during the action | Nothing happens (the button only starts the action or sends it home) |
 | STOP during a move | Holds; HOME before the next START |
 
 Tested without hardware: the firmware's commands on a simulated Uno (`backend/tools/firmware_test/run.sh`,

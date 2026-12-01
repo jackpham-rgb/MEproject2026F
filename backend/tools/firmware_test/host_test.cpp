@@ -18,7 +18,8 @@ void delay(unsigned long d) { t_ms += d; }
 static int buttonLevel = HIGH;
 void pinMode(int, int) {}
 int digitalRead(int) { return buttonLevel; }
-void digitalWrite(int, int) {}
+static int ledLevel = -1;
+void digitalWrite(int pin, int v) { if (pin == 13) ledLevel = v; }
 static std::string out;
 struct FakeSerial {
   std::deque<char> in;
@@ -93,17 +94,29 @@ int main() {
   out.clear(); Serial.send("h"); runFor(8000);
   expect(lastStatus() == "@ IDLE - 180 139 7 20", "h after a stop returns HOME", lastStatus());
 
-  out.clear(); Serial.send("s"); t0 = t_ms; while (t_ms - t0 < 12000 && !has("DONE")) loop();
+  expect(ledLevel == 0, "LED off at HOME", std::to_string(ledLevel));
+  bool seenOn = false, seenOff = false;
+  out.clear(); Serial.send("s"); t0 = t_ms;
+  while (t_ms - t0 < 12000 && !has("DONE")) { loop(); if (t_ms - t0 > 50 && !has("DONE")) (ledLevel ? seenOn : seenOff) = true; }
   expect(t_ms - t0 >= 9100 && t_ms - t0 <= 9400, "sequence takes ~9.2 s (turn before flip, raise + open at the end)", std::to_string(t_ms - t0) + " ms");
   runFor(100);
   expect(has("> GRIP") && has("> RELEASE") && has("> RAISE") && has("> OPEN") && has("DONE"), "laptop START runs the whole sequence");
   expect(lastStatus() == "@ DONE - 87 52 180 20", "ends at the target, inverted, released and open", lastStatus());
+  expect(seenOn && seenOff, "LED flashes during the action");
+  expect(ledLevel == 0, "LED off again at DONE", std::to_string(ledLevel));
 
-  out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(9000);
+  out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH;
+  bool steady = true; for (int i = 0; i < 300; i++) { runFor(10); if (ledLevel != 1) steady = false; }   // first 3 s of the way home
+  expect(steady, "LED steady on while returning home");
+  runFor(9000);
   expect(has("Going home") && lastStatus() == "@ IDLE - 180 139 7 20", "physical button after DONE: goes home", lastStatus());
+  expect(ledLevel == 0, "LED off once home", std::to_string(ledLevel));
 
-  out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(11000);
-  expect(has("DONE"), "physical button from HOME: runs the sequence");
+  out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(3000);
+  buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(8000);       // a press in the middle of the action is ignored
+  expect(has("DONE") && !has("Going home"), "physical button from HOME: runs the sequence; a press mid-action does nothing");
+  out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(9000);
+  expect(has("Going home") && lastStatus() == "@ IDLE - 180 139 7 20", "second press after DONE: home again");
 
   out.clear(); Serial.send("c"); runFor(50);
   expect(has("= TURN_START 180 TURN_TARGET 87 LIFT_DOWN 139 LIFT_UP 52 WRIST_UP 7 WRIST_FLIP 180 GRIP_OPEN 20 GRIP_CLOSED 100 GRIP_RELEASE 60 LIM_t 77 180 LIM_l 47 144 LIM_w 0 180 LIM_g 10 105"),

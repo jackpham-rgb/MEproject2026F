@@ -7,10 +7,11 @@
 //
 // Wiring (see docs/04_wiring.md):
 //   D9  turntable servo      D10 lift servo       D6 wrist servo     D5 gripper servo
-//   D4  start button to GND  D13 LED (+220 ohm)
+//   D4  start button to GND  D13 LED (+220 ohm): off at HOME, flashing during the action,
+//                            off again when DONE, steady on while returning home
 // Real robot: Uno on its own 9 V battery; LIZVOR adapter set to 5.8 V -> servos only, no buck (docs/04_wiring.md).
 //
-// Button: press to run. After DONE, take the can away, then press again to go home:
+// Button: does only two things. At HOME: press = run the action. After DONE, take the can away, press = go home:
 // close the gripper -> wrist upright (still raised) -> lift down -> turn back -> open.
 // (Going home with the can still there would knock it over: the open arms are on both sides.)
 //
@@ -273,9 +274,12 @@ void loop() {
   if (!autoDone && millis() > 1000) { pressed = true; autoDone = true; }
 #endif
 
-  // LED: off = idle, blinking = moving, on = done
+  // LED: off at HOME / IDLE, flashing during the action (and laptop moves), off when DONE, steady on returning home
   unsigned long t = millis();
-  digitalWrite(PIN_LED, mode == DONE ? HIGH : (mode == IDLE ? LOW : (t / 400) % 2));
+  int led = LOW;
+  if (mode == RETURNING) led = HIGH;
+  else if (mode == RUNNING || mode == MANUAL) led = (t / 250) % 2;   // ~2 flashes per second
+  digitalWrite(PIN_LED, led);
   static unsigned long lastReport = 0;     // live angles for the laptop page while moving
   if ((mode == RUNNING || mode == RETURNING || mode == MANUAL) && t - lastReport >= 100) { lastReport = t; status(); }
 

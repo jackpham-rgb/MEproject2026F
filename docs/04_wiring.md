@@ -80,7 +80,7 @@ would sag. That's why the 9 V battery powers **only the Uno** (59 mA).
 | Wrist servo MG90S | signal → breadboard **a5**, jumper **b5 → D6** (+ L+5, − L−5) | orange | 300 mm lead. Code widens its pulse range to 500–2500 µs to reach 180° |
 | Gripper servo SG90 | signal → breadboard **a7**, jumper **b7 → D5** (+ L+7, − L−7) | orange | 500 mm extension lead (or a taped jumper chain, see 11_bom) |
 | START button (4 legs) | **D4** → button → GND: straddles the gap, e16 / e18 / f16 / f18 (if it reads always pressed, turn it 90°) | green / black | `INPUT_PULLUP`, debounced in code |
-| Status LED | **D13** → 220 Ω (either way round) → LED **long leg (+)**; LED **short leg (−, flat side of the rim)** → the GND beside D13 | — | off = idle, blinking = moving, on = done |
+| Status LED | **D13** → 220 Ω (either way round) → LED **long leg (+)**; LED **short leg (−, flat side of the rim)** → the GND beside D13 | — | off at home, flashing during the action, off at DONE, steady on while returning home |
 
 The Servo library works on any pin. It disables `analogWrite` on D9/D10, which this design
 doesn't need. The lift, wrist and gripper servos ride on the moving column, so their leads go
