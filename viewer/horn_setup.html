@@ -101,7 +101,7 @@
 const $ = id => document.getElementById(id);
 const D2R = Math.PI / 180;
 const KEY = "conceptA.control.saved.v1", KEY2 = "conceptA.hornsetup.v2";
-let saved = { ts: 180, tt: 87, ld: 30, lu: 0, wu: 7, wf: 180, go: 20, gc: 95, gr: 60 };
+let saved = { ts: 180, tt: 87, ld: 139, lu: 52, wu: 7, wf: 180, go: 20, gc: 95, gr: 60 };
 try { Object.assign(saved, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 let hs = { gDir: 1, lDir: 1 }; try { Object.assign(hs, JSON.parse(localStorage.getItem(KEY2) || "{}")); } catch (e) {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); localStorage.setItem(KEY2, JSON.stringify(hs)); } catch (e) {} };

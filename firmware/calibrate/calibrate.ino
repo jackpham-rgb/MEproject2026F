@@ -17,7 +17,7 @@
 //   ?       print the current angles      v ts 133  set a saved number without moving (used by viewer/control.html)
 //   p       print the saved numbers as the lines to paste at the top of firmware/concept_a/concept_a.ino
 //
-// The first move of a limp servo jumps it to its last known angle (180/30/0/20 at power-up): hold the arm clear.
+// The first move of a limp servo jumps it to its last known angle (180/139/7/20 at power-up): hold the arm clear.
 //
 // Order that works: gripper (go, gc), wrist (wu, wf), lift (ld, lu), turntable (ts, tt), then gr with the
 // wrist flipped, then r to walk through it, then p.
@@ -31,11 +31,11 @@ const int LO[4] = {0, 0, 0, 0}, HI[4] = {180, 180, 180, 180};     // full range 
 const unsigned long IDLE_MS = 8000;
 
 // the 9 numbers concept_a.ino needs, starting from its current values
-int TURN_START = 180, TURN_TARGET = 87, LIFT_DOWN = 30, LIFT_UP = 0, WRIST_UP = 7, WRIST_FLIP = 180;   // MEASURED 2026-11-30
+int TURN_START = 180, TURN_TARGET = 87, LIFT_DOWN = 139, LIFT_UP = 52, WRIST_UP = 7, WRIST_FLIP = 180;   // MEASURED 2026-11-30
 int GRIP_OPEN = 20, GRIP_CLOSED = 95, GRIP_RELEASE = 60;
 
 Servo sv[4];
-int ang[4] = {180, 30, 7, 20};
+int ang[4] = {180, 139, 7, 20};
 unsigned long lastCmd = 0;
 
 void attachOne(int i) {

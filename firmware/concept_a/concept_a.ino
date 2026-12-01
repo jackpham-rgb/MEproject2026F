@@ -30,8 +30,8 @@
 // Measured 2026-11-30, all 9 (control page). Lift: up = SMALLER numbers on this robot (30 -> 0).
 const int TURN_START  = 180;   // MEASURED: arm pointing at the start spot
 const int TURN_TARGET = 87;    // MEASURED: pointing at the target spot (93 deg of servo travel)
-const int LIFT_DOWN   = 30;    // MEASURED: carriage resting at the bottom
-const int LIFT_UP     = 0;     // MEASURED: up (30 deg of swing, at the servo's end of travel: lift still being tuned)
+const int LIFT_DOWN   = 139;   // MEASURED 2026-12-01: carriage resting at the bottom, servo quiet
+const int LIFT_UP     = 52;    // MEASURED 2026-12-01: 10 mm up (re-horned at 90, lift_cal.html)
 const int WRIST_UP    = 7;     // MEASURED: can upright
 const int WRIST_FLIP  = 180;   // MEASURED: can upside down
 const int GRIP_OPEN   = 20;    // MEASURED

@@ -112,7 +112,7 @@ const S = [
   { k:"W", n:"Wrist",     s:"MG90S",  pin:"D6",  plus:"L+5", minus:"L−5", lead:"300 mm extension", route:"carriage loop → spine → base hole → front exit" },
   { k:"G", n:"Gripper",   s:"SG90",   pin:"D5",  plus:"L+7", minus:"L−7", lead:"500 mm extension", route:"claw → wrist loop → spine → base hole → front exit" },
 ];
-const CAL = [["TURN_START",180],["TURN_TARGET",87],["LIFT_DOWN",30],["LIFT_UP",0],["WRIST_UP",7],["WRIST_FLIP",180],["GRIP_OPEN",20],["GRIP_CLOSED",95],["GRIP_RELEASE",60]];
+const CAL = [["TURN_START",180],["TURN_TARGET",87],["LIFT_DOWN",139],["LIFT_UP",52],["WRIST_UP",7],["WRIST_FLIP",180],["GRIP_OPEN",20],["GRIP_CLOSED",95],["GRIP_RELEASE",60]];
 const head = `<tr><th>Tag</th><th>Servo</th><th>Signal <span class="o">orange</span></th><th>+ <span class="r">red</span></th><th>− <span class="b">brown</span></th><th>Lead</th><th>Route</th></tr>`;
 const rows = S.map(x => `<tr><td><span class="tag t${x.k}">${x.k}</span></td><td>${x.n} (${x.s})</td><td>Uno <b>${x.pin}</b></td><td>${x.plus}</td><td>${x.minus}</td><td>${x.lead}</td><td>${x.route}</td></tr>`).join("");
 document.getElementById("tbl").innerHTML = head + rows;
