@@ -89,6 +89,16 @@ def build_parts():
     put("finger_R", claw["finger_R_v2"][1], "Right finger v4.")
     put("gripper_servo_SG90", claw["gripper_servo_SG90"][1])
     put("gripper_horn", claw["gripper_horn"][1])
+    # bought parts in the same detail and place as the 3D robot page (servo lead exits, horns, bearings, axle screw)
+    import visual as V
+    for name, shape in V.bought_shapes(drop_mg996r=SERVO_DROP, horn_top=horn_top).items():
+        wp = cq.Workplane("XY").add(shape.val() if hasattr(shape, "val") else shape)
+        if name.endswith("_lead"):              # the servo's lead where it leaves the body: flexible, rides with its servo
+            srv = by[name[:-5]]
+            parts.append(dict(name=name, group=srv["group"], shape=wp, material="buy", mass=0.5, collide=wp,
+                              note="Servo lead (flexible): drawn where it leaves the body"))
+        else:
+            put(name, wp)
     return parts
 
 

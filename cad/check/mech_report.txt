@@ -26,7 +26,7 @@ ENGINEERING CHECKS: 55 checks, 55 PASS, 0 FAIL
    Can        design squeeze 0.8 N/arm vs needed (slip)                  5.4× the minimum               ≥ 2×                     PASS
    Can        design squeeze vs dent force (~8 N/arm)                    10× below                      ≥ 3×                     PASS
    Can        SG90 can't crush the can even at stall                     1.78 N/arm max                 < 8 N                    PASS
-   Can        set down, not dropped (bottom height after LOWER, CAD)     -0.00 mm, 0 mm/s               |z| ≤ 0.5 mm             PASS
+   Can        set down, not dropped (bottom height after LOWER, CAD)     -0.02 mm, 0 mm/s               |z| ≤ 0.5 mm             PASS
    Can        inverted can tips only past                                24.3°                          ≥ 3 × wrist tolerance (3°) PASS
    Stability  tip-over (dynamic ZMP margin, all moves)                   35.8 mm                        ≥ 20 mm                  PASS
    Stability  base sliding: inertial force / foot friction               0.39%                          ≤ 20 %                   PASS
@@ -38,8 +38,8 @@ ENGINEERING CHECKS: 55 checks, 55 PASS, 0 FAIL
    Strength   LM6UU load vs static rating 206 N (EST)                    1.25 N                         ≤ 50 N                   PASS
    Function   carriage cannot jam on the rods (LM6UU, drawer rule)       0.009                          ≤ 0.5                    PASS
    Strength   turret plate at the hub (2× dynamic)                       0.39 MPa                       ≤ 20 MPa                 PASS
-   Strength   6807 bearing: load vs static rating (EST 3.5 kN)           5.2 N + 139 N·mm               ≤ 10 % of rating         PASS
-   Strength   lift link: buckling load / max link force                  911×                           ≥ 10×                    PASS
+   Strength   6807 bearing: load vs static rating (EST 3.5 kN)           5.3 N + 139 N·mm               ≤ 10 % of rating         PASS
+   Strength   lift link: buckling load / max link force                  907×                           ≥ 10×                    PASS
    Strength   SG90 horn screws: pilot-wall bearing at stall              2.05 MPa                       ≤ 20 MPa                 PASS
    Strength   #6/#8 screws in PETG: pull-out / worst load                615 N vs 19 N                  ≥ 10×                    PASS
    Power      peak servo current vs XL4015 rating 5 A                    0.65 A                         ≤ 2.5 A (50 %)           PASS
@@ -48,7 +48,7 @@ ENGINEERING CHECKS: 55 checks, 55 PASS, 0 FAIL
    Power      Uno regulator (own 9 V battery, 59 mA)                     0.19 W                         ≤ 1 W (SOT-223)          PASS
    Power      9 V battery life (Uno + LED, 59 mA, ~550 mAh)              9 h                            ≥ 4 h (a day of testing) PASS
    Proto v1   Adeept 996R: stall needed for 2× margin (VERIFY ≥ this)    ≥ 0.1 kg·cm                    MG996R class 9.4         PASS
-   Proto v1   Miuzei MG90S (lift): listed 2.0 kg·cm vs needed            0.61 kg·cm needed              ≤ 2.0 listed             PASS
+   Proto v1   Miuzei MG90S (lift): listed 2.0 kg·cm vs needed            0.62 kg·cm needed              ≤ 2.0 listed             PASS
    Proto v1   Miuzei MG90S (wrist): listed 2.0 kg·cm vs needed           1.01 kg·cm needed              ≤ 2.0 listed             PASS
    Proto v1   household pad rubber (μ 0.35): squeeze margin              3.8× the minimum               ≥ 2×                     PASS
    Proto v1   pad rubber 2.0 mm: release gap to the can                  11.3 mm                        ≥ 5 mm                   PASS
@@ -62,16 +62,16 @@ DETAILS
 
 1. SERVO DUTY: inverse dynamics along the firmware's eased moves (ratings at 4.8 V: conservative)
    GRIP     SG90   peak torque   70.40 N·mm (44.9% of stall), peak speed  175.8 °/s (29.3%), worst torque/available 44.9%   [J (both arms, 1:1 gears) = 398.72 kg·mm²]
-   LIFT     MG90S  peak torque   23.80 N·mm (13.5% of stall), peak speed  127.5 °/s (21.2%), worst torque/available 17.1%   [moving mass 138 g, CG 40 mm in front of the rods]
-   FLIP     MG90S  peak torque    5.17 N·mm ( 2.9% of stall), peak speed  225.0 °/s (37.5%), worst torque/available  4.7%   [J = 0.603 kg·cm², CG 10.2 mm off the roll axis]
-   TURN     MG996R peak torque    3.20 N·mm ( 0.3% of stall), peak speed   67.5 °/s (19.1%), worst torque/available  0.4%   [J = 7.75 kg·cm²]
-   LOWER    MG90S  peak torque   23.66 N·mm (13.4% of stall), peak speed  127.5 °/s (21.2%), worst torque/available 17.0%   [moving mass 138 g, CG -13 mm in front of the rods]
+   LIFT     MG90S  peak torque   23.89 N·mm (13.5% of stall), peak speed  127.5 °/s (21.2%), worst torque/available 17.1%   [moving mass 139 g, CG 40 mm in front of the rods]
+   FLIP     MG90S  peak torque    5.22 N·mm ( 3.0% of stall), peak speed  225.0 °/s (37.5%), worst torque/available  4.7%   [J = 0.605 kg·cm², CG 10.3 mm off the roll axis]
+   TURN     MG996R peak torque    3.21 N·mm ( 0.3% of stall), peak speed   67.5 °/s (19.1%), worst torque/available  0.4%   [J = 7.75 kg·cm²]
+   LOWER    MG90S  peak torque   23.74 N·mm (13.4% of stall), peak speed  127.5 °/s (21.2%), worst torque/available 17.0%   [moving mass 139 g, CG -13 mm in front of the rods]
    RELEASE  SG90   peak torque    1.71 N·mm ( 1.1% of stall), peak speed   78.1 °/s (13.0%), worst torque/available  1.2%   [J (both arms, 1:1 gears) = 2449.87 kg·mm²]
-   H-LIFT   MG90S  peak torque   20.96 N·mm (11.9% of stall), peak speed  127.5 °/s (21.2%), worst torque/available 15.0%   [moving mass 123 g, CG -13 mm in front of the rods]
+   H-LIFT   MG90S  peak torque   21.05 N·mm (11.9% of stall), peak speed  127.5 °/s (21.2%), worst torque/available 15.1%   [moving mass 124 g, CG -13 mm in front of the rods]
    H-CLOSE  SG90   peak torque    0.96 N·mm ( 0.6% of stall), peak speed   58.6 °/s ( 9.8%), worst torque/available  0.6%   [J (both arms, 1:1 gears) = 2449.87 kg·mm²]
-   H-WRIST  MG90S  peak torque   39.28 N·mm (22.2% of stall), peak speed  225.0 °/s (37.5%), worst torque/available 28.1%   [J = 3.913 kg·cm², CG 97.5 mm off the roll axis]
+   H-WRIST  MG90S  peak torque   39.28 N·mm (22.2% of stall), peak speed  225.0 °/s (37.5%), worst torque/available 28.1%   [J = 3.914 kg·cm², CG 97.5 mm off the roll axis]
    H-TURN   MG996R peak torque    2.84 N·mm ( 0.3% of stall), peak speed   67.5 °/s (19.1%), worst torque/available  0.3%   [J = 5.25 kg·cm²]
-   H-LOWER  MG90S  peak torque   21.09 N·mm (11.9% of stall), peak speed  127.5 °/s (21.2%), worst torque/available 15.0%   [moving mass 123 g, CG 30 mm in front of the rods]
+   H-LOWER  MG90S  peak torque   21.18 N·mm (12.0% of stall), peak speed  127.5 °/s (21.2%), worst torque/available 15.0%   [moving mass 124 g, CG 30 mm in front of the rods]
    H-OPEN   SG90   peak torque    0.47 N·mm ( 0.3% of stall), peak speed  175.8 °/s (29.3%), worst torque/available  0.4%   [J (both arms, 1:1 gears) = 398.72 kg·mm²]
    gripper hold: 2 × 0.8 N × 44 mm = 70.4 N·mm = 45% of SG90 stall
 
@@ -96,12 +96,12 @@ DETAILS
 6. STRENGTH AND STIFFNESS (worst-case loads; PETG allowable 20 MPa = UTS 50 / 2.5)
    finger arm: 1.78 N at 53 mm → σ 3.8 MPa, deflection 0.71 mm
    carriage with 4 LM6UU (ball, mu 0.005 EST, guide 43 mm): e = 40 mm, jam ratio 0.01 (1 = jams), friction 0.01 N
-   carriage WITHOUT LM6UU: printed bore only (PETG on steel, mu 0.3 EST, guide 24 mm): e = 40 mm, jam ratio 0.99 (1 = jams), friction 1.34 N
+   carriage WITHOUT LM6UU: printed bore only (PETG on steel, mu 0.3 EST, guide 24 mm): e = 40 mm, jam ratio 0.99 (1 = jams), friction 1.35 N
 
 7. POWER AND HEAT
    peak mechanical power: MG996R (turn) 0.003 W, MG90S (lift) 0.053 W, MG90S (wrist) 0.105 W, SG90 (grip) 0.011 W
    peak electrical (servo rail, ngspice model): 0.65 A × 5.8 V = 3.77 W; buck loss (10 %) 0.42 W
-   mechanical energy per run (all servos, run + homing): 0.201 J
+   mechanical energy per run (all servos, run + homing): 0.202 J
 
 8. PROTOTYPE v1: the purchased parts and the household swaps (docs/11_bom_prototype_v1.md)
    pad rubber 1.0 mm instead of 1.6: closed angle shifts -0.8° (re-set GRIP_CLOSED with servo_setup), release gap 12.3 mm

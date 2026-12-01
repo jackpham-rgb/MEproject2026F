@@ -44,7 +44,7 @@ def main():
     d = json.load(open(FINAL))
     # ---- meshes
     ab = {p["name"]: p["shape"] for p in AB.build_parts()}
-    new = {"spine": ab["spine"], "gripper_frame_v2": ab["gripper_frame"], "lift_crank": ab["lift_crank"]}
+    new = {"spine": ab["spine"], "gripper_frame_v2": ab["gripper_frame"], "lift_crank": ab["lift_crank"], "lift_link": ab["lift_link"]}
     for m in d["meshes"]:
         if m["owner"] in new:
             old = bbox(m)

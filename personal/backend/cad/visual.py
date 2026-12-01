@@ -149,6 +149,48 @@ def perp_of(d):
 
 
 # ------------------------------------------------------------------ the whole robot
+def bought_shapes(drop_mg996r=0.0, horn_top=None):
+    """The bought parts in the same detail and place as the 3D robot page (web/robot.html): owner -> one solid.
+    Used by as_built.py so the STEP export, drawings and checks carry the same servos (with their lead exits), horns,
+    bearings and axle screw as the 3D page."""
+    p = P
+    H = p["base_h"]
+    tz0 = p["turret_z0"]
+    gz, wy = p["grip_z"], p["wrist_tip_y"]
+    ltx, lty, ltz = p["lift_servo_tip"]
+    pvx, pvy = p["pivot_x"], p["pivot_y"]
+    pt = p["plate_top"]
+    rx, ry = p["rod_x"], p["rod_y"]
+    out = {}
+
+    def put(owner, shape):
+        out[owner] = shape if owner not in out else out[owner].union(shape)
+    put("bearing_6807", ring(0, 0, 23.5, 17.5, H - 7, H))
+    cz0, cz1, ll = p["car_z0"], p["car_z1"], p["lm_len"]
+    for sx in (-1, 1):
+        for i, (z0, z1) in enumerate([(cz0, cz0 + ll), (cz1 - ll, cz1)]):
+            shell = ring(sx * rx, ry, 6.0, 3.05, z0, z1)
+            for zz in (z0 + 3.0, z1 - 4.1):
+                shell = shell.cut(ring(sx * rx, ry, 6.1, 5.6, zz, zz + 1.1))
+            put(f"LM6UU_{'L' if sx < 0 else 'R'}{i + 1}", shell)
+    for nm, t in (("lift_servo_MG90S", trsf_axes((ltx, lty, ltz), (0, 0, -1), (-1, 0, 0))),
+                  ("wrist_servo", trsf_axes((0, wy, gz), (0, 0, -1), (0, 1, 0)))):
+        for k, (sh, _) in enumerate(place(micro_servo_vis(C["black"], C["brass"]), t)):
+            put(nm if k < 3 else nm + "_lead", sh)          # pieces 3..5 = the 3 lead wires where they leave the body
+    srv_t = M.mul(M.rot((0, 0, 0), (0, 0, 1), p["servo_ang"]), trsf_axes((0, 0, tz0 - 3.0), (1, 0, 0), (0, 0, 1)))
+    for k, (sh, _) in enumerate(place(mg996r_vis(), srv_t)):
+        put("turntable_servo_MG996R" if k < 3 else "turntable_servo_MG996R_lead", sh.translate((0, 0, -drop_mg996r)))
+    if horn_top is not None:                  # the real spline ends inside the horn hub
+        out["turntable_servo_MG996R"] = out["turntable_servo_MG996R"].cut(cyl(0, 0, 5.0, horn_top, horn_top + 10))
+    cross = arm_horn([(0, 11, 5.5, 4.0), (180, 11, 5.5, 4.0), (90, 8.5, 5.0, 4.0), (270, 8.5, 5.0, 4.0)], 2.5,
+                     [(0, 5.8), (0, 7.7), (0, 9.6), (180, 5.8), (180, 7.7), (180, 9.6), (90, 6.0), (270, 6.0)])
+    put("wrist_horn", moved(cross, trsf_axes((0, wy - 2.5, gz), (1, 0, 0), (0, 1, 0))))
+    sh, _ = screw_local("#6", 12.7)
+    ax = (0, 0, -1)
+    put("axle_R", moved(sh, trsf_axes((pvx, pvy, pt[1]), perp_of(ax), ax)))
+    return out
+
+
 def build():
     p = P
     parts = {pp["name"]: pp for pp in AB.build_parts()}
@@ -193,24 +235,22 @@ def build():
 
     # ---- servos
     srv_t = M.mul(M.rot((0, 0, 0), (0, 0, 1), p["servo_ang"]), trsf_axes((0, 0, srv_tip_z), (1, 0, 0), (0, 0, 1)))
-    for s, c in place(mg996r_vis(), srv_t):
-        add("turntable_servo_MG996R", "bought", s, c)
+    add("turntable_servo_MG996R", "bought", parts["turntable_servo_MG996R"]["shape"], C["black"])
     for nm, t, bc, sc in (("lift_servo_MG90S", trsf_axes((ltx, lty, ltz), (0, 0, -1), (-1, 0, 0)), C["black"], C["brass"]),
-                          ("wrist_servo", trsf_axes((0, wy, gz), (0, 0, -1), (0, 1, 0)), C["black"], C["brass"]),
-                          ("gripper_servo_SG90", trsf_axes((-pvx, pvy, p["grip_spline_tip"]), (-1, 0, 0), (0, 0, -1)), C["sg90"], C["white"])):
+                          ("wrist_servo", trsf_axes((0, wy, gz), (0, 0, -1), (0, 1, 0)), C["black"], C["brass"])):
         for s, c in place(micro_servo_vis(bc, sc), t):
             add(nm, "bought", s, c)
 
     # ---- horns (holes line up with the screws below)
-    add("turntable_horn", "bought", moved(round_horn(12.5, 3.0, 0.9, [(8.0, 4, 45), (10.5, 8, 22.5)]), trsf_axes((0, 0, tz0 - 3), (1, 0, 0), (0, 0, 1))), C["white"])
+    add("turntable_horn", "bought", parts["turntable_horn"]["shape"], C["white"])
+    add("gripper_servo_SG90", "bought", parts["gripper_servo_SG90"]["shape"], C["sg90"])          # claw v4
     cross = arm_horn([(0, 11, 5.5, 4.0), (180, 11, 5.5, 4.0), (90, 8.5, 5.0, 4.0), (270, 8.5, 5.0, 4.0)], 2.5,
                      [(0, 5.8), (0, 7.7), (0, 9.6), (180, 5.8), (180, 7.7), (180, 9.6), (90, 6.0), (270, 6.0)])
     add("wrist_horn", "bought", moved(cross, trsf_axes((0, wy - 2.5, gz), (1, 0, 0), (0, 1, 0))), C["white"])   # bagged cross horn, long arms cut to 11
     add("lift_crank", "bought", parts["lift_crank"]["shape"], C["white"])
     ghz = p["finger_z"][1] + p["ghorn_gap"]                    # SG90 round horn flat on the left gear, hub up into the servo
     dbl = arm_horn([(90, 7, 5.5, 5.0), (270, 7, 5.5, 5.0)], p["ghorn_disc"], [(90, p["ghorn_screw_r"]), (270, p["ghorn_screw_r"])])
-    add("gripper_horn", "bought", moved(dbl,
-                                        trsf_axes((-pvx, pvy, ghz + p["ghorn_disc"]), (1, 0, 0), (0, 0, -1))), C["white"])
+    add("gripper_horn", "bought", parts["gripper_horn"]["shape"], C["white"])                     # claw v4 single-arm horn
 
     # ---- electronics
     uo = (-72.0, ty0 + 8.0)
