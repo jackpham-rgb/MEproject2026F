@@ -44,7 +44,7 @@ Each test: smooth, no buzzing, the Uno doesn't reset (no 3× blink in the middle
    (only one program can use the USB port).
 2. Open `web/control_panel.html` in **Chrome or Edge** (or the project site link). Click
    **Connect to Arduino** and pick the Uno's port. The Uno restarts; after ~2 s the angles appear.
-3. Each servo has a slider, ±5° buttons and its working angles (base START 135° / TARGET 45°, lift DOWN / UP,
+3. Each servo has a slider, ±5° buttons and its working angles (base START 180 / TARGET 87, lift DOWN / UP,
    wrist UPRIGHT / FLIPPED, grip OPEN / RELEASE / CLOSED). Every move is smooth and stays inside safe limits.
 4. **HOME** brings the robot home one servo at a time. **START** runs the whole sequence (same as the
    physical button, which keeps working). START only runs from HOME. **STOP** (or Esc) holds where it is.

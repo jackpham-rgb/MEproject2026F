@@ -1,38 +1,39 @@
-COLLISION SWEEP: 289 poses x 35 parts, solid booleans, tolerance 1.0 mm^3
-  sequence: HOME > GRIP > LIFT > FLIP > TURN > LOWER > RELEASE > H-LIFT > H-CLOSE > H-WRIST > H-TURN > H-LOWER > H-OPEN
-  PASS  no part-to-part collisions in any pose
+COLLISION SWEEP: 313 poses x 32 parts, solid booleans, tolerance 1.0 mm^3
+  sequence: HOME > GRIP > LIFT > TURN > FLIP > LOWER > RELEASE > RAISE > OPEN > H-CLOSE > H-WRIST > H-LOWER > H-TURN > H-OPEN
+  FAIL  turntable_servo_MG996R x turret_plate: 313 poses, first at HOME (43.5 mm^3), max 43.5 mm^3
+  FAIL  base x gripper_frame: 4 poses, first at FLIP (2.8 mm^3), max 2.8 mm^3
   tightest gaps between parts that move relative to each other (< 4.0 mm):
      0.00 mm  finger_R x gripper_frame  (at HOME)
      0.00 mm  finger_L x gripper_frame  (at HOME)
-     0.01 mm  LM6UU_R2 x rod_R  (at H-TURN)
      0.01 mm  LM6UU_R1 x rod_R  (at H-TURN)
+     0.01 mm  LM6UU_R2 x rod_R  (at H-TURN)
+     0.01 mm  LM6UU_L1 x rod_L  (at TURN)
      0.01 mm  LM6UU_L2 x rod_L  (at TURN)
-     0.01 mm  LM6UU_L1 x rod_L  (at LIFT)
-     0.10 mm  finger_L x finger_R  (at HOME)
-     0.30 mm  finger_R x gripper_horn  (at HOME)
-     0.40 mm  turntable_servo_MG996R x turret_plate  (at HOME)
-     0.48 mm  gripper_frame x gripper_horn  (at H-OPEN)
-  can after LOWER: centre (127.0, 0.0) mm (target (127.0, 0.0)), INVERTED, tilt 0.0 deg, bottom at z = -0.00 mm -> PASS
-  gap measurement: every 4th pose (72); collision booleans: every pose
-  pads at GRIP end: 0.00 mm from the can (0 = touching; the servo then squeezes past contact); at RELEASE end: 13.3 mm clear
-  tip-over: robot CG stays 38 mm inside the support footprint (worst at TURN) -> PASS
-  PASS  table clearance (lowest moving parts): test_can -0.0 mm, gripper_servo_SG90 +8.2 mm, finger_R +29.7 mm, gripper_frame +30.8 mm, finger_L +36.2 mm
+     0.14 mm  finger_L x finger_R  (at RELEASE)
+     0.23 mm  base x turntable_horn  (at HOME)
+     0.26 mm  base x gripper_frame  (at FLIP)
+     0.32 mm  can_bumper x finger_R  (at RELEASE)
+  can after LOWER: centre (127.0, 0.0) mm (target (127.0, 0.0)), INVERTED, tilt 0.0 deg, bottom at z = -0.02 mm -> PASS
+  gap measurement: every 4th pose (78); collision booleans: every pose
+  pads at GRIP end: 0.00 mm from the can (0 = touching; the servo then squeezes past contact); at RELEASE end: 7.3 mm clear
+  tip-over: robot CG stays 36 mm inside the support footprint (worst at TURN) -> PASS
+  PASS  table clearance (lowest moving parts): test_can -0.0 mm, gripper_servo_SG90 +13.8 mm, finger_R +26.3 mm, gripper_frame +33.9 mm, carriage_arm +37.1 mm
 
 MASS (printed: volume x 1.27 g/cc x 0.60 fill factor, EST; purchased: typical datasheet mass)
-  robot total 563 g (printed 282 g, purchased 281 g), can 15 g
-  PETG filament ~282 g (+ supports / purge ~15 %)
-  CG at home: (-1.5, -26.7, 56.7) mm
-    turret     124.2 g
+  robot total 536 g (printed 284 g, purchased 252 g), can 15 g
+  PETG filament ~284 g (+ supports / purge ~15 %)
+  CG at home: (-3.4, -20.9, 57.8) mm
+    turret     127.4 g
     crank        1.0 g
     lift        85.5 g
-    wrist       19.5 g
-    finger_L    10.7 g
-    finger_R     9.7 g
+    wrist       20.1 g
+    finger_L     9.3 g
+    finger_R     8.4 g
 
 SERVO LOADS FROM CAD MASSES (stall ratings at 5 V: MG996R 9.4, MG90S 1.8, SG90 1.6 kg*cm)
-  lift: 140 g moving (incl. can), CG 41 mm in front of the rods, bushing span 43 mm
-        jam ratio 2*mu*e/L = 0.019 with LM6UU (printed slide mu 0.3 would be 0.57) -> PASS; crank torque 0.24 kg*cm vs MG90S 1.8 -> 7x margin
-  wrist: 55 g rotating (incl. can), CG 11.5 mm off the roll axis -> 0.06 kg*cm vs micro servo 1.8 -> 28x margin
-  turntable: J = 7.6 kg*cm^2, accel torque 0.031 kg*cm vs MG996R 9.4 (weight on the 6807 bearing)
+  lift: 138 g moving (incl. can), CG 40 mm in front of the rods, bushing span 43 mm
+        jam ratio 2*mu*e/L = 0.018 with LM6UU (printed slide mu 0.3 would be 0.55) -> PASS; crank torque 0.26 kg*cm vs MG90S 1.8 -> 7x margin
+  wrist: 53 g rotating (incl. can), CG 10.3 mm off the roll axis -> 0.05 kg*cm vs micro servo 1.8 -> 33x margin
+  turntable: J = 7.2 kg*cm^2, accel torque 0.029 kg*cm vs MG996R 9.4 (weight on the 6807 bearing)
 
-(run time 865 s)
+(run time 960 s)

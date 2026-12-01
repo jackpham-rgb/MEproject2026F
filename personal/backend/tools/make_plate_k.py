@@ -47,7 +47,7 @@ def old_base_check(plate):
     """The new plate placed at the MEASURED height (seat 1.94 above the bearing top) against the base as printed."""
     real = plate.translate((0, 0, (BEAR_TOP_Z + SEAT_ABOVE) - SEAT_Z))
     tmp = tempfile.mkdtemp()
-    subprocess.run(f"git archive da6e43b personal/backend/cad | tar -x -C {tmp}", shell=True, cwd=ROOT, check=True)
+    subprocess.run(f"git archive 674829a backend/cad | tar -x -C {tmp}", shell=True, cwd=ROOT, check=True)
     f = os.path.join(tmp, "plate.step")
     cq.exporters.export(real, f)
     code = (f"import sys, json; sys.path.insert(0, {os.path.join(tmp, 'backend', 'cad')!r}); import model as M\n"

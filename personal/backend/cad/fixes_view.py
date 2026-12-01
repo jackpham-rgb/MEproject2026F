@@ -3,7 +3,7 @@ its normal colour and the old one as a red ghost.
 
     python3.13 personal/backend/cad/fixes_view.py   ->  web/data/fixes.json   (web/assembly.html?data=fixes)
 
-The old parts come from personal/backend/cad/build/old_parts.json: the CAD at commit da6e43b (what reprint_5 was made from),
+The old parts come from personal/backend/cad/build/old_parts.json: the CAD at commit 674829a (what reprint_5 was made from),
 tessellated once with that commit's model.py. Regenerate it only if the baseline should change.
 """
 import json

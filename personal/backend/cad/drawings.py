@@ -44,19 +44,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # repo root (backend lives in personal/)
 sys.path.insert(0, HERE)
 import model  # noqa: E402
+import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 
 OUT = os.path.join(ROOT, "docs", "drawings")
 os.makedirs(OUT, exist_ok=True)
 SHEET_W, SHEET_H = 279.4, 215.9          # US letter landscape, mm
-DATE = "2026-11-02"
+DATE = "2026-12-01"
 
 # part numbers / names / quantities, same as the BOM (personal/backend/tools/make_tables.py)
 PN = {"base": ("CA-101", "Base", 1), "electronics_tray": ("CA-102", "Electronics tray", 1),
-      "turret_plate": ("CA-201", "Turret plate", 1), "spine": ("CA-202", "Spine", 1), "top_cap": ("CA-203", "Top cap", 1),
+      "turret_plate": ("CA-201", "Turret plate with horn boss", 1), "spine": ("CA-202", "Spine", 1), "top_cap": ("CA-203", "Top cap (rod holes through)", 1),
       "carriage_arm": ("CA-301", "Carriage + arm", 1), "lift_link": ("CA-302", "Lift link", 1),
-      "gripper_frame": ("CA-401", "Gripper frame", 1), "finger_R": ("CA-402", "Finger, right", 1),
-      "finger_L": ("CA-403", "Finger, left", 1), "can_bumper": ("CA-404", "Can bumper", 1),
-      "tolerance_coupon": ("CA-900", "Tolerance coupon", 1)}
+      "gripper_frame": ("CA-401", "Gripper frame v5", 1), "finger_R": ("CA-402", "Finger, right", 1),
+      "finger_L": ("CA-403", "Finger, left", 1), "can_bumper": ("CA-404", "Can bumper", 1)}
 MASS = {r["part"]: float(r["mass_g"]) for r in csv.DictReader(open(os.path.join(ROOT, "cad", "check", "mass_table.csv")))}
 MASS.setdefault("tolerance_coupon", 10.81 * 1.27 * 0.60)
 
@@ -206,7 +206,7 @@ def new_sheet(title_rows, sheet_no, n_sheets):
     # title block (bottom right)
     bx, by, bw = SHEET_W - 6 - 112, 6, 112
     rows = title_rows + [("PROJECTION", "Third angle   ⊕◁"), ("SHEET", f"{sheet_no} of {n_sheets}"),
-                         ("DRAWN", f"ME 2331 Project 2 team   {DATE}")]
+                         ("DRAWN", f"ME 2331/L team   {DATE}")]
     rh = 5.2
     ax.add_patch(Rectangle((bx, by), bw, rh * len(rows), fill=False, lw=0.8))
     for i, (k, v) in enumerate(reversed(rows)):
@@ -272,7 +272,7 @@ def part_sheet(p, sheet_no, n_sheets):
     fig, ax, (tbx, tby) = new_sheet([("PART NO.", pno), ("TITLE", title), ("MATERIAL", p["material"] + ("  (cut from sheet)" if p["material"] == "silicone" else "  printed, 0.4 mm nozzle")),
                                      ("MASS", f"{MASS.get(p['name'], 0):.1f} g (CAD, 60 % fill)"), ("QTY", f"{qty} per robot"),
                                      ("SCALE", scale_label(s)), ("UNITS", "mm   ·   general tolerance ±0.2"),
-                                     ("SOURCE", "cad/step/parts/" + p["name"] + ".step  (from personal/backend/cad/model.py)")], sheet_no, n_sheets)
+                                     ("SOURCE", "cad/step/parts/" + p["name"] + ".step  (as built: personal/backend/cad/as_built.py)")], sheet_no, n_sheets)
     ax.text(12, SHEET_H - 14, f"{pno}  {title}", fontsize=11, weight="bold")
     place = {"front": (fx, fy), "top": (fx, fy + H * s + gap), "right": (fx + L * s + gap, fy)}
     for v, (ox, oy) in place.items():
@@ -334,7 +334,7 @@ def part_sheet(p, sheet_no, n_sheets):
         if len(rows) > 12:
             ax.text(tx + 70, ty + len(lines) * 3.6 + 0.8, f"(+ {len(rows) - 12} smaller sizes: see the STEP file)", fontsize=5)
     notes = ["NOTES", "1. Hole sizes are the printed sizes from the PETG tolerance table (personal/backend/cad/model.py TOL).",
-             "   Print CA-900 first and adjust TOL if a fit is off.",
+             "   Fits are printer-specific.",
              "2. Screws thread straight into the printed pilots (HF kit #67675, no nuts).",
              "3. Datum = the part's bounding-box corner (min X, Y, Z), lower left of the front and top views.",
              "   Hole centres: (X, Y) for Z holes, (X, Z) for Y holes, (Y, Z) for X holes. ×k = k holes stacked",
@@ -366,10 +366,10 @@ def assembly_sheet(parts, sheet_no, n_sheets):
     proj = {v: project(comp.wrapped, *VIEWS[v]) for v in ("front", "top", "iso")}
     ext = {v: bbox2(proj[v][0] + (proj[v][1] if v != "iso" else [])) for v in proj}
     s = 0.2
-    fig, ax, (tbx, tby) = new_sheet([("PART NO.", "CA-000"), ("TITLE", "Concept A assembly (HOME pose)"),
+    fig, ax, (tbx, tby) = new_sheet([("PART NO.", "CA-000"), ("TITLE", "Can flipping robot arm (HOME pose)"),
                                      ("MASS", "≈ 571 g robot + 15 g can (CAD)"), ("SCALE", "1:5 (front, top)"),
                                      ("UNITS", "mm"), ("SOURCE", "cad/step/concept_a_assembly.step")], sheet_no, n_sheets)
-    ax.text(12, SHEET_H - 14, "CA-000  Concept A assembly, HOME pose (arm at START)", fontsize=11, weight="bold")
+    ax.text(12, SHEET_H - 14, "CA-000  Can flipping robot arm, as built, HOME pose (arm at START)", fontsize=11, weight="bold")
     fx, fy = 22.0, 76.0
     xf0, yf0, xf1, yf1 = ext["front"]
     xt0, yt0, xt1, yt1 = ext["top"]
@@ -420,7 +420,7 @@ def assembly_sheet(parts, sheet_no, n_sheets):
 
 
 def main():
-    parts = model.build_parts()
+    parts = AB.build_parts()
     designed = [p for p in parts if p["name"] in PN]
     order = sorted(designed, key=lambda p: PN[p["name"]][0])
     n = len(order) + 1
@@ -434,7 +434,7 @@ def main():
             fig.savefig(os.path.join(OUT, name + ".png"), dpi=110)
             allpdf.savefig(fig)
             plt.close(fig)
-    print(f"wrote {len(figs)} sheets to docs/drawings/")
+    print(f"wrote {len(figs)} sheets to docs/drawings/ + Drawings.pdf")
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ import cadquery as cq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model as M
+import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 OUT = os.path.join(ROOT, "cad", "step")                                  # STEP for SolidWorks / Fusion
@@ -41,7 +42,7 @@ for n in ("LM6UU_L1", "LM6UU_L2", "LM6UU_R1", "LM6UU_R2"):
 
 
 def main():
-    parts = M.build_parts()
+    parts = AB.build_parts()
     groups = {}
     mesh = {"groups": {}, "params": {k: v for k, v in M.P.items() if isinstance(v, (int, float))},
             "fw": M.FW}

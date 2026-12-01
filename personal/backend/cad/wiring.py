@@ -19,9 +19,9 @@ How the wires are tucked in (home pose, numbers = labels in the 360 view)
                      takes the 90 deg turn: the base hole sits half-way (225 deg) between START and TARGET
   7  base hole       down into the base, along the floor (MG996R lead joins) ...
   8  base exit       ... out through the back wall into the tray
-  9  servo headers   3-pin headers on the breadboard (servo rail: buck 5.8 V + 1000 uF)
+  9  servo headers   3-pin headers on the breadboard (servo rail: adapter 5.8 V + 1000 uF)
  10  Uno             signal jumpers to D5 D6 D9 D10, button D4, LED D13, GND, VIN
- 11  buck            12 V in, 5.8 V out to the rail and to the MG996R
+ 11  power in      LIZVOR adapter at 5.8 V, terminal-block tip at the panel: to the rail and to the MG996R
  12  panel           START button, LED, 12 V jack
 """
 import json
@@ -41,6 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # repo root (backend lives in personal/)
 sys.path.insert(0, HERE)
 import model as M  # noqa: E402
+import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 
 OUT = os.path.join(ROOT, "cad", "wiring")
 BUILD = os.path.join(HERE, "build")
@@ -192,7 +193,7 @@ def routes():
     W.append(dict(name="MG90S lift lead (D10)", key="lift", color=C["lift"], r=LEAD_R, servo="lift",
                   pts=l_own + k_off(TRUNK, k_l)[I_WINDOW:] + servo_tail(k_l, HDR_X["lift"])))
     # MG996R lead: out of the turntable servo's end, joins the bundle on the floor; in the tray it is the
-    # cut extension: +/- to the buck OUT terminals, signal straight to D9
+    # cut extension: +/- to the power terminal block, signal straight to D9
     ang = math.radians(P["servo_ang"])
     t_own = [(*EX_TURN, "fixed"), (EX_TURN[0] + 5 * math.cos(ang), EX_TURN[1] + 5 * math.sin(ang), 4.0, "fixed"),
              (-31.0, -38.0, 2.0, "fixed")]
@@ -200,13 +201,15 @@ def routes():
     zf = TF + LEAD_R + 2.2
     t_tail = [(-4.0 + k_t * GAP, -83.0, zf, "fixed"), (40.0, -82.0, zf, "fixed"),
               (64.0, -86.0, zf, "fixed"), (66.0, -100.0, zf, "fixed"), (66.0, -118.0, zf, "fixed"), (*split, "fixed")]
-    W.append(dict(name="MG996R turntable lead (D9, power on the buck)", key="turn", color=C["turn"], r=LEAD_R, servo="turn",
+    W.append(dict(name="MG996R turntable lead (D9, power on the terminal block)", key="turn", color=C["turn"], r=LEAD_R, servo="turn",
                   pts=t_own + k_off(TRUNK, k_t)[I_FLOOR:] + t_tail))
-    # MG996R +/- from the split to the buck OUT terminals, signal to D9
-    W.append(dict(name="MG996R + to buck OUT+", key="pos", color=C["pos"], r=PWR_R,
-                  pts=[(*split, "fixed"), (66.0, BK_OUT_P[1] + 3, BK_TOP + 6, "fixed"), (BK_OUT_P[0] + 1, BK_OUT_P[1], BK_TOP + 4, "fixed"), (*BK_OUT_P, "fixed")]))
-    W.append(dict(name="MG996R - to buck OUT-", key="neg", color=C["neg"], r=PWR_R,
-                  pts=[(split[0] + 1.5, split[1], split[2], "fixed"), (67.5, BK_OUT_N[1] + 2, BK_TOP + 7, "fixed"), (BK_OUT_N[0] + 2, BK_OUT_N[1], BK_TOP + 4, "fixed"), (*BK_OUT_N, "fixed")]))
+    # MG996R +/- from the split to the power terminal block at the panel (LIZVOR adapter at 5.8 V, no buck), signal to D9
+    jx = 65.0
+    JK_P, JK_N = (jx - 1.0, PANEL_IN + 16, 15.0), (jx + 1.5, PANEL_IN + 16, 15.0)
+    W.append(dict(name="MG996R + to the terminal block +", key="pos", color=C["pos"], r=PWR_R,
+                  pts=[(*split, "fixed"), (66.0, -150.0, zf + 4, "fixed"), (JK_P[0], JK_P[1] + 4, 20.0, "fixed"), (*JK_P, "fixed")]))
+    W.append(dict(name="MG996R - to the terminal block -", key="neg", color=C["neg"], r=PWR_R,
+                  pts=[(split[0] + 1.5, split[1], split[2], "fixed"), (67.5, -150.0, zf + 5, "fixed"), (JK_N[0], JK_N[1] + 4, 21.0, "fixed"), (*JK_N, "fixed")]))
     W.append(dict(name="MG996R signal to D9", key="sig", color=C["sig"], r=JUMP_R,
                   pts=[(split[0] - 1.5, split[1] + 1, split[2], "fixed"), (64.0, -110.0, 30.0, "fixed"), (20.0, -106.0, 30.0, "fixed"),
                        (uno_pin("D9")[0] + 3, -108.0, 28.0, "fixed"), (uno_pin("D9")[0], uno_pin("D9")[1], HDR + 6, "fixed"), (*uno_pin("D9"), "fixed")]))
@@ -215,39 +218,14 @@ def routes():
         x = HDR_X[key] + 1.0
         W.append(dict(name=f"{key} signal jumper to {pin}", key="sig", color=C["sig"], r=JUMP_R,
                       pts=arc((x, SIG_Y, BB_TOP), uno_pin(pin), 14 + (x - 14) * 0.6)))
-    # buck OUT -> breadboard rail, 1000 uF on the rail (part in model.py)
-    W.append(dict(name="buck OUT+ to servo rail", key="pos", color=C["pos"], r=PWR_R,
-                  pts=arc(BK_OUT_P, (52.0, RAIL_P, BB_TOP), 8, mid_frac=(0.3, 0.7))))
-    W.append(dict(name="buck OUT- to rail -", key="neg", color=C["neg"], r=PWR_R,
-                  pts=arc(BK_OUT_N, (49.0, RAIL_N, BB_TOP), 12, mid_frac=(0.3, 0.7))))
-    # Uno GND to the rail (common ground)
+    # terminal block -> breadboard rail, 1000 uF on the rail
+    W.append(dict(name="terminal block + to servo rail", key="pos", color=C["pos"], r=PWR_R,
+                  pts=arc((JK_P[0] - 2, JK_P[1] + 2, JK_P[2] + 2), (52.0, RAIL_P, BB_TOP), 14, mid_frac=(0.3, 0.7))))
+    W.append(dict(name="terminal block - to rail -", key="neg", color=C["neg"], r=PWR_R,
+                  pts=arc((JK_N[0] + 2, JK_N[1] + 2, JK_N[2] + 2), (49.0, RAIL_N, BB_TOP), 16, mid_frac=(0.3, 0.7))))
+    # Uno GND to the rail (common ground); the Uno itself runs on its 9 V battery (barrel jack), START + LED are on the board / Uno
     W.append(dict(name="Uno GND to rail -", key="neg", color=C["neg"], r=JUMP_R,
                   pts=arc(uno_pin("GND"), (11.0, RAIL_N, BB_TOP), 16)))
-    # 12 V jack -> buck IN and Uno VIN: leave the lugs straight up (the buck is 3 mm behind), then over the buck
-    jx, yb = 65.0, PANEL_IN + 17.5
-    zt = BK_TOP + 7
-    W.append(dict(name="12 V jack + to buck IN+", key="pos", color=C["pos"], r=PWR_R,
-                  pts=[(jx - 1.0, PANEL_IN + 16, 15, "fixed"), (jx - 0.5, yb + 1, 17, "fixed"), (jx - 0.5, -146.0, zt - 1, "fixed"),
-                       (40.0, -146.0, zt, "fixed"), (BK_IN_P[0] + 3, BK_IN_P[1], zt - 1, "fixed"), (BK_IN_P[0], BK_IN_P[1], BK_TOP + 4, "fixed"), (*BK_IN_P, "fixed")]))
-    W.append(dict(name="12 V jack - to buck IN-", key="neg", color=C["neg"], r=PWR_R,
-                  pts=[(jx + 1.5, PANEL_IN + 16, 15, "fixed"), (jx + 2.0, yb + 1, 17, "fixed"), (jx + 2.0, -147.0, zt + 2, "fixed"),
-                       (40.0, -147.5, zt + 3, "fixed"), (BK_IN_N[0] + 3, BK_IN_N[1], zt + 2, "fixed"), (BK_IN_N[0], BK_IN_N[1], BK_TOP + 4, "fixed"), (*BK_IN_N, "fixed")]))
-    vin = uno_pin("VIN")
-    W.append(dict(name="12 V jack + to Uno VIN", key="pos", color=C["pos"], r=JUMP_R,
-                  pts=[(jx + 3.0, PANEL_IN + 16, 16, "fixed"), (jx + 4.5, yb + 1, 18, "fixed"), (jx + 4.5, -147.0, zt + 6, "fixed"), (30.0, -150.0, zt + 7, "fixed"),
-                       (vin[0] + 6, vin[1] + 1, HDR + 9, "fixed"), (vin[0], vin[1], HDR + 5, "fixed"), (*vin, "fixed")]))
-    # START button (D4 + GND) and status LED (D13 via 220 ohm, + GND rail)
-    for nm, x0, pin, col in (("START button", 15.0, "D4", C["btn"]), ("status LED", 40.0, "D13", C["led"])):
-        depth = 16 if nm.startswith("START") else 10
-        yb_ = PANEL_IN + depth + 1.5
-        p0 = (x0 - 1.5, PANEL_IN + depth, 15.5)
-        W.append(dict(name=f"{nm} to {pin}", key=col, color=col, r=JUMP_R,
-                      pts=[(*p0, "fixed"), (x0 - 1.5, yb_, 20.0, "fixed"), (x0 - 1.5, yb_, 30.0, "fixed"), (x0 - 6, -130.0, 34.0, "fixed"),
-                           (uno_pin(pin)[0] + 4, -110.0, 30.0, "fixed"), (uno_pin(pin)[0], uno_pin(pin)[1], HDR + 6, "fixed"), (*uno_pin(pin), "fixed")]))
-        xr = 11.0 if x0 < 30 else 30.0
-        W.append(dict(name=f"{nm} to GND rail", key="neg", color=C["neg"], r=JUMP_R,
-                      pts=[(x0 + 1.5, PANEL_IN + depth, 14.5, "fixed"), (x0 + 1.5, yb_, 20.0, "fixed"), (x0 + 1.5, yb_, 28.0, "fixed"),
-                           (xr, -127.0, 26.0, "fixed"), (xr, RAIL_N - 1, BB_TOP + 5, "fixed"), (xr, RAIL_N, BB_TOP, "fixed")]))
     return W
 
 
@@ -422,19 +400,19 @@ def sweep_wire(c, r):
 
 
 def main():
-    parts = [p for p in M.build_parts() if p["group"] != "coupon"]
+    parts = [p for p in AB.build_parts() if p["group"] != "coupon"]
     by = {p["name"]: p for p in parts}
     W = routes()
     for w in W:
         w["c"], w["g"] = catmull(w["pts"])
-    rep = ["Concept A wire routing check (personal/backend/cad/wiring.py)", "=" * 60,
+    rep = ["Wire routing check, as built (personal/backend/cad/wiring.py)", "=" * 60,
            f"wires: {len(W)}   lead r {LEAD_R} mm, jumper r {JUMP_R} mm, power r {PWR_R} mm; "
            f"required gap to any part >= {CLEAR_MIN} mm (first/last {END_SKIP:.0f} mm of a wire may touch what it plugs into)", ""]
     ok = True
 
     # 0. tray parts must not overlap each other (same group, so check.py does not look)
     rep.append("Tray / panel parts (fixed group, not in the motion check):")
-    tray = ["electronics_tray", "arduino_uno", "buck_XL4015", "mini_breadboard", "capacitor_1000uF", "start_button", "status_led", "dc_jack"]
+    tray = ["electronics_tray", "arduino_uno", "mini_breadboard", "capacitor_1000uF", "dc_jack"]
     for i, a_ in enumerate(tray):
         for b_ in tray[i + 1:]:
             if a_ == "electronics_tray":
@@ -444,9 +422,6 @@ def main():
             if v > 0.5:
                 ok = False
                 rep.append(f"  FAIL {a_} / {b_}: overlap {v:.1f} mm^3, gap {d:.1f} mm")
-    for nm in ("start_button", "dc_jack", "status_led"):
-        d = BRepExtrema_DistShapeShape(by[nm]["shape"].val().wrapped, by["buck_XL4015"]["shape"].val().wrapped).Value()
-        rep.append(f"  {nm} body (incl. lugs) to the buck: {d:.1f} mm")
     rep.append("  PASS no overlaps" if ok else "")
     rep.append("")
 

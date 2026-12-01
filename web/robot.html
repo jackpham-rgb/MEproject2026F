@@ -361,6 +361,11 @@ $("bCables").onclick = () => { const v = !cableMeshes[0].visible; cableMeshes.co
 $("bCan").onclick = () => { showCan = !showCan; $("bCan").classList.toggle("on", showCan); };
 $("bCarry").onclick = () => { carry = !carry; $("bCarry").classList.toggle("on", carry); };
 $("bFit").onclick = fitView;
+// robot.html?step=FLIP freezes the animation at the end of that step (used for the report pictures); &mid=1 = halfway
+{ const qp = new URLSearchParams(location.search), st = qp.get("step");
+  if (st) { const idx = SEQ.map(q => q.label).reduce((a, l, i) => l === st ? (a.length ? a : []).concat(i) : a, []);
+    if (idx.length) { tp = times[qp.get("mid") ? idx[Math.floor(idx.length / 2)] : idx[idx.length - 1]]; playing = false;
+      $("bPlay").textContent = "▶ Play"; $("bPlay").classList.remove("on"); } } }
 requestAnimationFrame(frame);
 })();
 </script>

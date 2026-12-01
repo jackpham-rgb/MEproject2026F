@@ -1,3 +1,5 @@
 personal/backend/.cache/
 __pycache__/
 *.pyc
+personal/backend/cad/build/old_base.step
+personal/backend/cad/build/old_mg996r.step

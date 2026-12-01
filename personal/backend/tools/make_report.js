@@ -93,9 +93,9 @@ const C = [];
 C.push(new Paragraph({ spacing: { before: 2400, after: 200 }, alignment: AlignmentType.CENTER,
   children: [new TextRun({ text: "ME 2331/L  Project 2: Design, Build, Test", font: FONT, size: 28, color: "4A5563" })] }));
 C.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 },
-  children: [new TextRun({ text: "Engineering Report: Can-Flipping Robot", font: FONT, size: 44, bold: true })] }));
+  children: [new TextRun({ text: "Engineering Report: Can Flipping Robot Arm", font: FONT, size: 44, bold: true })] }));
 C.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 600 },
-  children: [new TextRun({ text: "Concept A: claw + wrist flip + turntable", font: FONT, size: 28 })] }));
+  children: [new TextRun({ text: "Claw + wrist flip + turntable, as built", font: FONT, size: 28 })] }));
 image("docs/report_img/cad_flip.png", 5.0).forEach(x => C.push(x));
 C.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 400 },
   children: [new TextRun({ text: "Team: [names]", font: FONT, size: 24 })] }));
@@ -108,14 +108,14 @@ C.push(new Paragraph({ children: [new PageBreak()] }));
 // 1 summary
 C.push(h1("1. Summary"));
 C.push(para("An Arduino Uno robot picks up an empty standard 12 oz Coke can standing upright 5 in from the robot, turns it upside down, and sets it down free-standing 90° around the robot at the same 5 in radius, with one button press and no other human input."));
-C.push(para([r("The selected design (Concept A) is a small crane on a turntable. Four hobby servos move one at a time: "), b("grip → lift 0.6 in → wrist flips 180° → turntable turns 90° → lower → release"), r(", in 7.4 s.")]));
+C.push(para([r("The selected design (Concept A) is a small crane on a turntable. Four hobby servos move one at a time: "), b("grip → lift 0.4 in → turntable turns 90° → wrist flips 180° → lower → release → raise → open"), r(", in 9.2 s. A second press, with the can removed, sends it home.")]));
 C.push(para("Before ordering hardware, the design was verified as far as possible on the laptop:"));
 [
   "Detail CAD of every printed and purchased part, with PETG print tolerances and screws from the team's Harbor Freight #67675 kit.",
   "A collision check that runs the real firmware sequence through the CAD in 289 poses: no part touches another or the table, the can lands inverted at (127.0, 0.0) mm with 0.0° tilt, and the robot stays 37 mm inside its tip-over footprint.",
   "Mechanical analysis: lift clearance, grip force, servo torques (5× and 30× margins), lift jam check.",
-  "Electrical analysis: servo signals replayed from the firmware, a current budget, and an ngspice/LTspice circuit run comparing two power designs. The Uno holds 5.00 V even with a servo stalled.",
-  "The firmware compiles for the Uno (19.6 % flash) and runs the full sequence on an emulated ATmega328P.",
+  "Electrical analysis: servo signals replayed from the firmware, a current budget, and an ngspice/LTspice circuit run comparing power designs. As built, the Uno runs on its own 9 V battery and the servos on an adjustable adapter set to 5.8 V (no buck converter).",
+  "The firmware compiles for the Uno (29.7 % flash) and passes 25 tests on a simulated Uno (sequence, homing, button, LED).",
 ].forEach(t => C.push(bullet(t)));
 
 // 2 requirements
@@ -140,11 +140,12 @@ image("docs/report_img/cad_home.png", 4.6, "Figure 1. Detail CAD at HOME: arm at
 C.push(table([
   ["Subsystem", "Design", "Why"],
   ["Base (CA-101)", "Printed box with a bearing tower; the 175° sector the arm and can sweep is cut away", "Holds the turntable; footprint keeps the CG ≥ 37 mm inside in every pose"],
-  ["Turntable", "MG996R + 6807-2RS bearing (35 × 47 × 7 mm) carrying a D-shaped turret plate (CA-201)", "The bearing takes the weight and tipping load, so the servo only turns it"],
-  ["Lift", "Carriage + arm (CA-301) on 4 LM6UU bearings on two 6 mm rods; MG90S crank + link (CA-302)", "15.3 mm (0.6 in) stroke; jam ratio 0.018 (a printed slide would be 0.55)"],
-  ["Wrist", "MG90S rolls the gripper 180° about the radial line through the can's centre", "Flipping about the can's own centre means lowering 0.6 in sets it exactly on the table"],
-  ["Gripper", "Gripper frame (CA-401) + two geared fingers (CA-402/403) with curved pads; SG90", "One servo closes both arms equally and centres the can; release opens only 25°"],
-  ["Electronics", "Uno, 12 V adapter, XL4015 buck at 5.8 V, START button, status LED on a printed tray (CA-102)", "Section 6"],
+  ["Turntable", "MG996R + 6807-2RS bearing (35 × 47 × 7 mm) carrying a D-shaped turret plate (CA-201) with a horn boss: the horn screws straight to the plate", "The bearing takes the weight and tipping load, so the servo only turns it"],
+  ["Column", "Spine (CA-202) with an 8 mm lift-servo bracket + gusset; top cap (CA-203) with rod holes through", "The first 4 mm bracket bent under the tab screw; the servo slides in plug-first, no cable bend"],
+  ["Lift", "Carriage + arm (CA-301) on 4 LM6UU bearings on two 6 mm rods; MG90S horn (17.4 mm hole) + link (CA-304)", "10 mm (0.4 in) stroke, 34° of horn swing; jam ratio 0.018 (a printed slide would be 0.55)"],
+  ["Wrist", "MG90S rolls the gripper 180° about the radial line through the can's centre", "Flipping about the can's own centre means lowering the same 10 mm sets it exactly on the table"],
+  ["Gripper", "Gripper frame v5 (CA-401, ribbed tab posts, outer post widened to a 6.8 mm wall) + two geared fingers v4 (CA-402/403) with curved pads; SG90 on its single-arm horn", "One servo closes both arms equally and centres the can; it releases part way, the lift raises, then it opens fully (clear of the base)"],
+  ["Electronics", "Uno on a 9 V battery; servos on an adjustable adapter at 5.8 V (no buck); half breadboard with START button; LED in the Uno header; all taped to the tray (CA-102)", "Section 6"],
 ], [1700, 4260, 3400]));
 C.push(spacer());
 image("docs/report_img/cad_target.png", 4.6, "Figure 2. At the target after release: can inverted and free-standing, 90° around the robot.").forEach(x => C.push(x));
@@ -154,18 +155,28 @@ C.push(para("Running the real part shapes through the firmware sequence found pr
   "The original lazy-susan stack was as tall as the grip axis, so the wrist servo hit it: replaced by a 6807 bearing in a 28 mm tower and a D-shaped turret plate.",
   "The square base corner was in the can's path: the base is cut away in the swept sector.",
   "At the target the gripper is upside down, so opening fully swung an arm into the base: release opens only 25°, which still swings the pads 13 mm clear of the can.",
-  "Un-flipping with the arms open would sweep them through the table: homing closes the arms first, and runs only after the can is lifted off.",
+  "Un-flipping with the arms open would sweep them through the base: homing closes the arms first, and runs only after the can is lifted off.",
+].forEach(t => C.push(bullet(t)));
+C.push(h2("4.1b Changes made during the build"));
+C.push(para("Building and testing the robot changed several parts and the sequence. The CAD, drawings and BOM in this package are the robot as built:"));
+[
+  "Turret plate: a horn boss (CA-205) built into the plate, so the MG996R horn screws straight to it (the printed base puts the spline 5 mm lower than the first CAD).",
+  "Spine: the lift-servo bracket bent under the tab screw; it is now 8 mm thick with a gusset, open at the front so the servo slides in plug-first.",
+  "Claw: claw v4 (single-arm SG90 horn in the left finger, fingers v4) and gripper frame v5: the outer tab post split along its layers, so it was widened to a 6.8 mm wall.",
+  "Lift: the horn's measured link hole is 17.4 mm (not 14), so the same link gives a 10 mm stroke with 34° of horn swing; re-horned at the middle of the servo's range (Down 139, Up 52).",
+  "Power: the buck converter was dropped: the adjustable adapter is set straight to 5.8 V, the Uno has its own 9 V battery. The breadboard keeps one rail pair; every servo signal goes through the board to short jumpers to the Uno.",
+  "Sequence: the turntable turns before the flip, and after the release the lift raises before the claw opens fully (opening fully while flipped at the bottom hit the base in the CAD check). Homing closes the claw before the wrist turns back.",
 ].forEach(t => C.push(bullet(t)));
 C.push(h2("4.2 Print tolerances and fasteners"));
 C.push(table([["Fit", "Printed size (mm)", "Used for"], ["#6-32 clearance / pilot", "3.9 / 2.9", "Most joints; screws thread into the plastic (no nuts in the kit)"], ["#8-32 pilot", "3.5", "MG996R flange"], ["Servo-bag screw pilot", "1.7", "Servo tabs and horns"], ["6 mm rod press", "6.00", "Guide rods"], ["LM6UU press", "12.15", "Linear bearings"], ["6807 housing / hub", "47.10 / 34.95", "Turntable bearing"], ["Moving clearance", "≥ 0.5", "Fingers between the gripper plates"]], [3000, 2000, 4360]));
 C.push(spacer());
-C.push(para("A tolerance coupon (CA-900) with all six hole sizes is printed first; if a fit is off, the TOL table in personal/backend/cad/model.py is changed and every part regenerates. Screws: 8 × #6-32 × ½″ and 4 × #8-32 × ½″ from the HF #67675 kit."));
+C.push(para("Hole sizes are printer-specific: they are set in the TOL table in personal/backend/cad/model.py, and every part regenerates when it changes. Screws: 8 × #6-32 × ½″ and 4 × #8-32 × ½″ from the HF #67675 kit."));
 
 // 5 mechanical analysis
 C.push(h1("5. Mechanical analysis"));
 C.push(table([
   ["Check", "Calculation / method", "Result"],
-  ["Lift clearance", "Can corner from the grip point √(1.30² + 2.41²) = 2.74 in vs 2.41 in to the table", "Without lift −0.33 in (hits); 0.6 in lift → +0.27 in"],
+  ["Lift clearance", "Sharp-corner estimate √(1.30² + 2.41²) = 2.74 in vs 2.41 in; the real can (rounded shoulders, CAD) dips 5.9 mm mid-flip", "Without lift it hits; the 10 mm lift leaves +4.1 mm"],
   ["Grip force", "Minimum squeeze per arm = SF·m·a / (2μ) = 3 × 0.015 × 10.52 / (2 × 0.6)", "0.39 N; set 0.5–1 N (dent ~8 N; SG90 max 1.8 N at the 44 mm lever)"],
   ["Lift servo", "149 g moving incl. can, CG 39 mm in front of the rods", "0.33 kg·cm vs MG90S 1.8 → 5×"],
   ["Wrist servo", "58 g rotating, CG 10.3 mm off the roll axis", "0.06 kg·cm vs 1.8 → 30×"],
@@ -182,18 +193,19 @@ C.push(para("Mass: 564 g robot (294 g printed PETG, 270 g purchased) + 15 g can.
 // 6 electrical
 C.push(h1("6. Electrical design"));
 image("docs/wiring/wiring_diagram.png", 6.5, "Figure 3. Wiring diagram (breadboard style, as drawn in Fritzing).").forEach(x => C.push(x));
-C.push(table([["Uno pin", "Connects to", "Notes"], ["D9", "Turntable servo MG996R signal", "Power on the buck terminals"], ["D10", "Lift servo MG90S", "300 mm extension"], ["D6", "Wrist servo MG90S", "Pulse range widened to 500–2500 µs to reach 180°"], ["D5", "Gripper servo SG90", "300 mm extension"], ["D4", "START button to GND", "INPUT_PULLUP, debounced"], ["D13", "Status LED + 220 Ω", "13.6 mA"], ["VIN / GND", "12 V adapter", "Uno makes its own 5 V"]], [1500, 3600, 4260]));
+C.push(table([["Uno pin", "Connects to", "Notes"], ["D9", "Turntable servo MG996R signal (board row 9)", "Power on the adapter's terminal block"], ["D10", "Lift servo MG90S (row 3)", "300 mm extension"], ["D6", "Wrist servo MG90S (row 5)", "Pulse range widened to 500–2500 µs to reach 180°"], ["D5", "Gripper servo SG90 (row 7)", "500 mm extension"], ["D4", "START button to GND", "INPUT_PULLUP, debounced"], ["D13", "Status LED + 220 Ω (in the header)", "13.6 mA"], ["Barrel jack", "9 V battery", "Uno only; GND joined to the servo rail"]], [1500, 3600, 4260]));
 C.push(spacer());
-C.push(h2("6.1 Power: why a buck converter"));
-C.push(para("Two power designs were simulated in ngspice with the real servo currents: (A) one 5 V 4 A adapter feeding the servos and the Uno's 5V pin, and (B, selected) a 12 V 2 A adapter feeding the Uno's VIN plus an XL4015 buck at 5.8 V for the servos. Both pass the normal run; only B passes the fault cases."));
+C.push(h2("6.1 Power"));
+C.push(para("As built: the Uno runs on its own 9 V battery, and the servos run straight from an adjustable adapter (LIZVOR) set to 5.8 V with the knob taped; no buck converter. Measured on the rail: 5.8 V. Its 2 A covers a normal run (~0.6 A) and power-up (~1.5 A, servos attached 0.3 s apart); only a blocked turntable (2.5 A stall) would sag the rail."));
+C.push(para("During the design, two power designs were simulated in ngspice with the real servo currents: (A) one 5 V 4 A adapter feeding the servos and the Uno's 5V pin, and (B, selected) a 12 V 2 A adapter feeding the Uno's VIN plus an XL4015 buck at 5.8 V for the servos. Both pass the normal run; only B passes the fault cases."));
 C.push(table([["Check (limit)", "A normal", "A stall", "B normal", "B stall"], ["Uno 5 V (≥ 4.5 V)", "4.86", "4.43 ✘", "5.00", "5.00"], ["Servo supply (≥ 4.8 V)", "4.82", "4.25 ✘", "5.72", "5.50"], ["Adapter current", "0.66 / 4 A", "3.16 / 4 A", "0.38 / 2 A", "1.79 / 2 A"], ["USB while powered", "not allowed", "", "allowed", ""]], [2760, 1650, 1650, 1650, 1650]));
 C.push(spacer());
-C.push(para("The buck also lets USB stay plugged in for calibration (the Uno switches USB power off above 6.6 V on VIN). A 9 V battery was rejected: it supplies about 0.5–1 A, and one servo stall needs 2.5 A. Power decision matrix: 12 V + buck 7/9, 5 V direct 6/9, LiPo 5/9, 9 V battery and AA pack 4/9."));
+C.push(para("Design A failed because the Uno shared the servo supply. As built the Uno has its own battery, so that failure can't happen, and the buck's remaining benefit (stall headroom) wasn't worth the extra part. USB can stay plugged in for calibration (the Uno switches USB power off above 6.6 V on VIN). A 9 V battery can't run the servos: it supplies about 0.5–1 A."));
 image("personal/EE/out/power_compare.png", 6.5, "Figure 4. ngspice: both power designs in the normal run, a stall, and power-up away from home.").forEach(x => C.push(x));
 C.push(h2("6.2 Current budget"));
-C.push(table([["Step", "Peak current"], ["GRIP", "0.26 A"], ["LIFT", "0.56 A"], ["FLIP", "0.60 A"], ["TURN", "0.65 A (largest)"], ["LOWER", "0.56 A"], ["RELEASE", "0.24 A"], ["Homing steps", "≤ 0.34 A"]], [4680, 4680]));
+C.push(table([["Step", "Peak current"], ["GRIP", "0.26 A"], ["LIFT", "0.56 A"], ["TURN", "0.65 A (largest)"], ["FLIP", "0.60 A"], ["LOWER", "0.56 A"], ["RELEASE", "0.24 A"], ["RAISE", "≤ 0.56 A"], ["OPEN", "0.24 A"], ["Homing steps", "≤ 0.34 A"]], [4680, 4680]));
 C.push(spacer());
-C.push(para("The largest steady load is the gripper holding the can: 0.8 N per arm × 44 mm × 2 arms = 0.72 kg·cm, 45 % of the SG90's stall torque, about 0.29 A for 5 s. Two rules came out of the analysis: the MG996R's power goes straight to the buck terminals (its 2.5 A stall would exceed a breadboard contact's ~1 A), and the firmware attaches the servos 0.3 s apart so a power-up away from home never pulls all four stall currents at once (4.7 A)."));
+C.push(para("The largest steady load is the gripper holding the can: 0.8 N per arm × 44 mm × 2 arms = 0.72 kg·cm, 45 % of the SG90's stall torque, about 0.29 A for 5 s. Two rules came out of the analysis: the MG996R's power goes straight to the adapter's terminal block (its 2.5 A stall would exceed a breadboard contact's ~1 A), and the firmware attaches the servos 0.3 s apart so a power-up away from home never pulls all four stall currents at once (4.7 A)."));
 
 // 7 code
 C.push(h1("7. Code discussion"));
@@ -201,15 +213,15 @@ C.push(para([r("The firmware is one Arduino sketch ("), mono("firmware/concept_a
 [
   [b("Sequence as data. "), r("The run is a table of steps; each row holds the target angle of all four servos and a move time. The loop blends from the current pose to the next row, so changing the sequence never touches the logic.")],
   [b("Eased moves. "), r("Every move follows a minimum-jerk curve s³(10 − 15s + 6s²): speed and acceleration are zero at both ends, so the light can isn't shaken loose. The loop updates every 10 ms; the Servo library sends a new pulse every 20 ms.")],
-  [b("State machine. "), r("IDLE → (button) → RUNNING → DONE → (can removed, button) → RETURNING → IDLE. Homing only runs after the can is lifted off, because the open arms straddle it.")],
+  [b("State machine. "), r("IDLE → (button) → RUNNING → DONE → (can removed, button) → RETURNING → IDLE. The button does only those two things; a press during a move is ignored. Homing closes the claw, turns the wrist back while raised, lowers, turns back and opens.")],
   [b("Calibration. "), r("All angles are named constants at the top (TURN_START, LIFT_UP, GRIP_CLOSED, …); calibration never touches the logic. PRINT_ANGLES streams the angles to the Serial Plotter.")],
   [b("Power-up. "), r("The home pose is written before attach(), and the servos are attached 0.3 s apart.")],
-  [b("Status LED. "), r("Off = idle, blinking = moving, on = done.")],
+  [b("Status LED. "), r("Off at home, flashing during the action, off at DONE, steady on while returning home.")],
 ].forEach(p => C.push(bullet(p)));
-C.push(table([["Step", "D9 turntable", "D10 lift", "D6 wrist", "D5 gripper", "Time"], ["HOME", "135° / 1936 µs", "30° / 853", "0° / 500", "20° / 750", "—"], ["GRIP", "135°", "30°", "0°", "95° / 1523", "0.8 s"], ["LIFT", "135°", "75° / 1317", "0°", "95°", "1.0 s"], ["FLIP", "135°", "75°", "180° / 2500", "95°", "1.5 s"], ["TURN", "45° / 1008", "75°", "180°", "95°", "1.5 s"], ["LOWER", "45°", "30° / 853", "180°", "95°", "1.0 s"], ["RELEASE", "45°", "30°", "180°", "70° / 1265", "0.6 s"]], [1300, 1760, 1560, 1560, 1700, 1480]));
-C.push(caption("Table: servo angle / pulse width at the end of each step (pulse = map(angle, 0, 180, min, max) µs)."));
+C.push(table([["Step", "D9 turntable", "D10 lift", "D6 wrist", "D5 gripper", "Time"], ["HOME", "180 / 2400 µs", "139 / 1977", "7 / 578", "20 / 750", "—"], ["GRIP", "180", "139", "7", "100 / 1575", "0.8 s"], ["LIFT", "180", "52 / 1080", "7", "100", "1.0 s"], ["TURN", "87 / 1441", "52", "7", "100", "2.5 s"], ["FLIP", "87", "52", "180 / 2500", "100", "1.5 s"], ["LOWER", "87", "139 / 1977", "180", "100", "1.0 s"], ["RELEASE", "87", "139", "180", "60 / 1163", "0.6 s"], ["RAISE", "87", "52 / 1080", "180", "60", "1.0 s"], ["OPEN", "87", "52", "180", "20 / 750", "0.8 s"]], [1300, 1760, 1560, 1560, 1700, 1480]));
+C.push(caption("Table: calibrated raw servo command / pulse width at the end of each step (pulse = map(angle, 0, 180, min, max) µs). Total 9.2 s."));
 image("personal/EE/out/signals_sequence.png", 6.3, "Figure 5. Button, servo pulse widths, LED and supply current in firmware order, replayed from the code.").forEach(x => C.push(x));
-C.push(para("Verification: the sketch compiles to 6.4 KB (19.6 % flash, 24.5 % RAM) and runs the full GRIP → RELEASE → DONE sequence on an emulated ATmega328P (personal/backend/tools/emulate_concept_a.sh); the Wokwi and Tinkercad circuits run the same sketch."));
+C.push(para("Verification: the sketch compiles to 9.7 KB (29.7 % flash) the way the Arduino IDE does, and passes 25 tests on a simulated Uno (personal/backend/tools/firmware_test/): the full sequence and its timing, homing order, the two-action button, the LED states and the laptop commands."));
 
 // 8 BOM
 C.push(h1("8. Bill of materials"));
@@ -227,7 +239,7 @@ C.push(para([b(`Spend beyond what the team already has: ≈ $${spend.toFixed(0)}
 
 // 9 RVTM
 C.push(h1("9. Requirements verification traceability matrix"));
-C.push(para("Method: A = analysis, I = inspection, D = demonstration, T = test. Status as of the detail design, before hardware."));
+C.push(para("Method: A = analysis, I = inspection, D = demonstration, T = test."));
 const rv = mdTables("docs/06_rvtm.md");
 rv.forEach((t, i) => {
   C.push(h2(["9.1 Assignment requirements", "9.2 Test objective", "9.3 Derived design requirements"][i] || "Table"));
@@ -237,33 +249,33 @@ rv.forEach((t, i) => {
 
 // 10 test plan
 C.push(h1("10. Test plan and results"));
-C.push(para("Results are filled in after the build. Pass criteria come from the derived requirements."));
+C.push(para("Measured with the requirement check (web/final_check.html) on the built robot; results are filled in after the demo. Pass criteria come from the derived requirements."));
 C.push(table([
   ["Test", "Procedure", "Pass criterion", "Result"],
-  ["Tolerance coupon (DR11)", "Print CA-900; fit screws, rod, LM6UU", "Screws thread, rod and LM6UU press in by hand", ""],
-  ["Buck setting (DR6)", "Meter on OUT before servos", "5.8 ± 0.1 V", ""],
+  ["Servo supply (DR6)", "Meter on the adapter's terminal block, no load", "5.8 ± 0.1 V", ""],
   ["Wrist range (DR2)", "Command 0° and 180°", "180° ± 3°", ""],
   ["Turntable (DR3)", "Calibrate TURN_TARGET", "90° ± 2°; can within 0.17 in", ""],
   ["Grip (DR4, DR13)", "Close on a scrap can; shake", "Holds; no dent; SG90 not hot", ""],
   ["Rail under load (DR6)", "Meter on the rail during a run", "≥ 5.5 V servos, Uno 5 V", ""],
+  ["Button + LED", "Press at home, during the action, after DONE", "Runs / ignored / goes home; LED off, flashing, off, steady", ""],
   ["Full run (R1, TO1–TO3)", "10 runs from the start mark", "Can inverted, free-standing at the target in ≥ 9 of 10", ""],
 ], [2000, 2700, 3160, 1500]));
 C.push(spacer());
 
 // 11 conclusion
 C.push(h1("11. Conclusion"));
-C.push(para("Concept A meets every requirement that can be checked before hardware: the motion runs collision-free through the full firmware sequence, the can lands inverted and level at the target, every servo has at least a 5× torque margin, and the power design keeps the Uno at 5.00 V even with a servo stalled. The remaining risks are the ones only hardware can settle: whether the wrist servo reaches a full 180°, the grip squeeze, and the printed fits. Each has a planned test and a mitigation (wider wrist pulse range, the GRIP_CLOSED constant, and the tolerance coupon)."));
+C.push(para("The robot is built and calibrated, and the CAD, drawings and BOM in this package match it. The as-built design runs collision-free through the full firmware sequence in CAD (the can lands inverted and level at the target and clears the table by 4.1 mm mid-flip), every servo has at least a 5× torque margin, and the Uno has its own supply so a servo stall cannot reset it. What remains is the demo itself: the trial runs in the requirement check, whose results go in section 10."));
 
 // appendix
 C.push(h1("Appendix A. Drawings"));
-C.push(para("13 sheets, one per designed part plus the assembly, generated from the CAD (personal/backend/cad/drawings.py): third-angle views, overall dimensions, a hole table with fits and positions, and a title block. Full set: Drawings.pdf."));
+C.push(para("12 sheets, one per designed part plus the assembly, as built, generated from the CAD (personal/backend/cad/drawings.py): third-angle views, overall dimensions, a hole table with fits and positions, and a title block. Full set: Drawings.pdf."));
 image("docs/drawings/CA-000_assembly.png", 6.5, "Sheet 1: assembly CA-000.").forEach(x => C.push(x));
 C.push(h1("Appendix B. Files"));
-C.push(table([["What", "Where"], ["Detail CAD, STEP and STL", "cad/ (model.py, out/)"], ["Collision / mass / load check", "personal/backend/cad/check.py → cad/check/check_report.txt"], ["Drawings", "docs/drawings/"], ["Firmware", "firmware/concept_a/concept_a.ino"], ["Electronics calculations and LTspice", "personal/EE/"], ["BOM and decision matrices", "BOM.md, docs/decision_matrix_and_bom.xlsx"], ["Wiring", "docs/04_wiring.md, docs/wiring/"]], [4000, 5360]));
+C.push(table([["What", "Where"], ["CAD model (STEP)", "cad/step/ (assembly + every part)"], ["Print files (STL, plates)", "cad/print/"], ["Collision / mass / load check", "personal/backend/cad/check.py → cad/check/check_report.txt"], ["Drawings", "docs/drawings/"], ["Firmware", "firmware/concept_a/concept_a.ino"], ["Electronics calculations and LTspice", "personal/EE/"], ["BOM and decision matrices", "BOM.md, docs/decision_matrix_and_bom.xlsx"], ["Wiring", "docs/04_wiring.md, docs/wiring/"]], [4000, 5360]));
 
 // ------------------------------------------------------------------ document
 const doc = new Document({
-  creator: "ME 2331 Project 2 team", title: "Engineering Report: Can-Flipping Robot (Concept A)",
+  creator: "ME 2331/L team", title: "Engineering Report: Can Flipping Robot Arm",
   features: { updateFields: true },
   styles: {
     default: { document: { run: { font: FONT, size: 21 } } },
@@ -275,7 +287,7 @@ const doc = new Document({
   numbering: { config: [{ reference: "bul", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 540, hanging: 270 } } } }] }] },
   sections: [{
     properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1300, bottom: 1300, left: 1440, right: 1440 } } },
-    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ME 2331/L Project 2 · Concept A engineering report · page ", font: FONT, size: 16, color: "777777" }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 16, color: "777777" })] })] }) },
+    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ME 2331/L · Can flipping robot arm · engineering report · page ", font: FONT, size: 16, color: "777777" }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 16, color: "777777" })] })] }) },
     children: C,
   }],
 });

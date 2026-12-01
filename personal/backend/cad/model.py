@@ -87,6 +87,26 @@ def lift_h(th_deg):
 
 P["lift_stroke"] = lift_h(P["lift_theta0"] + P["lift_span"]) - lift_h(P["lift_theta0"])
 
+# AS BUILT (2026-12-01): the printed link CA-304 (sized for a 14 mm crank, the length above) sits in the horn's
+# MEASURED 17.4 mm hole. Same link + same carriage pivot, so the horn rests ~20 deg below horizontal at the bottom and
+# ~34 deg of swing gives the calibrated 10 mm lift (LIFT_DOWN 139 -> LIFT_UP 52 on the real servo). Printed parts unchanged.
+AS_BUILT_CRANK, AS_BUILT_STROKE = 17.4, 10.0
+_L14 = P["lift_link_len"]
+P["lift_crank"] = AS_BUILT_CRANK
+
+
+def _bottom_err(th):                       # carriage pivot height error at crank angle th with the fixed link
+    py, pz = lift_pin(th)
+    dx = LIFT_PIVOT[0] - py
+    return (pz - math.sqrt(max(_L14 ** 2 - dx * dx, 0.0))) - LIFT_PIVOT[1] if abs(dx) < _L14 else 1e9
+
+
+P["lift_theta0"] = min((t / 10 for t in range(-600, 0)), key=lambda t: abs(_bottom_err(t)))
+P["lift_link_len"] = _L14
+_h0 = lift_h(P["lift_theta0"])
+P["lift_span"] = min((s / 10 for s in range(50, 700)), key=lambda s: abs(lift_h(P["lift_theta0"] + s) - _h0 - AS_BUILT_STROKE))
+P["lift_stroke"] = lift_h(P["lift_theta0"] + P["lift_span"]) - _h0
+
 # 3D-print tolerances (PETG, 0.4 mm nozzle). Every hole below is sized from this table.
 # Print tolerance_coupon.stl first and adjust if your printer runs tight or loose.
 # Fasteners: Harbor Freight 57-pc stainless machine-screw kit #67675 (pan-head Phillips, NO nuts):
@@ -654,12 +674,14 @@ def sequence(step_samples=10):
     """The firmware run, then the return home (after the operator removes the can), as
     (label, commands, can_attached) samples. Steps named H-* run with the can removed."""
     S = dict(turn=FW["TURN_START"], lift=FW["LIFT_DOWN"], wrist=FW["WRIST_UP"], grip=FW["GRIP_OPEN"])
+    # same order as firmware/concept_a/concept_a.ino (2026-12-01): turn before the flip; raise before opening fully
     steps = [("GRIP", "grip", FW["GRIP_CLOSED"], True), ("LIFT", "lift", FW["LIFT_UP"], True),
-             ("FLIP", "wrist", FW["WRIST_FLIP"], True), ("TURN", "turn", FW["TURN_TARGET"], True),
+             ("TURN", "turn", FW["TURN_TARGET"], True), ("FLIP", "wrist", FW["WRIST_FLIP"], True),
              ("LOWER", "lift", FW["LIFT_DOWN"], True), ("RELEASE", "grip", FW["GRIP_RELEASE"], False),
-             ("H-LIFT", "lift", FW["LIFT_UP"], False), ("H-CLOSE", "grip", FW["GRIP_CLOSED"], False),
-             ("H-WRIST", "wrist", FW["WRIST_UP"], False), ("H-TURN", "turn", FW["TURN_START"], False),
-             ("H-LOWER", "lift", FW["LIFT_DOWN"], False), ("H-OPEN", "grip", FW["GRIP_OPEN"], False)]
+             ("RAISE", "lift", FW["LIFT_UP"], False), ("OPEN", "grip", FW["GRIP_OPEN"], False),
+             ("H-CLOSE", "grip", FW["GRIP_CLOSED"], False), ("H-WRIST", "wrist", FW["WRIST_UP"], False),
+             ("H-LOWER", "lift", FW["LIFT_DOWN"], False), ("H-TURN", "turn", FW["TURN_START"], False),
+             ("H-OPEN", "grip", FW["GRIP_OPEN"], False)]
     ease = lambda s: s ** 3 * (10 - 15 * s + 6 * s * s)
     out = [("HOME", dict(S), False)]
     for label, joint, target, attached in steps:

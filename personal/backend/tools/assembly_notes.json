@@ -46,7 +46,6 @@
  },
  "steps": {
   "1": {
-   "fit": "<b>LM6UU into the carriage ×4: ~Ø12.25 as printed</b> (13.3 in CAD, teardrop pockets: no support inside). Each bearing should slide in by hand. Loose: one wrap of electrical tape round the bearing. Tight: sandpaper on a dowel. Old carriage (pockets ~12.0 with support bits inside): clear the bits with a small screwdriver, then sand, or reprint.",
    "how": "Do this on the table, carriage on its own: 2 bearings from below, 2 from above, flush with the faces. No glue (a drop of superglue only if one is loose and tape doesn't hold). The bearings are optional for a first test: the carriage also slides on the bare rods, with more friction (see step 7).",
    "level": "precise"
   },
@@ -62,31 +61,28 @@
   "4": {
    "level": "try",
    "fit": "<b>The link must turn on the crank screw.</b> Open the link's small hole to <b>3/32″ (2.4 mm)</b> so the screw only bites the horn. The servo now swings 68° (LIFT_UP 98): the carriage rises 15.7 mm.",
-   "how": "Do it in this order, everything still on the table: 1) Set the lift servo to 30° (laptop panel). 2) Take the <b>single-arm horn</b> from the servo bag (don't cut it) and screw the link's small hole onto its <b>LAST hole</b> (~14 mm from the centre): a servo-bag screw through the link into the horn. 3) Hold the carriage + link + horn up to the spine and press the horn onto the servo spline with the arm pointing toward the rods, <b>tilted ~34° below horizontal</b> (the nearest spline tooth; fine-tune LIFT_DOWN / LIFT_UP in the laptop panel). 4) The small centre screw through the horn into the spline. Now spine, servo, crank, link and carriage hang together."
+   "how": "Everything still on the table: 1) Link's free end onto the single-arm horn's <b>17.4 mm hole</b>, servo-bag screw, snug then back off so the link turns. 2) Connect the Arduino with <code>calibrate.ino</code>, open <b>web/lift_cal.html</b>, send <b>90</b>. 3) Carriage resting at the bottom: press the horn on pointing toward the rods, <b>~20° below horizontal</b>, centre screw. Down / Up are found later on the same page (Down 139 / Up 52 on this robot)."
   },
   "6": {
    "how": "Stand the spine (with the lift servo, crank, link and carriage hanging on it) on the turret plate behind the 2 rod holes. 2 × #6-32 from ABOVE through the spine's foot into the plate. Each screw head sits in a small half-round notch in the spine wall (old spine without the notch: file or Dremel a 1.5 mm half-round notch next to each hole, or use a #6 screw with a smaller head).",
    "level": "easy"
   },
   "8": {
-   "fit": "<b>Try-fit, both rods</b> (~Ø5.95 as printed). Old cap: holes drilled 15/64″ by hand, 8 mm deep. Then the 2 screws. After: the carriage must still slide freely.",
    "how": "2 × #6-32 from ABOVE through the cap into the top of the spine. The cap holds the rod tops in line (they can't come out of the plate) and ties the spine to the rods into one stiff frame. Drilling the cap's rod holes right through is fine: a rod a little too long then just sticks out.",
    "level": "try"
   },
   "10": {
    "fit": "<b>Gear mesh: try it on.</b> Teeth engage with a little play and no binding over the full swing. <u>Never sand or file gear teeth.</u> Printers rarely print teeth exactly, so the file is made to be edited: if they bind, print the <b>looser</b> pair (cad/print/stl/finger_variants/, gear_thin 0.18 or 0.25); if they rattle, the <b>tighter</b> pair (0.00). Or set gear_thin in personal/backend/cad/model.py and run personal/backend/cad/finger_variants.py.",
-   "how": "<b>Before this step:</b> lay the cut double-arm horn (step 12) on the left gear, hub up, centred, arms pointing front-to-back (toward the can and away from it), and drill 1/16″ pilots through its 2 holes into the gear; take the horn off again. Slide both fingers in together between the plates, both opened by the same angle, so the teeth mesh symmetrically.",
+   "how": "Slide both fingers in together between the frame plates, both open by the same angle, so the gears mesh evenly.",
    "level": "try"
   },
   "11": {
-   "fit": "<b>Ø3.9 mm running fit.</b> The finger must swing freely on the axle. Tight: twist a 5/32 in drill through by hand.",
    "how": "#6-32 from the top through the frame and the right finger, threading into the bottom plate: it is the axle.",
    "level": "try"
   },
   "12": {
    "level": "try",
-   "fit": "<b>Horn trimmed to Ø12 mm, flat on the gear.</b> Cut the SG90 round horn down to Ø12 mm (flush cutters, then sand), keeping its 2 holes 5 mm from the centre (or drill 1.5 mm through the horn using the gear's pilots as the guide). A full-size horn hits the servo post. The spline must slide into the hub without force.",
-   "how": "1) The <b>double-arm horn</b> from the SG90 bag, both arms cut to <b>7 mm</b> from the centre (14 mm long): it then turns inside the frame's 16 mm opening. 2) Turn the left finger so the horn's arms point <b>front-to-back</b> (toward the can) and drop it through the opening onto the gear, <b>hub up</b> (sideways it catches the servo post next to the opening), its 2 holes over the pilots you drilled before step 10, and drive the 2 small servo-bag screws (the shortest ones in the bag) through the horn into the gear. 3) SG90 at 20° (laptop panel). Hold the SG90 upside down over the frame so its spline points down into the horn's hub and the body lies over the 2 posts; press the spline fully in (turn the finger a little until the teeth engage). 4) 2 servo-bag screws through the SG90 tabs into the posts. Check: the fingers open and close together when you turn the servo by hand (unpowered)."
+   "how": "1) The <b>single-arm horn</b> from the SG90 bag drops into the left finger's pocket, hub up. 2) Gripper servo at <b>20</b> (open). 3) Servo body down onto the ribbed posts, spline into the horn hub; the <b>centre screw from below</b> through the horn into the spline. 4) 2 servo-bag screws through the tabs into the post pilots. If the outer post ever breaks, the inner screw alone holds it (frame v5 has the widened outer post). Check: the fingers open and close together when you turn the servo by hand (unpowered)."
   },
   "13": {
    "how": "Body through the arm's bracket from the front, 2 servo-bag screws through the tabs.",
@@ -98,14 +94,12 @@
    "level": "easy"
   },
   "16": {
-   "fit": "<b>6807 into the base pocket: ~Ø47.0 as printed</b> (48.0 in the CAD file; this printer makes holes ~1 mm small). Old base (46.0): open it with a sanding drum, low speed, all the way round, to 47.0. Too tight: sand the wall a little at a time. Loose: 1 layer of tape on the bearing.",
    "how": "Push on the OUTER ring only, evenly: flat block on top, squeeze in a vise or press with both thumbs. No glue.",
    "level": "precise"
   },
   "17": {
-   "how": "4 x #8-32 screws from UNDERNEATH: through the 4 holes in the servo's tabs, up into the 2 printed blocks inside the base. They cut their own thread in the plastic: snug, don't over-tighten (it strips).",
-   "level": "easy",
-   "fit": "<b>Spline height.</b> A base printed before 25 Nov has its 2 servo blocks 5 mm too long (the old CAD had the MG996R 5 mm too tall), so the spline stops short of the turret horn. <b>Don't sand the blocks.</b> Plate <b>reprint_i</b> has 3 horn spacers (6.2 / 7.2 / 8.2 mm, 1/2/3 notches): use the one that lets the turret plate float just clear of the bearing with the horn fully on the spline, glue it centred under the plate, and screw the horn to it from below (4 servo-bag screws, the horn's 4 middle holes). Turn the turret by hand; only if the horn scrapes the blocks, sand its rim to Ø20. New base files are already corrected."
+   "how": "4 × #8-32 screws from UNDERNEATH: through the servo's tabs, up into the 2 posts. The spline sits 5 mm lower than the first CAD: the turret plate's horn boss makes up for it.",
+   "level": "easy"
   },
   "18": {
    "glue": "Hot glue or tape the washers into the 2 back pockets: the pockets are open underneath, loose weight just stays on the table.",
@@ -113,13 +107,12 @@
    "level": "easy"
   },
   "20": {
-   "glue": "A dab of hot glue on each peg holds the Uno and the buck. The breadboard is self-adhesive.",
-   "how": "Boards onto the printed pegs. Buck already set to 5.8 V (bench test).",
-   "level": "easy"
+   "level": "easy",
+   "how": "Tape down with removable tape (no glue): the Uno, the half breadboard (keep only the rail pair on the Uno side) and the 9 V battery. START button on the breadboard, LED + 220 Ω in the Uno's D13 / GND: see PART E. No buck converter."
   },
   "21": {
-   "how": "Button, LED and DC jack go through the panel holes from the front; their nuts go on inside.",
-   "level": "easy"
+   "level": "easy",
+   "how": "LIZVOR terminal-block tip at the panel hole. Set the adapter to <b>5.8 V</b> with the meter first and tape the knob. + / − to the rail L+24 / L−24; the MG996R's red / brown screw into the same terminals."
   },
   "22": {
    "how": "Tabs slide under the base wall, then 2 x #6-32 from UNDERNEATH through the tabs into the base.",
@@ -127,11 +120,10 @@
   },
   "5": {
    "level": "easy",
-   "how": "On the table, before anything else is on the plate: put the MG996R round horn under the turret plate, inside the hub, its 4 inner holes lined up with the plate's 4 small holes. Drive 4 servo-bag screws DOWN through the plate into the horn (open the plate's 4 holes to 3/32″ / 2.4 mm first so the screws pull the plate onto the horn). The plate and horn are now one part: they go onto the servo at the very end (step 19)."
+   "how": "On the table: the MG996R round horn under the turret plate, centred on the <b>horn boss</b>; 4 servo-bag screws up through the horn's middle holes into the boss pilots. The horn now screws straight to the plate (no spacer)."
   },
   "7": {
    "level": "precise",
-   "fit": "<b>Rod ends into the turret plate: ~Ø5.95 as printed</b> (7.05 in CAD): light press, straight down to the bottom. Too tight: open with a 15/64″ (5.95 mm) bit turned by hand. Then the slide test: Tilt the rods: the carriage must slide down by its own weight with no tight spot. Sticks: the tight pocket needs a little sanding. Without bearings it slides too, but needs ~1.5 N more from the lift servo and the printed bore wears in time.",
    "how": "Hold the carriage level over the rod holes. Push each rod down from the top: through the carriage's upper bearing, its lower bearing, then into its blind hole in the turret plate, all the way to the bottom. No screws, no glue: the top cap traps the rods next."
   },
   "9": {
@@ -140,12 +132,11 @@
   },
   "14": {
    "level": "easy",
-   "how": "Wrist servo at 0° first. Hold the whole claw (frame + horn + fingers + gripper servo) with the plates level and press the horn's hub onto the wrist servo's spline until it is fully on. No centre screw: the frame covers it, and the spline teeth carry the turning force."
+   "how": "Wrist servo at <b>7</b> (WRIST_UP) first. Hold the whole claw (frame + horn + fingers + gripper servo) level and press the wrist horn onto the spline, plates level, then the centre screw."
   },
   "19": {
    "level": "precise",
-   "fit": "<b>Hub into the 6807's inner ring: ~Ø34.9 as printed</b> (34.3 in CAD). It should press in by hand and the plate must turn freely after. Too tight: sand the hub evenly while turning it. Loose: one wrap of tape on the hub.",
-   "how": "Turntable servo at 135° first (laptop panel: Base 135). Lower the whole column straight down: the turret plate's hub goes into the bearing's inner ring and the horn (already screwed under the plate) onto the servo's spline; turn the column until the spline teeth engage, rod side facing the START can. No centre screw: the column covers it; its weight keeps the horn on the spline and the bearing carries the load. Check: the column turns smoothly by hand when the servo is unpowered."
+   "how": "Turntable servo at <b>180</b> (TURN_START) first. Lower the whole column straight down: hub into the 6807's inner ring, the horn on the boss onto the spline, rod side toward the START can. Centre screw through the plate."
   }
  },
  "levels": {
@@ -166,13 +157,10 @@
   }
  },
  "while_waiting": [
-  "Electronics bench test (PART E) and set the buck to 5.8 V",
-  "Set every servo to its angle (laptop panel) before it gets its horn",
+  "Electronics bench test (PART E) and set the LIZVOR adapter to 5.8 V",
+  "Set every servo to its angle before it gets its horn (web/control.html)",
   "Cut the 2 rods to 112 mm, file the ends",
-  "Find the horns in the servo bags: single-arm (lift, step 4), cross (wrist, step 9), double-arm cut to 7 mm (gripper, step 12)",
-  "Cut the rubber pad 9 x 13.5 mm (step 15)",
-  "Build the whole column on the table (steps 1-15) while the base prints: it goes onto the base in step 19",
-  "Electronics on the tray (steps 20-21)"
+  "Horns: single-arm (lift, 17.4 mm hole; gripper, in the finger pocket), cross (wrist)"
  ],
  "tol_note": "The fits are being re-measured: the first prints did not fit even with sanding. Use the tolerance re-check sheet (docs/17_tolerance_recheck.md) and send the measured sizes."
 }

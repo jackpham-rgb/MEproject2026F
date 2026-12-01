@@ -1,4 +1,4 @@
-"""Tab "1 · Original": the 23 Nov guide (git da6e43b) + fixes a person can actually do on the parts already printed.
+"""Tab "1 · Original": the 23 Nov guide (git 674829a) + fixes a person can actually do on the parts already printed.
 
     python3.13 personal/backend/tools/original_fixes.py  ->  web/data/original.json, cad/print/fix/horn_spacer_5mm.stl
 
@@ -25,11 +25,11 @@ HORN_R = 10.4                                   # trim the round horn to 21 mm: 
 
 
 def old_base_check(horn, spacer, tips):
-    """Clearances against the base AS PRINTED (model at git da6e43b, built in a temp folder)."""
+    """Clearances against the base AS PRINTED (model at git 674829a, built in a temp folder)."""
     import shutil
     import tempfile
     tmp = tempfile.mkdtemp()
-    subprocess.run(f"git archive da6e43b personal/backend/cad | tar -x -C {tmp}", shell=True, cwd=ROOT, check=True)
+    subprocess.run(f"git archive 674829a backend/cad | tar -x -C {tmp}", shell=True, cwd=ROOT, check=True)
     code = (f"import sys, json; sys.path.insert(0, {os.path.join(tmp, 'backend', 'cad')!r}); import model as M\n"
             "from model import cyl\n"
             "b = next(p['shape'] for p in M.build_parts() if p['name'] == 'base')\n"
@@ -57,7 +57,7 @@ def mesh(owner, shape, kind, color):
 
 def main():
     os.makedirs(FIX, exist_ok=True)
-    d = json.loads(subprocess.run(["git", "show", "da6e43b:web/data/assembly.json"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    d = json.loads(subprocess.run(["git", "show", "674829a:viewer/data/assembly.json"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
     cur = json.load(open(os.path.join(ROOT, "web", "data", "assembly.json")))
 
     # ---- the spacer: fits inside the turret plate's hub (inner r ~13) between the horn (now z 45-48) and the plate (z 53)
@@ -173,7 +173,7 @@ def main():
                             "with the horn fully on the spline, glue it under the plate, and screw the horn to it from below. Turn "
                             "test; trim the horn rim only if it scrapes. Steps 4–5. <i>Easy · 20 min.</i>"]
     d["fix_files"] = [dict(name="horn_spacer_5mm.stl", time=t)]
-    d["fix_check"] = (f"Checked against the base as printed (git da6e43b): horn (trimmed Ø{2 * HORN_R:.0f}) overlap {chk['out']['horn']} mm3, "
+    d["fix_check"] = (f"Checked against the base as printed (git 674829a): horn (trimmed Ø{2 * HORN_R:.0f}) overlap {chk['out']['horn']} mm3, "
                       f"spacer {chk['out']['spacer']} mm3, screw tips {chk['out']['tips']} mm3. Servo blocks start {chk['block_r']} mm "
                       f"out, tops at z {chk['block_top']}: the horn clears them by {chk['block_r'] - HORN_R:.1f} mm sideways and "
                       f"{45.0 - chk['block_top']:.1f} mm above.")

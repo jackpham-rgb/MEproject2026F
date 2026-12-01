@@ -20,6 +20,7 @@ from OCP.gp import gp_Trsf, gp_Pnt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model as M
+import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 OUT = os.path.join(ROOT, "cad", "check")
@@ -82,7 +83,7 @@ def moved_shape(part, t):
 
 def main():
     t0 = time.time()
-    parts = [p for p in M.build_parts() if p["group"] != "coupon"]
+    parts = [p for p in AB.build_parts() if p["group"] != "coupon"]
     by_name = {p["name"]: p for p in parts}
     seq = M.sequence(step_samples=24)
     lines = []

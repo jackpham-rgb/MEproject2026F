@@ -17,6 +17,7 @@ import cadquery as cq
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(ROOT, "personal", "backend", "cad"))
 import model as M  # noqa: E402
+import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 
 S6, S8, SB = "#6-32 × ½″ screw", "#8-32 × ½″ screw", "servo-bag screw"
 UP, DOWN, FRONT, BACK, LEFT = (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0), (-1, 0, 0)
@@ -39,10 +40,10 @@ STEPS = [
      "Pivot screw into the carriage's small boss: snug, then back off ¼ turn so the link swings", (-150, 15), "COL"),
     ("Lift servo into the spine", ["lift_servo_MG90S"], LEFT, 40, [(2, SB)], None,
      "Spine on its own: servo body through the bracket from the left, 2 tab screws", (-150, 15), ["spine"]),
-    ("Crank: horn on the link, then on the lift servo", ["lift_crank"], LEFT, 8, [(1, SB), (1, SB)], ("MG90S lift", "30°"),
-     "Screw the link's free end onto the horn's 20 mm hole FIRST, then press the horn onto the servo at 30° + centre screw", (-150, 15), "COL"),
+    ("Crank: horn on the link, then on the lift servo", ["lift_crank"], LEFT, 8, [(1, SB), (1, SB)], ("MG90S lift", "90"),
+     "Link's free end onto the horn's 17.4 mm hole FIRST. Send 90 (web/lift_cal.html), carriage at the bottom: horn on toward the rods, ~20° below horizontal + centre screw", (-150, 15), "COL"),
     ("Turret plate + turntable horn (on the table)", ["turret_plate", "turntable_horn"], None, 40, [(4, SB)], None,
-     "Horn under the plate, inside the hub; 4 screws down through the plate into the horn", (-60, 35), []),
+     "Horn under the plate on the boss (CA-205); 4 screws up through the horn into the boss pilots", (-60, 35), []),
     ("Spine onto the turret plate", ["spine", "lift_servo_MG90S", "lift_crank", "lift_link", "carriage_arm"] + LM4, UP, 60, [(2, S6)], None,
      "The spine (with servo, crank, link and carriage hanging on it) onto the plate behind the rod holes, 2 screws from above", (-130, 25), "COL"),
     ("Rods down through the carriage into the plate", ["rod_L", "rod_R"], UP, 120, [], None,
@@ -55,13 +56,13 @@ STEPS = [
      "Slide them in together between the plates, open by the same angle", (-60, 55), ["gripper_frame", "wrist_horn"]),
     ("Right finger axle", ["axle_R"], UP, 25, [(1, S6)], None,
      "From the top through the right finger; it must swing freely", (-60, 55), ["gripper_frame", "wrist_horn", "finger_L", "finger_R"]),
-    ("Horn on the left gear, then the gripper servo", ["gripper_horn", "gripper_servo_SG90"], UP, 40, [(2, SB), (2, SB)], ("SG90", "20°"),
-     "Horn flat on the left gear, 2 screws; then the servo's spline down into the horn hub", (-60, 55),
+    ("Horn in the left finger, then the gripper servo", ["gripper_horn", "gripper_servo_SG90"], UP, 40, [(2, SB), (1, SB)], ("SG90", "20"),
+     "Single-arm horn into the left finger's pocket; servo spline into the horn, centre screw from below; 2 tab screws into the ribbed posts (outer post optional)", (-60, 55),
      ["gripper_frame", "wrist_horn", "finger_L", "finger_R", "axle_R"]),
-    ("Wrist servo into the arm", ["wrist_servo"], FRONT, 45, [(2, SB)], ("MG90S wrist", "0°"),
+    ("Wrist servo into the arm", ["wrist_servo"], FRONT, 45, [(2, SB)], ("MG90S wrist", "7"),
      "Body through the arm's bracket from the front, 2 tab screws", (-140, 20), "COL"),
     ("Claw onto the wrist servo", ["gripper_frame", "wrist_horn", "finger_L", "finger_R", "axle_R", "gripper_horn", "gripper_servo_SG90"],
-     FRONT, 30, [], ("MG90S wrist", "0°"), "Press the wrist horn (with the whole claw on it) onto the servo spline, plates level", (-140, 25), "COL"),
+     FRONT, 30, [], ("MG90S wrist", "7"), "Press the wrist horn (with the whole claw on it) onto the servo spline, plates level", (-140, 25), "COL"),
     ("Can bumper", ["can_bumper"], FRONT, 25, [], None,
      "Silicone or rubber, 9 × 13.5 mm, superglue to the frame", (-60, 35), "COL"),
     ("Bearing into the base", ["bearing_6807"], UP, 40, [], None,
@@ -71,14 +72,14 @@ STEPS = [
     ("Weight + feet", ["base"], None, 0, [], None,
      "~100 g in the 2 back pockets (washers, pennies, rocks, a bag of sand): GLUE or TAPE it in. 4 feet or hot-glue dots",
      (-120, -40), None),
-    ("Column onto the turntable servo", list(COLUMN), UP, 60, [], ("MG996R", "135°"),
-     "Servo at 135° first. Hub into the bearing, horn onto the spline, rod side toward the START can", (-60, 30), None),
-    ("Electronics on the tray", ["arduino_uno", "buck_XL4015", "mini_breadboard", "capacitor_1000uF"], UP, 40, [], None,
-     "Pegs + a dab of hot glue; breadboard is self-adhesive. Buck already set to 5.8 V", (-70, 50), ["electronics_tray"]),
-    ("Panel: button, LED, power", ["start_button", "status_led", "dc_jack"], BACK, 30, [], None,
-     "Through the panel holes from the front, nuts inside. Power: DC jack, or the LIZVOR terminal-block tip", (-110, 30),
-     ["electronics_tray", "arduino_uno", "buck_XL4015", "mini_breadboard", "capacitor_1000uF"]),
-    ("Tray onto the base", ["electronics_tray", "arduino_uno", "buck_XL4015", "mini_breadboard", "capacitor_1000uF", "start_button", "status_led", "dc_jack"],
+    ("Column onto the turntable servo", list(COLUMN), UP, 60, [], ("MG996R", "180"),
+     "Servo at 180 (TURN_START) first. Hub into the bearing, horn onto the spline, rod side toward the START can", (-60, 30), None),
+    ("Electronics on the tray", ["arduino_uno", "mini_breadboard", "capacitor_1000uF"], UP, 40, [], None,
+     "Tape down (removable tape): Uno, breadboard (one rail pair, on the Uno side), 9 V battery. START button on the breadboard, LED in the Uno (PART E)", (-70, 50), ["electronics_tray"]),
+    ("Power in", ["dc_jack"], BACK, 30, [], None,
+     "LIZVOR terminal-block tip at the panel hole (adapter set to 5.8 V, knob taped): + / − to rail L+24 / L−24 and the MG996R", (-110, 30),
+     ["electronics_tray", "arduino_uno", "mini_breadboard", "capacitor_1000uF"]),
+    ("Tray onto the base", ["electronics_tray", "arduino_uno", "mini_breadboard", "capacitor_1000uF", "dc_jack"],
      BACK, 45, [(2, S6)], None, "Tabs slide under the base wall, screws from below", (-120, 35), None),
 ]
 # LM6UU come from below (L1/R1, lower pockets) and above (L2/R2): handled per part
@@ -97,7 +98,7 @@ VOL_TOL = 1.0
 
 
 def main():
-    parts = {p["name"]: p for p in M.build_parts() if p["group"] not in ("coupon",)}
+    parts = {p["name"]: p for p in AB.build_parts() if p["group"] not in ("coupon",)}
     shp = {n: p["shape"].val() for n, p in parts.items()}
     bb = {n: s.BoundingBox() for n, s in shp.items()}
     installed, column, out, rep, ok = ["base"], [], [], ["ASSEMBLY CHECK: every part slides to its place along its arrow (personal/backend/tools/make_manual.py)",

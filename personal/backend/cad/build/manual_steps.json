@@ -134,9 +134,9 @@
    ],
    "badge": [
     "MG90S lift",
-    "30\u00b0"
+    "90"
    ],
-   "note": "Screw the link's free end onto the horn's 20 mm hole FIRST, then press the horn onto the servo at 30\u00b0 + centre screw",
+   "note": "Link's free end onto the horn's 17.4 mm hole FIRST. Send 90 (web/lift_cal.html), carriage at the bottom: horn on toward the rods, ~20\u00b0 below horizontal + centre screw",
    "az": -150,
    "el": 15,
    "show": [
@@ -175,7 +175,7 @@
     ]
    ],
    "badge": null,
-   "note": "Horn under the plate, inside the hub; 4 screws down through the plate into the horn",
+   "note": "Horn under the plate on the boss (CA-205); 4 screws up through the horn into the boss pilots",
    "az": -60,
    "el": 35,
    "show": [
@@ -400,7 +400,7 @@
   },
   {
    "n": 12,
-   "title": "Horn on the left gear, then the gripper servo",
+   "title": "Horn in the left finger, then the gripper servo",
    "new": [
     "gripper_horn",
     "gripper_servo_SG90"
@@ -418,15 +418,15 @@
      "servo-bag screw"
     ],
     [
-     2,
+     1,
      "servo-bag screw"
     ]
    ],
    "badge": [
     "SG90",
-    "20\u00b0"
+    "20"
    ],
-   "note": "Horn flat on the left gear, 2 screws; then the servo's spline down into the horn hub",
+   "note": "Single-arm horn into the left finger's pocket; servo spline into the horn, centre screw from below; 2 tab screws into the ribbed posts (outer post optional)",
    "az": -60,
    "el": 55,
    "show": [
@@ -461,7 +461,7 @@
    ],
    "badge": [
     "MG90S wrist",
-    "0\u00b0"
+    "7"
    ],
    "note": "Body through the arm's bracket from the front, 2 tab screws",
    "az": -140,
@@ -507,7 +507,7 @@
    "hw": [],
    "badge": [
     "MG90S wrist",
-    "0\u00b0"
+    "7"
    ],
    "note": "Press the wrist horn (with the whole claw on it) onto the servo spline, plates level",
    "az": -140,
@@ -694,9 +694,9 @@
    "hw": [],
    "badge": [
     "MG996R",
-    "135\u00b0"
+    "180"
    ],
-   "note": "Servo at 135\u00b0 first. Hub into the bearing, horn onto the spline, rod side toward the START can",
+   "note": "Servo at 180 (TURN_START) first. Hub into the bearing, horn onto the spline, rod side toward the START can",
    "az": -60,
    "el": 30,
    "show": [
@@ -733,7 +733,6 @@
    "title": "Electronics on the tray",
    "new": [
     "arduino_uno",
-    "buck_XL4015",
     "mini_breadboard",
     "capacitor_1000uF"
    ],
@@ -746,13 +745,12 @@
    "dist": 40,
    "hw": [],
    "badge": null,
-   "note": "Pegs + a dab of hot glue; breadboard is self-adhesive. Buck already set to 5.8 V",
+   "note": "Tape down (removable tape): Uno, breadboard (one rail pair, on the Uno side), 9 V battery. START button on the breadboard, LED in the Uno (PART E)",
    "az": -70,
    "el": 50,
    "show": [
     "electronics_tray",
     "arduino_uno",
-    "buck_XL4015",
     "mini_breadboard",
     "capacitor_1000uF"
    ],
@@ -760,10 +758,8 @@
   },
   {
    "n": 21,
-   "title": "Panel: button, LED, power",
+   "title": "Power in",
    "new": [
-    "start_button",
-    "status_led",
     "dc_jack"
    ],
    "dir": [
@@ -775,17 +771,14 @@
    "dist": 30,
    "hw": [],
    "badge": null,
-   "note": "Through the panel holes from the front, nuts inside. Power: DC jack, or the LIZVOR terminal-block tip",
+   "note": "LIZVOR terminal-block tip at the panel hole (adapter set to 5.8 V, knob taped): + / \u2212 to rail L+24 / L\u221224 and the MG996R",
    "az": -110,
    "el": 30,
    "show": [
     "electronics_tray",
     "arduino_uno",
-    "buck_XL4015",
     "mini_breadboard",
     "capacitor_1000uF",
-    "start_button",
-    "status_led",
     "dc_jack"
    ],
    "ok": true
@@ -796,11 +789,8 @@
    "new": [
     "electronics_tray",
     "arduino_uno",
-    "buck_XL4015",
     "mini_breadboard",
     "capacitor_1000uF",
-    "start_button",
-    "status_led",
     "dc_jack"
    ],
    "dir": [
@@ -848,11 +838,8 @@
     "can_bumper",
     "electronics_tray",
     "arduino_uno",
-    "buck_XL4015",
     "mini_breadboard",
     "capacitor_1000uF",
-    "start_button",
-    "status_led",
     "dc_jack"
    ],
    "ok": true

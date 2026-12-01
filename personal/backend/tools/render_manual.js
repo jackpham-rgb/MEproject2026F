@@ -293,52 +293,12 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   H += ePage("E3b", "Laptop control panel (web/control_panel.html)", mdSection("docs/13_electronics_bench_test.md", "2b. Laptop control panel"));
   H += ePage("E4", "If something is wrong", mdSection("docs/13_electronics_bench_test.md", "3. If something"));
   H += ePage("E5", "Wiring dry run (decides what to return)", mdSection("docs/13_electronics_bench_test.md", "4. Then the wiring dry run") +
-    `<h2 style="margin-top:6mm">Then: PART P, printing, and PART M, the mechanics</h2><p>Print plates A–E with the settings on the next page, fix up the fits, then follow steps 1–${steps.length}. Keep the bench-test wiring: it moves into the tray in step ${steps.length - 2}.</p>`);
-  // ---------------- PART P: economy printing (only the quality each part needs) + fix-up
-  {
-    const E = JSON.parse(fs.readFileSync(SRC("cad/print/settings/economy_plates.json"), "utf8"));
-    const md = t => inline(t);
-    H += ePage("P0", "PrusaSlicer: where to find everything (quick map)",
-      `<div style="display:grid;grid-template-columns:0.9fr 1.25fr;gap:6mm">
-        <div>${E.prusa_steps.map((t, i) => `<div class="li" style="font-size:15px"><b>${i + 1}.</b> ${md(t)}</div>`).join("")}</div>
-        <table class="md" style="align-self:start">${E.prusa_keys.map(([k, v]) => `<tr><td style="width:34mm;font-size:15px"><b>${k}</b></td><td style="font-size:15px">${md(v)}</td></tr>`).join("")}</table>
-      </div>`);
-    H += ePage("P0b", "PrusaSlicer: where each setting lives",
-      `<table class="md"><tr><th>Setting</th><th>Where (Expert mode)</th></tr>${E.prusa_map.map(([k, v]) => `<tr><td style="width:62mm;font-size:14px">${md(k)}</td><td style="font-size:14px">${md(v)}</td></tr>`).join("")}</table>`);
-    H += ePage("P1", "Printing: set these once (same for every plate)",
-      `<table class="md">${E.common.map(([k, v]) => `<tr><td class="ck">☐</td><td style="width:55mm"><b>${md(k)}</b></td><td>${md(v)}</td></tr>`).join("")}</table>
-      <p style="font-size:16px">Then print plates <b>A → E</b> (next pages). Each page shows what goes on the bed and the settings for that whole plate.
-      Total about <b>${Math.round(E.after[0])} h</b> and <b>${Math.round(E.after[1])} g</b> of PETG.</p>`);
-    for (const P of E.plates) {
-      const rows = [["Layer height", P.layer + " mm"], ["Walls", P.walls], ["Top / bottom layers", P.topbot], ["Infill density", P.infill.split(" ")[0]], ["Infill pattern", P.infill.split(" ")[1]],
-        ["Speed: outer wall / inner wall / infill", P.speeds + " mm/s"], ["Supports", P.supports], ...P.support_rows.map(([k, v]) => ["&nbsp;&nbsp;" + k, md(v)]), ["Bed adhesion", P.adhesion]];
-      H += `<div class="pg"><div class="num">${P.letter}</div><div class="ttl" style="left:34mm">Plate ${P.letter}: put these parts on the bed like this</div>
-        <div style="position:absolute;left:12mm;top:26mm;width:165mm;height:118mm;display:flex;align-items:center;justify-content:center">
-          <img src="${imgAny(P.img)}" style="max-width:100%;max-height:100%"></div>
-        <div style="position:absolute;left:14mm;width:160mm;top:146mm;font-size:12px"><b>Files to add (Ctrl+I), from <code>cad/print/stl/</code>:</b>
-          <div style="display:grid;grid-template-columns:repeat(3,48mm);gap:4mm;margin-top:1.5mm">${P.parts.map(c => `<div style="text-align:center;font-size:11px"><img src="${imgAny(c.img)}" style="height:30mm;max-width:100%;border:1px solid #ccc"><br><code>${c.file}</code></div>`).join("")}</div></div>
-        <div style="position:absolute;left:182mm;right:12mm;top:30mm">
-          <table class="md">${rows.map(([k, v]) => `<tr><td class="ck" style="padding:.5mm">☐</td><td style="font-size:13.5px;padding:.5mm 1.5mm">${k}</td><td style="padding:.5mm 1.5mm;font-size:${String(v).length > 30 ? 13 : 16}px"><b>${v}</b></td></tr>`).join("")}</table>
-          <div style="margin-top:5mm;font-size:16px">≈ <b>${P.time}</b> · <b>${P.grams} g</b></div>
-          <div style="margin-top:3mm;font-size:13px">PrusaSlicer: open <b><code>cad/print/plates/plate_${P.letter}.3mf</code></b>: parts placed + all these settings inside. Other slicers: <code>plate_${P.letter}.stl</code> + type the settings.</div>
-          <div style="margin-top:2mm;font-size:12px;color:#333">Same picture in your slicer: ${P.parts.length} part${P.parts.length > 1 ? "s" : ""}, flat side down as shown, don't rotate them up.</div>
-        </div></div>`;
-    }
-    const cards = E.plates.flatMap(P => P.parts.map(c => ({ ...c, letter: P.letter })));
-    for (let k = 0; k < cards.length; k += 6) {
-      H += `<div class="pg"><div class="num">P2</div><div class="ttl" style="left:44mm">After printing: make the fits fit (sandpaper, drill, knife)${k ? " (continued)" : ""}</div>
-        <div style="position:absolute;left:14mm;right:14mm;top:30mm;bottom:10mm;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:4mm">
-        ${cards.slice(k, k + 6).map(c => `<div style="border:1px solid #000;border-radius:2mm;padding:2mm;display:grid;grid-template-columns:38mm 1fr;gap:3mm;font-size:12.5px;line-height:1.3;overflow:hidden">
-          <div><img src="${imgAny(c.img)}" style="width:100%"><div style="font-size:11px;color:#555">plate ${c.letter}</div></div>
-          <div><div><b>Must fit:</b> ${md(c.accurate)}</div><div style="margin-top:1.5mm">☐ ${md(c.fix)}</div></div></div>`).join("")}
-        </div></div>`;
-    }
-    H += ePage("P3", "Fix-up rules", `<p style="font-size:14px">Tools: sandpaper 120 + 240 grit, 6 mm and 5/32 in (4 mm) drill bits turned by hand, a 12 mm dowel or marker wrapped in sandpaper, craft knife, flush cutters.</p>
-      <div class="li" style="font-size:14px">• Sand a press fit a little at a time, test after every few strokes. Too loose: one layer of tape or a drop of superglue.</div>
-      <div class="li" style="font-size:14px">• <b>Never sand or file gear teeth.</b></div>
-      <div class="li" style="font-size:14px">• Plates B and C (coarse layers): holes can come out a little tight: drill or sand them.</div>
-      <div class="li" style="font-size:14px">• A part cracks at a screw: the screw was forced: drill one size bigger, use the next screw or hot glue.</div>`);
-  }
+    `<h2 style="margin-top:6mm">Then: PART P, printing, and PART M, the mechanics</h2><p>Print the parts on the next page, then follow steps 1–${steps.length}. Keep the bench-test wiring: it moves into the tray in step ${steps.length - 2}.</p>`);
+  // ---------------- PART P: what to print (as built). Files in cad/print/stl/, ready-made plates + spares in cad/print/README.md
+  H += ePage("P1", "PART P: print these parts (as built)", `<table class="md"><tr><th>Part</th><th>Name</th><th>File (cad/print/stl/)</th><th>Note</th></tr><tr><td><b>CA-101</b></td><td>Base</td><td><code>CA-101_base.stl</code></td><td>as printed (23 Nov version)</td></tr><tr><td><b>CA-102</b></td><td>Electronics tray</td><td><code>CA-102_electronics_tray.stl</code></td><td></td></tr><tr><td><b>CA-201</b></td><td>Turret plate with horn boss</td><td><code>CA-205_turret_plate_boss.stl</code></td><td>the horn screws straight to it</td></tr><tr><td><b>CA-202</b></td><td>Spine</td><td><code>CA-202_spine.stl</code></td><td>8 mm lift-servo bracket + gusset</td></tr><tr><td><b>CA-203</b></td><td>Top cap</td><td><code>CA-204_top_cap_through.stl</code></td><td>rod holes through</td></tr><tr><td><b>CA-301</b></td><td>Carriage + arm</td><td><code>CA-301_carriage_arm.stl</code></td><td>4 walls, strong settings</td></tr><tr><td><b>CA-302</b></td><td>Lift link</td><td><code>CA-304_lift_link_r14.stl</code></td><td>2 notches; goes in the horn's 17.4 mm hole</td></tr><tr><td><b>CA-401</b></td><td>Gripper frame v5</td><td><code>CA-426_gripper_frame_strong.stl</code></td><td>outer tab post widened</td></tr><tr><td><b>CA-402</b></td><td>Finger, right</td><td><code>CA-412_finger_R_v2.stl</code></td><td></td></tr><tr><td><b>CA-403</b></td><td>Finger, left (v4)</td><td><code>CA-424_finger_L_v4.stl</code></td><td>pocket for the SG90 single-arm horn</td></tr><tr><td><b>CA-404</b></td><td>Can bumper</td><td><code>—</code></td><td>cut 9 × 13.5 mm from the silicone sheet</td></tr></table>
+    <p style="font-size:14px;margin-top:4mm">PETG, 0.4 mm nozzle, 4 walls on screw posts. Ready-made plates with settings inside, and the test-day spare kit:
+    <b>cad/print/README.md</b> (reprint_v: frame + spine · reprint_w: spare kit · reprint_x: spare carriage). Hole fits are printer-specific.</p>`);
+  if (process.env.MANUAL_MEASURE) {   // printer-tolerance pages: off (fits are printer-specific; set MANUAL_MEASURE=1 to include)
   // ---------------- MEASURE FIRST: CAD vs real, before PART M step 1 (from docs/17_tolerance_recheck.md)
   H += ePage("M0", "Measure first: CAD file vs real part (calipers)", mdSection("docs/17_tolerance_recheck.md", "How to measure") +
   `<div style="margin:4mm 0 0">${fs.readFileSync(SRC("docs/manual/measure_90.svg"), "utf8")}</div>`);
@@ -368,12 +328,13 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   cardPages("C", "M0c", "Measure: parts already printed", `<p style="font-size:14px;margin-top:3mm"><b>Also note:</b> filament, nozzle / bed temperature, settings used.
     <b>Send the numbers before the PRECISE FIT steps</b> (1, 7, 16, 19): the hole sizes get corrected and those parts reprinted. EASY steps can go ahead.
     The 3D guide (step M) has the same sheet to type into and copy.</p>`);
+  }
   const seen = new Set();
   for (const s of steps) {
     const first = s.new.filter(n => !seen.has(n)); s.new.forEach(n => seen.add(n));
     const hw = {}; for (const [q, n] of s.hw) hw[n] = (hw[n] || 0) + q;
     const box = Object.keys(hw).length ? `<div class="box">${Object.entries(hw).map(([n, q]) => `<div class="hw">${q}×&nbsp;${screw(n)}<small>${n.replace(" screw", "")}</small></div>`).join("")}</div>` : "";
-    const cmd = s.badge ? { "135°": "t 135", "30°": "l 30", "0°": "w 0", "20°": "g 20" }[s.badge[1]] : "";
+    const cmd = s.badge ? ({ MG996R: "t ", "MG90S lift": "l ", "MG90S wrist": "w ", SG90: "g " }[s.badge[0]] || "") + s.badge[1].replace("°", "") : "";
     const badge = s.badge ? `<div class="servo"><span>${s.badge[0]}</span><b>${s.badge[1]}</b><span><code>${cmd}</code></span></div>` : "";
     const pr = first.filter(n => PRINTED_PARTS.includes(n)), bo = {};
     for (const n of first.filter(n => !PRINTED_PARTS.includes(n) && n !== "test_can")) { const k = BOUGHT_NAME[n] || n; bo[k] = (bo[k] || 0) + 1; }
@@ -387,7 +348,7 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
       ${N.how ? `<div class="sbox">${N.how}</div>` : (s.note ? `<div class="sbox">${s.note}</div>` : "")}
       ${N.fit ? `<div class="fit"><span class="fitb">FIT</span><div>${N.fit}</div></div>` : ""}
       ${N.glue ? `<div class="gluebox"><b>GLUE</b> ${N.glue}</div>` : ""}
-      <div style="font-size:13px;color:#333">Rotate / zoom this step in 3D: <b>web/assembly.html#${s.n}</b></div></div>`;
+      <div style="font-size:13px;color:#333">The whole robot in 3D: <b>web/robot.html</b></div></div>`;
     H += `<div class="pg"><div class="num">${s.n}</div><div class="ttl">${s.title}</div>${s.n === 1 ? '<div class="sec">PART M</div>' : ""}${chips}
       <div class="img" style="left:14mm;right:112mm;bottom:8mm;${pr.length + Object.keys(bo).length > 3 ? "top:44mm" : ""}"><img src="${img(`step_${String(s.n).padStart(2, "0")}.png`)}"></div>${side}</div>`;
   }

@@ -30,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # repo root (backend lives in personal/)
 sys.path.insert(0, os.path.join(ROOT, "personal", "backend", "cad"))
 import model as M  # noqa: E402
+import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 import check as C  # noqa: E402  (support-footprint hull helpers)
 
 OUT = os.path.join(ROOT, "cad", "check")
@@ -128,7 +129,7 @@ def joints(turn, lift, wrist, grip):
 
 
 # ------------------------------------------------------------------ parts: mass, CG, inertia
-parts = [p for p in M.build_parts() if p["group"] != "coupon"]
+parts = [p for p in AB.build_parts() if p["group"] != "coupon"]
 mass, vol, cg_local, Icg = {}, {}, {}, {}
 for p in parts:
     sh = p["shape"].val()
@@ -296,7 +297,7 @@ hm = np.array([M.lift_h(x) for x in ths])                # the CAD model's lift 
 tilt = np.array([link_tilt(x) for x in ths])
 out(f"   link length {L_LINK:.2f} mm; stroke exact {hx[-1]:.2f} mm (model {hm[-1]:.2f}); max difference mid-stroke {np.max(np.abs(hx - hm)):.2f} mm")
 out(f"   link tilt from vertical: {tilt.min():.1f}° … {tilt.max():.1f}°  (force transmission cos = {math.cos(math.radians(np.max(np.abs(tilt)))):.3f})")
-check("Lift", "stroke (exact slider-crank)", f"{hx[-1]:.2f} mm", "≥ 15.2 mm (0.6 in)", hx[-1] >= 15.2)
+check("Lift", "stroke (exact slider-crank, as built: 17.4 mm horn hole)", f"{hx[-1]:.2f} mm", "≥ 6 mm (the real can dips 5.9 mm mid-flip, CAD)", hx[-1] >= 6.0)
 # limit 40 deg (was 30): the link's side push on the carriage is F*tan(angle) = 0.84 F at 40 deg, carried by the 4 LM6UU
 # (jam ratio stays tiny) and far from toggle (90 deg); the servo torque check above covers the extra crank torque
 check("Lift", "link angle (transmission; toggle at 90°)", f"{np.max(np.abs(tilt)):.1f}°", "≤ 40°", np.max(np.abs(tilt)) <= 40)

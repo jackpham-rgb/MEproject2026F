@@ -12,7 +12,7 @@ solid booleans every 3 mm of travel; overlap > 1.0 mm³ with an assembled part =
  9. Gripper frame onto the wrist horn (on the table) PASS
 10. Both fingers, gears meshed           PASS
 11. Right finger axle                    PASS
-12. Horn on the left gear, then the gripper servo PASS
+12. Horn in the left finger, then the gripper servo PASS
 13. Wrist servo into the arm             PASS
 14. Claw onto the wrist servo            PASS
 15. Can bumper                           PASS
@@ -21,7 +21,7 @@ solid booleans every 3 mm of travel; overlap > 1.0 mm³ with an assembled part =
 18. Weight + feet                        PASS
 19. Column onto the turntable servo      PASS
 20. Electronics on the tray              PASS
-21. Panel: button, LED, power            PASS
+21. Power in                             PASS
 22. Tray onto the base                   PASS
 
 RESULT: every step can be assembled in this order
