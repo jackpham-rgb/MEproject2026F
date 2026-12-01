@@ -400,7 +400,7 @@ def sweep_wire(c, r):
 
 
 def main():
-    parts = [p for p in AB.build_parts() if p["group"] != "coupon"]
+    parts = [p for p in AB.build_parts() if p["group"] != "coupon" and not p["name"].endswith("_lead")]   # the routed wires ARE the leads
     by = {p["name"]: p for p in parts}
     W = routes()
     for w in W:
