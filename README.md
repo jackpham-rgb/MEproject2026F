@@ -13,7 +13,7 @@ Live site: **https://jackpham-rgb.github.io/MEproject2026F/** (all the pages bel
 | I want to… | Open |
 |---|---|
 | **See it** | [3D robot, as built](viewer/robot.html): every cable, the one-button sequence animated · [Assembly manual (PDF)](docs/12_assembly_manual.pdf) |
-| **Calibrate / run it** | [Quick calibration + new can](viewer/control.html) → paste 9 lines into `firmware/concept_a/concept_a.ino` → flash → START button · [Final check](viewer/final_check.html) · [Calibration record](firmware/CALIBRATION.md) |
+| **Calibrate / run it** | [Lift calibration (horn → numbers)](viewer/lift_cal.html) · [Quick calibration + new can](viewer/control.html) → paste 9 lines into `firmware/concept_a/concept_a.ino` → flash → START button · [Final check](viewer/final_check.html) · [Calibration record](firmware/CALIBRATION.md) |
 | **Wire and test the electronics** | [Wiring](docs/04_wiring.md) · [Bench test](docs/13_electronics_bench_test.md) · [Laptop control panel](viewer/control_panel.html) |
 | **Upload the code** | `firmware/concept_a/concept_a.ino` (Arduino IDE, board Uno) |
 | **See it meets the assignment** | [Requirements page](viewer/requirements.html) · [RVTM](docs/06_rvtm.md) |
