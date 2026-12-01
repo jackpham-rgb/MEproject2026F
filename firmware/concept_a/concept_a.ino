@@ -1,6 +1,6 @@
 // ME 2331 Project 2 - Concept A: claw + wrist flip + turntable (4 servos)
 //
-// One move at a time: grip -> lift -> flip -> turn 90 -> lower -> release.
+// One move at a time: grip -> lift -> turn 90 -> flip -> lower -> release -> open.
 // Every move eases in and out (slow - fast - slow) so the light can doesn't shake loose.
 // Single file, only the built-in Servo library: pastes straight into Tinkercad or Wokwi.
 //
@@ -9,7 +9,8 @@
 //   D4  start button to GND  D13 LED (+220 ohm)
 // Real robot: Uno on its own 9 V battery; 12 V adapter -> XL4015 buck at 5.8 V -> servos only (docs/04_wiring.md, EE/).
 //
-// Button: press to run. After DONE, take the can away, then press again to go home.
+// Button: press to run. After DONE, take the can away, then press again to go home:
+// close the gripper -> wrist upright -> lift down -> turn back -> open.
 // (Going home with the can still there would knock it over: the open arms are on both sides.)
 //
 // Laptop control (USB, 9600 baud, one command per line; viewer/control_panel.html does this for you):
@@ -35,7 +36,7 @@ const int LIFT_UP     = 52;    // MEASURED 2026-12-01: 10 mm up (re-horned at 90
 const int WRIST_UP    = 7;     // MEASURED: can upright
 const int WRIST_FLIP  = 180;   // MEASURED: can upside down
 const int GRIP_OPEN   = 20;    // MEASURED
-const int GRIP_CLOSED = 95;    // MEASURED: just past where the pads touch the can
+const int GRIP_CLOSED = 100;   // MEASURED 2026-12-01: just past where the pads touch the can
 const int GRIP_RELEASE = 60;   // MEASURED: at the target the gripper is upside down: open only part way so the
                                // arms clear the can but don't swing down into the base (CAD check)
 
@@ -66,21 +67,21 @@ Pose makePose(int turn, int lift, int wrist, int grip) { Pose p; p.turn = turn; 
 Step RUN[] = {
   {"GRIP",    {TURN_START,  LIFT_DOWN, WRIST_UP,   GRIP_CLOSED}, T_GRIP},
   {"LIFT",    {TURN_START,  LIFT_UP,   WRIST_UP,   GRIP_CLOSED}, T_LIFT},
-  {"FLIP",    {TURN_START,  LIFT_UP,   WRIST_FLIP, GRIP_CLOSED}, T_FLIP},
-  {"TURN",    {TURN_TARGET, LIFT_UP,   WRIST_FLIP, GRIP_CLOSED}, T_TURN},
+  {"TURN",    {TURN_TARGET, LIFT_UP,   WRIST_UP,   GRIP_CLOSED}, T_TURN},
+  {"FLIP",    {TURN_TARGET, LIFT_UP,   WRIST_FLIP, GRIP_CLOSED}, T_FLIP},
   {"LOWER",   {TURN_TARGET, LIFT_DOWN, WRIST_FLIP, GRIP_CLOSED}, T_LIFT},
   {"RELEASE", {TURN_TARGET, LIFT_DOWN, WRIST_FLIP, GRIP_RELEASE}, T_RELEASE},
+  {"OPEN",    {TURN_TARGET, LIFT_DOWN, WRIST_FLIP, GRIP_OPEN},    T_GRIP},
 };
 const int RUN_STEPS = sizeof(RUN) / sizeof(RUN[0]);
 
-// Going home (only after the can is removed): lift, close the arms (open arms would hit the
-// table while un-flipping), straighten the wrist, turn back, lower, open. Order checked in CAD.
+// Going home (only after the can is removed): close the arms first (open arms would hit the table while
+// un-flipping) and keep them closed, straighten the wrist, lift down, turn back, then open for the next can.
 Step HOMING[] = {
-  {"H-LIFT",  {TURN_TARGET, LIFT_UP,   WRIST_FLIP, GRIP_RELEASE}, T_LIFT},
-  {"H-CLOSE", {TURN_TARGET, LIFT_UP,   WRIST_FLIP, GRIP_CLOSED},  T_GRIP},
-  {"H-WRIST", {TURN_TARGET, LIFT_UP,   WRIST_UP,   GRIP_CLOSED},  T_FLIP},
-  {"H-TURN",  {TURN_START,  LIFT_UP,   WRIST_UP,   GRIP_CLOSED},  T_TURN},
-  {"H-LOWER", {TURN_START,  LIFT_DOWN, WRIST_UP,   GRIP_CLOSED},  T_LIFT},
+  {"H-CLOSE", {TURN_TARGET, LIFT_DOWN, WRIST_FLIP, GRIP_CLOSED},  T_GRIP},
+  {"H-WRIST", {TURN_TARGET, LIFT_DOWN, WRIST_UP,   GRIP_CLOSED},  T_FLIP},
+  {"H-LOWER", {TURN_TARGET, LIFT_DOWN, WRIST_UP,   GRIP_CLOSED},  T_LIFT},
+  {"H-TURN",  {TURN_START,  LIFT_DOWN, WRIST_UP,   GRIP_CLOSED},  T_TURN},
   {"H-OPEN",  {TURN_START,  LIFT_DOWN, WRIST_UP,   GRIP_OPEN},    T_GRIP},
 };
 const int HOME_STEPS = sizeof(HOMING) / sizeof(HOMING[0]);

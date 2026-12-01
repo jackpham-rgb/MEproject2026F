@@ -111,7 +111,7 @@ const SERVOS = [
   { k: "w", name: "Wrist", pin: "D6 · MG90S", lo: 0, hi: 180, home: 0, saves: [["wu", "WRIST_UP", "Can upright"], ["wf", "WRIST_FLIP", "Can flipped"]] },
   { k: "g", name: "Gripper", pin: "D5 · SG90", lo: 0, hi: 180, home: 20, saves: [["go", "GRIP_OPEN", "Open"], ["gc", "GRIP_CLOSED", "Closed on can"], ["gr", "GRIP_RELEASE", "Release"]] },
 ];
-const DEFAULTS = { ts: 180, tt: 87, ld: 139, lu: 52, wu: 7, wf: 180, go: 20, gc: 95, gr: 60 };   // turn + wrist: MEASURED raw values 2026-11-30
+const DEFAULTS = { ts: 180, tt: 87, ld: 139, lu: 52, wu: 7, wf: 180, go: 20, gc: 100, gr: 60 };   // turn + wrist: MEASURED raw values 2026-11-30
 const KEY = "conceptA.control.saved.v1";
 let saved = { ...DEFAULTS };
 try { Object.assign(saved, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}

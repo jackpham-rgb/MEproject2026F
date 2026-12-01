@@ -123,7 +123,7 @@
 const $ = id => document.getElementById(id);
 const D2R = Math.PI / 180;
 const KEY = "conceptA.control.saved.v1", KEY3 = "liftcal.v1";
-let saved = { ts: 180, tt: 87, ld: 139, lu: 52, wu: 7, wf: 180, go: 20, gc: 95, gr: 60 };
+let saved = { ts: 180, tt: 87, ld: 139, lu: 52, wu: 7, wf: 180, go: 20, gc: 100, gr: 60 };
 try { Object.assign(saved, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const REF = 90;
 let st = { dir: -1, d: null, u: null, mm: null };     // dir: -1 = up is SMALLER numbers (measured on this robot)

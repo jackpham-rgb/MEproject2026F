@@ -32,7 +32,7 @@ const unsigned long IDLE_MS = 8000;
 
 // the 9 numbers concept_a.ino needs, starting from its current values
 int TURN_START = 180, TURN_TARGET = 87, LIFT_DOWN = 139, LIFT_UP = 52, WRIST_UP = 7, WRIST_FLIP = 180;   // MEASURED 2026-11-30
-int GRIP_OPEN = 20, GRIP_CLOSED = 95, GRIP_RELEASE = 60;
+int GRIP_OPEN = 20, GRIP_CLOSED = 100, GRIP_RELEASE = 60;
 
 Servo sv[4];
 int ang[4] = {180, 139, 7, 20};
@@ -98,14 +98,16 @@ void runSteps() {                                        // the concept_a sequen
   moveSlow(3, GRIP_CLOSED); show();
   if (!waitStep(F("LIFT"))) return;
   moveSlow(1, LIFT_UP); show();
-  if (!waitStep(F("FLIP the wrist"))) return;
-  moveSlow(2, WRIST_FLIP); show();
   if (!waitStep(F("TURN to the target"))) return;
   moveSlow(0, TURN_TARGET); show();
+  if (!waitStep(F("FLIP the wrist"))) return;
+  moveSlow(2, WRIST_FLIP); show();
   if (!waitStep(F("LOWER"))) return;
   moveSlow(1, LIFT_DOWN); show();
   if (!waitStep(F("RELEASE"))) return;
   moveSlow(3, GRIP_RELEASE); show();
+  if (!waitStep(F("OPEN"))) return;
+  moveSlow(3, GRIP_OPEN); show();
   Serial.println(F("Sequence done. Take the can away, then h for HOME."));
 }
 

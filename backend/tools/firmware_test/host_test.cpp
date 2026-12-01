@@ -93,10 +93,10 @@ int main() {
   expect(lastStatus() == "@ IDLE - 180 139 7 20", "h after a stop returns HOME", lastStatus());
 
   out.clear(); Serial.send("s"); t0 = t_ms; while (t_ms - t0 < 12000 && !has("DONE")) loop();
-  expect(t_ms - t0 >= 7300 && t_ms - t0 <= 7600, "sequence takes ~7.4 s (TURN now 2.5 s)", std::to_string(t_ms - t0) + " ms");
+  expect(t_ms - t0 >= 8100 && t_ms - t0 <= 8400, "sequence takes ~8.2 s (turn before flip, open at the end)", std::to_string(t_ms - t0) + " ms");
   runFor(100);
-  expect(has("> GRIP") && has("> RELEASE") && has("DONE"), "laptop START runs the whole sequence");
-  expect(lastStatus() == "@ DONE - 87 139 180 60", "ends at the target, inverted, released", lastStatus());
+  expect(has("> GRIP") && has("> RELEASE") && has("> OPEN") && has("DONE"), "laptop START runs the whole sequence");
+  expect(lastStatus() == "@ DONE - 87 139 180 20", "ends at the target, inverted, released and open", lastStatus());
 
   out.clear(); buttonLevel = LOW; runFor(60); buttonLevel = HIGH; runFor(9000);
   expect(has("Going home") && lastStatus() == "@ IDLE - 180 139 7 20", "physical button after DONE: goes home", lastStatus());
@@ -105,7 +105,7 @@ int main() {
   expect(has("DONE"), "physical button from HOME: runs the sequence");
 
   out.clear(); Serial.send("c"); runFor(50);
-  expect(has("= TURN_START 180 TURN_TARGET 87 LIFT_DOWN 139 LIFT_UP 52 WRIST_UP 7 WRIST_FLIP 180 GRIP_OPEN 20 GRIP_CLOSED 95 GRIP_RELEASE 60 LIM_t 77 180 LIM_l 47 144 LIM_w 0 180 LIM_g 10 100"),
+  expect(has("= TURN_START 180 TURN_TARGET 87 LIFT_DOWN 139 LIFT_UP 52 WRIST_UP 7 WRIST_FLIP 180 GRIP_OPEN 20 GRIP_CLOSED 100 GRIP_RELEASE 60 LIM_t 77 180 LIM_l 47 144 LIM_w 0 180 LIM_g 10 105"),
          "c: reports the calibration constants and limits", out.substr(0, 200));
 
   printf("\n%s (%d failed)\n", fails ? "FAIL" : "ALL PASS", fails);

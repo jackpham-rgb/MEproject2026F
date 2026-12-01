@@ -13,7 +13,7 @@ They are the defaults in `concept_a.ino`, `calibrate.ino`, `control.html` and `h
 | WRIST_UP | **7** | can upright |
 | WRIST_FLIP | **180** | can upside down (173° of travel) |
 | GRIP_OPEN | **20** | fingers open |
-| GRIP_CLOSED | **95** | pads on the can + a little squeeze |
+| GRIP_CLOSED | **100** | pads on the can + a little squeeze |
 | GRIP_RELEASE | **60** | with the wrist flipped |
 
-History: 2026-11-30 first pass (turntable 180 / 87, wrist 0 / 169); 2026-11-30 full pass (all 9, above). 2026-12-01 lift re-horned at 90 with `viewer/lift_cal.html`: Down 139 / Up 52 (10 mm).
+History: 2026-11-30 first pass (turntable 180 / 87, wrist 0 / 169); 2026-11-30 full pass (all 9, above). 2026-12-01 lift re-horned at 90 with `viewer/lift_cal.html`: Down 139 / Up 52 (10 mm). 2026-12-01 final pass: all the same except GRIP_CLOSED 100.

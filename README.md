@@ -1,8 +1,8 @@
 # Can Flipping Robot Arm
 
 An Arduino Uno robot picks up an empty Coke can standing 5 in away, **turns it upside down and sets it
-down free-standing 90° around the robot**: grip → lift 0.6 in → wrist flips 180° → turntable turns 90° →
-lower → release (7.4 s, one button press).
+down free-standing 90° around the robot**: grip → lift 0.4 in → turntable turns 90° → wrist flips 180° →
+lower → release → open (8.2 s, one button press).
 
 ![Robot](viewer/gifs/conceptA_detail_cad.gif)
 
