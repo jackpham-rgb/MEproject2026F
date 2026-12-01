@@ -25,3 +25,25 @@ ME 2331/L Project 2, Concept A can-flipping robot. Push only to the session's `c
   Keep every struct/enum above the first function in a sketch.
 - When the user asks to "just answer in chat", don't edit files.
 - **No collaboration / attribution lines anywhere**: no `Co-Authored-By`, no `Claude-Session`, no "Generated with Claude Code" in commits or PRs (also set in `.claude/settings.json`).
+
+## Pending: bring the deliverables up to the as-built spec (user, 2026-12-01)
+
+The robot changed after the CAD / drawings / report were made. Before hand-in, update ALL of these, not only the 3D page:
+
+- **Reprinted parts:** spine CA-202 with the 8 mm lift-servo bracket + gusset (`personal/backend/cad/model.py`),
+  gripper frame v5 with the widened outer tab post (`personal/backend/cad/frame_v5.py`).
+- **No buck converter** (LIZVOR at 5.8 V → terminal block at the tray's back corner → rail L+24 / L−24); one rail pair;
+  servo signals through the breadboard (rows 3 / 5 / 7 / 9 → short jumpers to the Uno).
+- **Firmware:** measured values 180 / 87 / 139 / 52 / 7 / 180 / 20 / 100 / 60; sequence grip → lift → turn → flip →
+  lower → release → raise → open (9.2 s); home close → wrist → lower → turn → open; LED off / flashing / off / steady.
+
+| Item | State |
+|---|---|
+| 3D robot page (`web/data/final.json`) | ✔ updated (`personal/backend/tools/update_final.py`) |
+| Wiring doc, bench test, schematic, wiring diagram, manual PART E | ✔ updated |
+| CAD model `cad/step/` (STEP, last export 2026-11-26) | ✘ re-export: new spine, frame v5, no buck |
+| `Drawings.pdf` (CA-202 spine, CA-401 gripper frame, CA-102 tray) | ✘ regenerate |
+| `Assembly_Manual.pdf` PART M (mechanical steps, part pictures) | ✘ old spine / frame / buck in the pictures |
+| `BOM.md` / `BOM.csv` | ✘ remove the buck, check part revisions |
+| `Engineering_Report.docx` | ✘ buck, sequence + timing, values, LED, wiring, test results |
+| Collision / mech checks (`cad/check/`) | ✘ re-run on the updated model |
