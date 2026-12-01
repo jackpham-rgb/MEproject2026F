@@ -1,7 +1,7 @@
 # Design Analysis: Concept A (Claw + Wrist Flip + Turntable)
 
 Numbers come from `backend/sim/concept_a.py`, which reads the servo angles and move times straight out of
-`firmware/concept_a/concept_a.ino`. Output: `sim/concept_a.txt`, `concept_a_clearance.png`,
+`firmware/concept_a/concept_a.ino`. Output: `personal/journal/sim/concept_a.txt`, `concept_a_clearance.png`,
 `concept_a_sequence.png`. Values marked **EST** get replaced with CAD mass properties and
 bench measurements.
 

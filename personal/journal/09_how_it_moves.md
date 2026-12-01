@@ -4,7 +4,7 @@ Four hobby servos, **one moving at a time**. Each servo holds an angle set by a 
 (see `EE/README.md` for the signals). Every move eases in and out (slow, fast, slow) so the light
 can isn't shaken loose.
 
-![Home pose](report_img/cad_home.png)
+![Home pose](../../docs/report_img/cad_home.png)
 
 ## The four motors
 
@@ -45,8 +45,8 @@ Total 7.4 s (the 90° turn is 2.5 s: slowed so the arm doesn't swing). Laptop mo
 arms, un-flip, turn back, lower, open) only starts after the can is lifted off and START is pressed
 again, because the open arms straddle the can.
 
-![Mid-flip](report_img/cad_flip.png)
-![At the target](report_img/cad_target.png)
+![Mid-flip](../../docs/report_img/cad_flip.png)
+![At the target](../../docs/report_img/cad_target.png)
 
 ## See it in Fusion 360
 
@@ -68,5 +68,5 @@ record for the demo video).
 so you look down at the two arms. You'll see the gears turn opposite ways and both arms meet the can
 at the same time.
 
-On the browser page `viewer/concept_a_detail.html` the same motion can be scrubbed frame by frame
+On the browser page `archive/retired_2026-12-01/viewer/concept_a_detail.html` the same motion can be scrubbed frame by frame
 with the slider.

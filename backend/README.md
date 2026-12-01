@@ -23,7 +23,7 @@ pip install -r backend/requirements.txt cadquery      # CadQuery needs Python â‰
 | `tools/make_tables.py` | `docs/05_bom.md`, `docs/bom.csv`, decision matrices (CSV + xlsx) | the check (masses) |
 | `tools/make_build_guide.py` | `docs/08_build_guide.md`, `cad/print/README.md` | the tables, print prep |
 | `tools/make_wiring_diagram.py` | `docs/wiring/wiring_diagram.svg` | the wiring |
-| `tools/build_detail_viewer.py` | `viewer/concept_a_detail.html` | export + check |
+| `tools/build_detail_viewer.py` | `archive/retired_2026-12-01/viewer/concept_a_detail.html` | export + check |
 | `tools/build_concepts_viewer.py` | `viewer/concepts.html` | â€” |
 | `tools/make_report.js` | `docs/Engineering_Report_ConceptA.docx` (`node`, uses the `docx` package) | anything in the report |
 | `tools/emulate_concept_a.sh` | compiles the firmware and runs it on an emulated Uno (`apt install gcc-avr avr-libc simavr`) | the firmware |

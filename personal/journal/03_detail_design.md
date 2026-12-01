@@ -2,7 +2,7 @@
 
 Source: `cad/`. Wiring: `04_wiring.md`. BOM: `05_bom.md`. One Python model (`model.py`) holds every part, its material and
 the robot's kinematics. The collision check, the STEP/STL exports, the Fusion 360 script and the
-3D page (`viewer/concept_a_detail.html`) all use that same model.
+3D page (`archive/retired_2026-12-01/viewer/concept_a_detail.html`) all use that same model.
 
 ```bash
 python3.13 backend/cad/check.py    # motion + collision + mass + loads -> out/check_report.txt
@@ -28,7 +28,7 @@ missed. Each fix below closes a problem the check found.
 | The turret hub sat at 0.0 mm on the MG996R body (rubbing) | Hub raised 0.6 mm |
 | Pads touched the can 6–26 mm above its middle (the voted design grips the middle) | Pads made 40 mm tall (z 46–86 mm), so they cover the middle of the can |
 | The can is a standard Coke can (66.2 × 122.2 mm, tapered top and bottom), not a generic 2.4 × 4.7 in cylinder | Grip axis raised to 61.1 mm (mid-height); finger pivots moved to y = 83 mm and the plates trimmed; carriage and lift servo up 2 mm; can bumper narrowed so it stays ≥ 0.5 mm from the closed fingers |
-| Routing the wires in 3D (`docs/10_wiring_3d.md`): the START button and DC jack are ~16 mm deep behind the panel, but the buck sat only 7 mm behind it | **Buck moved 12 mm back, breadboard 4 mm back**; button, LED, jack and the 1000 µF capacitor added to the CAD. The gripper lead with its three loops is 516 mm, so its extension is **500 mm** |
+| Routing the wires in 3D (`archive/retired_2026-12-01/docs/10_wiring_3d.md`): the START button and DC jack are ~16 mm deep behind the panel, but the buck sat only 7 mm behind it | **Buck moved 12 mm back, breadboard 4 mm back**; button, LED, jack and the 1000 µF capacitor added to the CAD. The gripper lead with its three loops is 516 mm, so its extension is **500 mm** |
 | Assembly check (`backend/tools/make_manual.py`: every part slid in along its arrow, plus a scan of parts that move together, which the motion check skips) | Spine foot sat inside the turret plate's foot (2304 mm³): now a flange on top of it. Tray tabs could not pass the base wall or the ballast pockets: notches cut. Link end dipped 1.5 mm into the carriage: relief slot; link boss no longer enters the LM6UU pocket. SG90 posts reached under the servo body: 4 mm wide, only under the tabs. Tray wall lowered under the Uno's jack. Panel parts no wider than their holes. All 23 steps now assemble |
 | One MG996R mounting block rose into the turret hub | Block shortened to stop 1 mm under the hub |
 | The claw's gears were plain pitch-circle discs: printed like that, the right arm wouldn't follow the left | **Real involute gears**: 16 teeth, module 1, 20°, profile shift +0.1 each (16 teeth is under the 17-tooth undercut limit; the shift also fits the 16.2 mm pivots), 0.2 mm backlash. CAD: no overlap and a constant 0.1 mm flank gap over the full 75° |
@@ -67,7 +67,7 @@ and the firmware's move times, and checks every mechanism against a stated limit
 | Strength / stiffness | finger arm 3.8 MPa and 0.71 mm at SG90 stall; everything else < 1 MPa; screws 615 N pull-out vs 19 N worst load | ≤ 20 MPa (PETG UTS 50 / 2.5) |
 | Power / heat | 0.65 A peak (5 A buck); buck 0.42 W, Uno regulator 0.35 W, SG90 holding 1.7 W for 5 s | ≤ 50 % rating, ≤ 1 W, ≤ 2 W |
 
-![Servo duty](../cad/check/mech_servo_duty.png)
+![Servo duty](../../cad/check/mech_servo_duty.png)
 
 ## 3D-print tolerances (PETG, 0.4 mm nozzle)
 

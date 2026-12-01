@@ -4,6 +4,10 @@ ME 2331/L Project 2, Concept A can-flipping robot. Push only to the session's `c
 
 ## Standing rules from the team
 
+- **Repo layout (2026-12-01):** the main folders are what gets used and submitted per the assignment (report, RTM, BOM,
+  drawings, CAD model, wiring, firmware, web pages). `personal/` = material for a later Instructable / journal.
+  `archive/` = old or replaced material.
+
 - **The assembly manual (`docs/12_assembly_manual.pdf`) must contain everything needed to build and
   wire the robot**, not only the mechanical steps: the circuit connections (PART E, E1: wire list +
   diagram) and the full electronics bench test (E2–E5), before the mechanical steps (PART M).

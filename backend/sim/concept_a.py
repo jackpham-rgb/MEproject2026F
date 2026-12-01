@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "sim")
+OUT = os.path.join(ROOT, "personal", "journal", "sim")   # analysis notes, kept for the journal
 os.makedirs(OUT, exist_ok=True)
 IN, G = 0.0254, 9.81
 

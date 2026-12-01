@@ -13,7 +13,11 @@ const steps = JSON.parse(fs.readFileSync(path.join(ROOT, "backend/cad/build/manu
 // realistic meshes per owner (backend/cad/visual.py): printed parts = the CAD, bought parts as they look, screws, glue
 // the assembly-step data was retired with the old 3D build guide; read it from the archive if it's not in viewer/data
 // inputs retired with the old build guide / print docs live in archive/retired_2026-11-30/: fall back to them
-const SRC = f => { const a = path.join(ROOT, f), b = path.join(ROOT, "archive/retired_2026-11-30", f); return fs.existsSync(a) || !fs.existsSync(b) ? a : b; };
+const SRC = f => { const a = path.join(ROOT, f); if (fs.existsSync(a)) return a;   // else the newest archive copy
+  const arch = path.join(ROOT, "archive"), dirs = fs.existsSync(arch) ? fs.readdirSync(arch).filter(d => d.startsWith("retired_")).sort().reverse() : [];
+  for (const d of dirs) { const b = path.join(arch, d, f); if (fs.existsSync(b)) return b; }
+  const m = path.join(ROOT, "personal/media/wiring", path.basename(f)); if (fs.existsSync(m)) return m;   // renders kept for the journal
+  return a; };
 const ASM = JSON.parse(fs.readFileSync(SRC("viewer/data/assembly.json"), "utf8"));
 const parts = {}; for (const m of ASM.meshes) (parts[m.owner] = parts[m.owner] || []).push(m);
 const ASTEP = Object.fromEntries(ASM.steps.map(s => [s.n, s]));
