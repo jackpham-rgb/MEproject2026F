@@ -3,7 +3,7 @@
     python3.13 personal/backend/cad/export.py
 
 cad/step/
-  concept_a_assembly.step          SolidWorks / Fusion 360: one component per moving group
+  robot_assembly.step          SolidWorks / Fusion 360: one component per moving group
   parts/<name>.step                every part, in assembly position
   fusion_sequence.json             the joint values of the firmware sequence (read by fusion_animate.py)
 personal/backend/cad/build/viewer_mesh.json tessellated groups for the 3D animation page
@@ -61,7 +61,7 @@ def main():
     top = cq.Assembly(name="concept_a_detail")
     for g, a in groups.items():
         top.add(a, name="grp_" + g)
-    top.export(os.path.join(OUT, "concept_a_assembly.step"))
+    top.export(os.path.join(OUT, "robot_assembly.step"))
     # firmware sequence as joint values (degrees / mm) for the Fusion script and the viewer
     seq = []
     for label, cmd, attached in M.sequence(step_samples=24):

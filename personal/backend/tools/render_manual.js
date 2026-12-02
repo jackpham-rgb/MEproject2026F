@@ -362,8 +362,8 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     <div class="note warn">Power off while wiring. Servo plugs: brown = GND, red = +5.8 V, orange = signal.</div></div>`;
   H += `<div class="pg"><div class="num">${steps.length + 2}</div><div class="ttl">Test</div>
     <div class="img"><img src="${img("cover.png")}"></div>
-    <div class="box" style="font-weight:400;font-size:12.5px">1. Upload <code>firmware/concept_a</code><br>2. Can on START, 5 in out<br>3. Press START<br>4. Can lands upside down at TARGET (LED flashing, then off)<br>5. Remove the can, press again: home (LED steady)</div>
-    <div class="note">If a move is off: re-find its number in web/control.html (calibrate.ino), then edit the constant at the top of concept_a.ino.</div></div>`;
+    <div class="box" style="font-weight:400;font-size:12.5px">1. Upload <code>firmware/robot</code><br>2. Can on START, 5 in out<br>3. Press START<br>4. Can lands upside down at TARGET (LED flashing, then off)<br>5. Remove the can, press again: home (LED steady)</div>
+    <div class="note">If a move is off: re-find its number in web/control.html (calibrate.ino), then edit the constant at the top of robot.ino.</div></div>`;
   H += `</body></html>`;
   const html = path.join(ROOT, "docs/manual/assembly_manual.html"); fs.writeFileSync(html, H);
   const b2 = await chromium.launch(); const p2 = await b2.newPage();

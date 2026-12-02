@@ -193,12 +193,12 @@ L += ["", f"Total ≈ {tot_g:.0f} g of PETG (+ ~15 % for supports and purge) and
       "7. Route the column servo leads down the spine with a loose loop: the turret turns 90° and the "
       "carriage moves 15 mm. Tie the loop to the spine so it can't catch the arm.", "",
       "## 6. Calibration (laptop control panel)", "",
-      "Upload `firmware/concept_a/concept_a.ino`, close the IDE's Serial Monitor, open `web/control_panel.html` "
+      "Upload `firmware/robot/robot.ino`, close the IDE's Serial Monitor, open `web/control_panel.html` "
       "in Chrome / Edge and click **Connect** (docs/13, section 2b). Real empty can on the START mark "
       "(5.0 in from the turntable axis), against the can bumper; 12 V on.", "",
       "For each constant in the panel's **Calibration** table: move that servo with its card (±5°, then ±1°) "
       "until it looks right, click **Use current angle**, and **Test** to check it again. Then **Copy code**, "
-      "replace the angle lines at the top of `concept_a.ino`, upload, reconnect: the table's *firmware* column "
+      "replace the angle lines at the top of `robot.ino`, upload, reconnect: the table's *firmware* column "
       "now shows your values and the presets follow them.", "",
       "| Constant | Looks right when | Default |", "|---|---|---:|",
       "| `TURN_START` | the gripper is centred on the START can | 135 |",
@@ -213,7 +213,7 @@ L += ["", f"Total ≈ {tot_g:.0f} g of PETG (+ ~15 % for supports and purge) and
       "| `GRIP_RELEASE` | upside down at the target, the pads clear the can by a few mm (CAD: 13 mm at 70°); "
       "don't open further, the arm would reach the base | 70 |", "",
       "The panel only moves each servo inside a window around its current constants (base ±10°, lift ±5°, "
-      "grip −10/+5°). If a real angle is outside it, set that constant roughly in `concept_a.ino`, upload and "
+      "grip −10/+5°). If a real angle is outside it, set that constant roughly in `robot.ino`, upload and "
       "fine-tune again. Without a laptop: `firmware/servo_setup` does the same over the Serial Monitor.", "",
       "## 7. Tests (fill in the report's section 10)", "",
       "| Test | Pass |", "|---|---|",

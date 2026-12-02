@@ -3,7 +3,7 @@
   * spine      -> the current personal/backend/cad/model.py spine (8 mm lift-servo bracket + gusset, 2026-11-30)
   * gripper frame -> frame v5 (outer tab post widened, personal/backend/cad/frame_v5.py)
   * lift crank -> the horn's 17.4 mm hole (as built: 10 mm lift)
-  * motion sequence -> model.sequence(), the firmware order (firmware/concept_a/concept_a.ino, 2026-12-01):
+  * motion sequence -> model.sequence(), the firmware order (firmware/robot/robot.ino, 2026-12-01):
       run : GRIP -> LIFT -> TURN -> FLIP -> LOWER -> RELEASE -> RAISE -> OPEN   (open fully only once lifted clear:
             opening to GRIP_OPEN while flipped at the bottom drives the fingers into the base, CAD check)
       home: H-CLOSE -> H-WRIST -> H-LOWER -> H-TURN -> H-OPEN                  (wrist turns back while up, then down)

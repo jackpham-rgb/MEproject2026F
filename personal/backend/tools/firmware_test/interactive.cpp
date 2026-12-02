@@ -1,4 +1,4 @@
-// The real firmware/concept_a/concept_a.ino running live on a PC (fake Arduino, real-time clock):
+// The real firmware/robot/robot.ino running live on a PC (fake Arduino, real-time clock):
 // commands on stdin, the Uno's serial output on stdout. Used to test web/control_panel.html.
 #include <chrono>
 #include <cstdio>
@@ -35,7 +35,7 @@ struct FakeSerial {
   void println() { puts(""); fflush(stdout); }
 } Serial;
 struct Servo { void attach(int) {} void attach(int, int, int) {} void write(int) {} void writeMicroseconds(int) {} };
-#include "../../../../firmware/concept_a/concept_a.ino"
+#include "../../../../firmware/robot/robot.ino"
 int main() {
   std::thread([] { char c; while (::read(0, &c, 1) == 1) { std::lock_guard<std::mutex> g(mu); Serial.in.push_back(c); } exit(0); }).detach();
   setup();

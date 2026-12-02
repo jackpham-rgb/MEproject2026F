@@ -1,4 +1,4 @@
-// ME 2331 Project 2 - Concept A: CALIBRATE all 4 servos by hand, slowly, then print the numbers for concept_a.ino.
+// ME 2331 Project 2 - Concept A: CALIBRATE all 4 servos by hand, slowly, then print the numbers for robot.ino.
 //
 // Wiring: D9 turntable (MG996R), D10 lift (MG90S), D6 wrist (MG90S), D5 gripper (SG90). Servo power from the
 // LIZVOR at 5.8 V (no buck), its minus joined to Arduino GND. Arduino on USB.
@@ -15,7 +15,7 @@
 //     wu = WRIST_UP      wf = WRIST_FLIP     go = GRIP_OPEN    gc = GRIP_CLOSED   gr = GRIP_RELEASE
 //   r       run the whole sequence ONE MOVE AT A TIME with the saved numbers: press Enter for each move, q to stop
 //   ?       print the current angles      v ts 133  set a saved number without moving (used by web/control.html)
-//   p       print the saved numbers as the lines to paste at the top of firmware/concept_a/concept_a.ino
+//   p       print the saved numbers as the lines to paste at the top of firmware/robot/robot.ino
 //
 // The first move of a limp servo jumps it to its last known angle (180/139/7/20 at power-up): hold the arm clear.
 //
@@ -30,7 +30,7 @@ const char *const NAMES[4] = {"turntable", "lift", "wrist", "gripper"};
 const int LO[4] = {0, 0, 0, 0}, HI[4] = {180, 180, 180, 180};     // full range on every servo (2026-11-30): watch the lift, Esc if it pushes
 const unsigned long IDLE_MS = 8000;
 
-// the 9 numbers concept_a.ino needs, starting from its current values
+// the 9 numbers robot.ino needs, starting from its current values
 int TURN_START = 180, TURN_TARGET = 87, LIFT_DOWN = 139, LIFT_UP = 52, WRIST_UP = 7, WRIST_FLIP = 180;   // MEASURED 2026-11-30
 int GRIP_OPEN = 20, GRIP_CLOSED = 100, GRIP_RELEASE = 60;
 
@@ -67,7 +67,7 @@ void show() {
 }
 
 void printConst() {
-  Serial.println(F("---- paste these over the same lines at the top of concept_a.ino ----"));
+  Serial.println(F("---- paste these over the same lines at the top of robot.ino ----"));
   Serial.print(F("const int TURN_START  = ")); Serial.print(TURN_START); Serial.println(F(";"));
   Serial.print(F("const int TURN_TARGET = ")); Serial.print(TURN_TARGET); Serial.println(F(";"));
   Serial.print(F("const int LIFT_DOWN   = ")); Serial.print(LIFT_DOWN); Serial.println(F(";"));

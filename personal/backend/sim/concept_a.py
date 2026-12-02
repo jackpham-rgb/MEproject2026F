@@ -1,6 +1,6 @@
 """Concept A (claw + wrist flip + turntable + lift) design calculations.
 
-Reads the servo angles and move times straight from firmware/concept_a/concept_a.ino,
+Reads the servo angles and move times straight from firmware/robot/robot.ino,
 so the numbers here always match the code. Writes sim/concept_a.txt and plots.
 
     python3 personal/backend/sim/concept_a.py
@@ -49,7 +49,7 @@ SERVOS = {  # stall torque kg*cm at 5 V (datasheet, typical)
 
 
 def read_firmware():
-    src = open(os.path.join(ROOT, "firmware", "concept_a", "concept_a.ino")).read()
+    src = open(os.path.join(ROOT, "firmware", "concept_a", "robot.ino")).read()
     ints = {k: int(v) for k, v in re.findall(r"const int (\w+)\s*=\s*(-?\d+);", src)}
     times = {k: int(v) for k, v in re.findall(r"(T_\w+) = (\d+)", src)}
     return ints, times
@@ -69,7 +69,7 @@ def ease_peaks(angle_rad, T):
 def main():
     ints, times = read_firmware()
     L = []
-    L.append("CONCEPT A - design calculations (angles/times read from firmware/concept_a/concept_a.ino)")
+    L.append("CONCEPT A - design calculations (angles/times read from firmware/robot/robot.ino)")
     L.append("")
 
     # 1. Why the lift: clearance during the wrist flip

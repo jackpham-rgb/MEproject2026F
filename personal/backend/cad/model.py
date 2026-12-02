@@ -143,7 +143,7 @@ if _os.environ.get("CA_NOMINAL_HOLES"):
                rod_press=6.0, lm_press=12.15, run_bore=3.9, peg=2.8, bear_shaft=34.95, bear_housing=47.1)
 
 # Firmware angles: the DESIGN nominal mapping used by the CAD motion checks. The robot's real (raw, measured) servo
-# angles live in firmware/concept_a/concept_a.ino and firmware/CALIBRATION.md; they differ because each horn sits on its own tooth.
+# angles live in firmware/robot/robot.ino and firmware/CALIBRATION.md; they differ because each horn sits on its own tooth.
 FW = dict(TURN_START=135, TURN_TARGET=45, LIFT_DOWN=30, LIFT_UP=98, WRIST_UP=0, WRIST_FLIP=180,
           GRIP_OPEN=20, GRIP_CLOSED=95, GRIP_RELEASE=70)   # release opens only 25 deg (gripper is upside down there)
 
@@ -674,7 +674,7 @@ def sequence(step_samples=10):
     """The firmware run, then the return home (after the operator removes the can), as
     (label, commands, can_attached) samples. Steps named H-* run with the can removed."""
     S = dict(turn=FW["TURN_START"], lift=FW["LIFT_DOWN"], wrist=FW["WRIST_UP"], grip=FW["GRIP_OPEN"])
-    # same order as firmware/concept_a/concept_a.ino (2026-12-01): turn before the flip; raise before opening fully
+    # same order as firmware/robot/robot.ino (2026-12-01): turn before the flip; raise before opening fully
     steps = [("GRIP", "grip", FW["GRIP_CLOSED"], True), ("LIFT", "lift", FW["LIFT_UP"], True),
              ("TURN", "turn", FW["TURN_TARGET"], True), ("FLIP", "wrist", FW["WRIST_FLIP"], True),
              ("LOWER", "lift", FW["LIFT_DOWN"], True), ("RELEASE", "grip", FW["GRIP_RELEASE"], False),

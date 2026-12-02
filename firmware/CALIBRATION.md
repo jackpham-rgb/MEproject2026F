@@ -2,7 +2,7 @@
 
 Raw servo angles measured on the assembled robot with `firmware/calibrate/calibrate.ino` + `web/control.html`.
 These are the numbers the servos actually need, not nominal design angles: each horn sits on its own spline tooth.
-They are the defaults in `concept_a.ino`, `calibrate.ino`, `control.html` and `horn_setup.html`.
+They are the defaults in `robot.ino`, `calibrate.ino`, `control.html` and `horn_setup.html`.
 
 | Constant | Raw value | Notes |
 |---|---|---|

@@ -1,61 +1,40 @@
 # Can Flipping Robot Arm
 
-An Arduino Uno robot picks up an empty can standing 5 in away, **turns it upside down and sets it down
-free-standing 90° around the robot**, from one button press:
-grip → lift 0.4 in → turntable turns 90° → wrist flips 180° → lower → release → raise → open (9.2 s).
-Press again (can removed) to go home. LED: off at home, flashing during the action, off at DONE, steady on going home.
+An Arduino Uno robot that picks up an empty soda can, **turns it upside down, and stands it back on the table 90°
+around, 5 in out**, from one button press. Four hobby servos, a 3D-printed body, about $60 of parts.
 
-Live site: **https://jackpham-rgb.github.io/MEproject2026F/**
+grip → lift → turn 90° → flip 180° → lower → release → raise → open (9.2 s) · press again to go home.
 
-## Use it
+**Live site:** https://jackpham-rgb.github.io/MEproject2026F/
 
-| I want to… | Open |
+## Start here
+
+| | |
 |---|---|
-| **See it** | [3D robot](https://jackpham-rgb.github.io/MEproject2026F/web/robot.html): every cable, the sequence animated · [Design story](https://jackpham-rgb.github.io/MEproject2026F/web/design.html) |
-| **Build / wire it** | [Assembly manual (PDF)](Assembly_Manual.pdf) · [Wiring](docs/04_wiring.md) · [Breadboard layout](https://jackpham-rgb.github.io/MEproject2026F/web/breadboard.html) · [Service card + cable labels](https://jackpham-rgb.github.io/MEproject2026F/web/labels.html) |
-| **Test the electronics** | [Bench test](docs/13_electronics_bench_test.md) (`personal/firmware/bench_test/`) |
-| **Calibrate** | Upload `firmware/calibrate/calibrate.ino`, then [Quick calibration](https://jackpham-rgb.github.io/MEproject2026F/web/control.html) · [Lift calibration](https://jackpham-rgb.github.io/MEproject2026F/web/lift_cal.html) · [Horn setup](https://jackpham-rgb.github.io/MEproject2026F/web/horn_setup.html) · [Calibration record](firmware/CALIBRATION.md) |
-| **Run it** | Upload `firmware/concept_a/concept_a.ino` (Arduino IDE, board Uno), press START · [Laptop control panel](https://jackpham-rgb.github.io/MEproject2026F/web/control_panel.html) |
-| **Test day** | [Requirement check](https://jackpham-rgb.github.io/MEproject2026F/web/final_check.html): recalibration, every requirement measured, trial runs |
-| **Print parts / spares** | [cad/print/README.md](cad/print/README.md) |
+| 📖 **The story** | [journal/blog.md](journal/blog.md): design, failed prints, broken parts, servos that "didn't work", power, lessons |
+| 🛠 **Build one** | [journal/guide.md](journal/guide.md): step-by-step guide |
+| 🤖 **See it in 3D** | [3D robot, every cable drawn](https://jackpham-rgb.github.io/MEproject2026F/web/robot.html) · [Design story](https://jackpham-rgb.github.io/MEproject2026F/web/design.html) |
 
-## Deliverables
+## Build files
 
-### Part A · Design review
-
-| Asked for | Where |
+| | |
 |---|---|
-| 3+ concepts | [Concepts](docs/01_concepts_and_decision_matrix.md) |
-| Decision matrix | [Matrix (xlsx)](docs/decision_matrix_and_bom.xlsx) |
-| Preliminary CAD | [CAD model (STEP)](cad/step/concept_a_assembly.step) |
-| Load-bearing function resolved | [Engineering checks](cad/check/mech_report.txt) · [Collision check](cad/check/check_report.txt) |
-
-### Part B · Demo
-
-| Asked for | Where |
-|---|---|
-| Live functional test | [Assembly manual](Assembly_Manual.pdf) · [Requirement check](https://jackpham-rgb.github.io/MEproject2026F/web/final_check.html) |
-
-### Part C · Design package
-
-| Asked for | Where |
-|---|---|
-| Detailed CAD | [Assembly STEP](cad/step/concept_a_assembly.step) · [Part STEPs](cad/step/parts) · [3D robot](https://jackpham-rgb.github.io/MEproject2026F/web/robot.html) |
-| 2D drawings | [Drawings.pdf](Drawings.pdf) |
-| BOM | [BOM.md](BOM.md) · [BOM.csv](BOM.csv) |
-| Report + RTM | [Engineering_Report.docx](Engineering_Report.docx) · [RTM](docs/06_rvtm.md) |
-| Wiring diagram | [Diagram](docs/wiring/wiring_diagram.png) · [Schematic](docs/wiring/schematic.png) · [Wiring](docs/04_wiring.md) |
-| Code | [concept_a.ino](firmware/concept_a/concept_a.ino) |
-| Test results | Report section 10 (after the demo) |
+| Parts list | [BOM.md](BOM.md) · [BOM.csv](BOM.csv) |
+| Print | [cad/print/](cad/print) (STL + ready-made plates and spares) |
+| Assemble + wire | [Assembly_Manual.pdf](Assembly_Manual.pdf) · [Wiring](docs/04_wiring.md) · [Breadboard layout](https://jackpham-rgb.github.io/MEproject2026F/web/breadboard.html) · [Service card + cable labels](https://jackpham-rgb.github.io/MEproject2026F/web/labels.html) |
+| Test the electronics | [Bench test](docs/13_electronics_bench_test.md) |
+| Fit the horns | [Horn setup](https://jackpham-rgb.github.io/MEproject2026F/web/horn_setup.html) · [Lift calibration](https://jackpham-rgb.github.io/MEproject2026F/web/lift_cal.html) |
+| Calibrate + run | [Quick calibration](https://jackpham-rgb.github.io/MEproject2026F/web/control.html) → paste into `firmware/robot/robot.ino` → upload → START · [Calibration record](firmware/CALIBRATION.md) · [Laptop control panel](https://jackpham-rgb.github.io/MEproject2026F/web/control_panel.html) |
+| Check it | [Requirement check + trial runs](https://jackpham-rgb.github.io/MEproject2026F/web/final_check.html) |
+| CAD | [cad/step/](cad/step) (STEP, opens in SolidWorks / Fusion) · [Drawings.pdf](Drawings.pdf) |
 
 ## Folders
 
 | | |
 |---|---|
-| `Engineering_Report.docx` · `Drawings.pdf` · `BOM.md` · `Assembly_Manual.pdf` | The hand-in documents |
-| `firmware/` | `concept_a/` (what the robot runs), `calibrate/`, calibration record |
-| `web/` | The pages above (3D robot, calibration, requirement check, service card…) |
-| `cad/` | `step/` (CAD model), `print/` (print plates, spares), `check/` (engineering checks) |
-| `docs/` | Concepts + decision matrix, wiring, RTM, bench test, per-part drawings, images |
-| `personal/` | Generators (`backend/`, `EE/`), bench-test sketch, journal + media for a later Instructable |
-| `archive/` | Old or replaced material |
+| `journal/` | Blog, build guide, photo shot list, images |
+| `firmware/` | `robot/` (what the robot runs), `calibrate/` (setup), calibration record |
+| `web/` | The interactive pages above |
+| `cad/` | `step/` (CAD model), `print/` (STL + plates), `check/` (engineering + collision checks), `wiring/` |
+| `docs/` | Wiring, bench test, drawings, manual images |
+| `personal/` | Everything else: school hand-in (report, RTM, decision matrices), design notes, generators, old prints, archive |

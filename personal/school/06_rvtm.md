@@ -9,8 +9,8 @@ Status as of the detail design (before hardware). Update the Status column as te
 |---|---|---|---|---|---|
 | R1 | Complete the test objective (TO1–TO3) | Turntable + lift + wrist flip + gripper, one move at a time | D, T | Part B demo; requirement check (`web/final_check.html`); firmware tests (`personal/backend/tools/firmware_test/`) | Built, calibrated ✔; demo pending |
 | R2 | Arduino Uno or similar | Arduino Uno R3 | I | BOM; 9.7 KB (29.7 %) flash | ✔ (built) |
-| R3 | Operated by the microcontroller | The Uno runs the whole sequence from `concept_a.ino`. No laptop needed | I, D | Firmware | Design ✔ |
-| R4 | Sized for a classroom tabletop | 167 × 331 mm footprint incl. the electronics tray and the can (6.6 × 13 in), 168 mm (6.6 in) tall, 571 g | I | Drawing CA-000; `cad/step/concept_a_assembly.step` | Detail CAD ✔ |
+| R3 | Operated by the microcontroller | The Uno runs the whole sequence from `robot.ino`. No laptop needed | I, D | Firmware | Design ✔ |
+| R4 | Sized for a classroom tabletop | 167 × 331 mm footprint incl. the electronics tray and the can (6.6 × 13 in), 168 mm (6.6 in) tall, 571 g | I | Drawing CA-000; `cad/step/robot_assembly.step` | Detail CAD ✔ |
 | R5 | No direct human intervention | One START press; the rest is automatic | D | Firmware; `personal/backend/tools/emulate_concept_a.sh` | Emulated ✔ |
 
 ## Test objective

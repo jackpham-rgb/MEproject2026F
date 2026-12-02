@@ -2,7 +2,7 @@
 
     python3 personal/backend/ee/ee_calcs.py          (needs numpy + matplotlib; ngspice optional, runs the circuit)
 
-1. Re-runs the firmware loop (firmware/concept_a/concept_a.ino) tick by tick: same constants,
+1. Re-runs the firmware loop (firmware/robot/robot.ino) tick by tick: same constants,
    same step tables, same min-jerk ease and integer rounding, 10 ms loop, button at t = 1.0 s.
 2. Turns every 20 ms Servo-library frame into the exact pin pulses. On a Uno the library drives
    all servos from Timer1, one after another in attach order (D9, D10, D6, D5), then waits for
@@ -36,7 +36,7 @@ os.makedirs(OUT, exist_ok=True)
 os.makedirs(os.path.join(LT, "pwl"), exist_ok=True)
 
 # ---------------------------------------------------------------- firmware
-src = open(os.path.join(ROOT, "firmware/concept_a/concept_a.ino")).read()
+src = open(os.path.join(ROOT, "firmware/robot/robot.ino")).read()
 C = {}
 for line in src.splitlines():
     if line.strip().startswith("const"):

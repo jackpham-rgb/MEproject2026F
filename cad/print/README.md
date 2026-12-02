@@ -13,21 +13,19 @@ Open the 3MF in PrusaSlicer (Ctrl+O, "Yes" to load the settings), slice, print. 
 open at the front, so the lead never has to bend), 2 tab screws. **If the frame's outer post ever breaks on the day:** one
 screw in the inner tab still holds the gripper servo.
 
-Old reprint plates (a–u) are in `archive/retired_2026-11-30/reprints_old/`.
+## Single parts (`stl/`), the robot as built
 
+| Part | File |
+|---|---|
+| Base | `CA-101_base.stl` |
+| Electronics tray | `CA-102_electronics_tray.stl` |
+| Turret plate (with horn boss) | `CA-205_turret_plate_boss.stl` |
+| Spine | `CA-202_spine.stl` |
+| Top cap | `CA-204_top_cap_through.stl` |
+| Carriage + arm | `CA-301_carriage_arm.stl` (print on its side) |
+| Lift link | `CA-304_lift_link_r14.stl` |
+| Gripper frame v5 | `CA-426_gripper_frame_strong.stl` |
+| Right / left finger | `CA-412_finger_R_v2.stl`, `CA-424_finger_L_v4.stl` |
 
-| Folder | What | How |
-|---|---|---|
-| `tolerance_test/` | **Print first.** One-piece gauge for the bearing and claw fits (~1 h 20) | Open `tolerance_gauge.3mf` (Ctrl+O, "Yes"), slice, print; read `tolerance_test/README.md` |
-| `plates/` | **Plates A–E**: every robot part, grouped by print quality, settings inside. `plate_R` = reprint of the turret plate, top cap and lift link | Open `plate_X.3mf`, delete parts you already have, slice |
-| `stl/` | Single parts (already turned to their best side); `stl/finger_variants/` = looser / tighter gear pairs | Import into any slicer |
-| `settings/` | `plates/plate_A..E.ini` (settings only, Ctrl+L), PETG base profile, `printer_settings.txt` | |
-| `calibration/` | Printer tune-up kit, PLA + PETG: profiles, SD-card G-code (PID, e-steps), test prints | Follow `archive/retired_2026-11-30/docs/18_cr6se_tuneup.md` |
-
-Which settings each plate uses and why: `archive/retired_2026-11-30/docs/16_print_economy.md` (and the manual's plate pages).
-Printer problems: `archive/retired_2026-11-30/docs/15_cr6se_print_troubleshooting.md`.
-
-![Print orientations](print_orientations.png)
-
-Regenerate after changing `personal/backend/cad/model.py`: `python3.13 personal/backend/cad/export.py && python3.13 personal/backend/cad/print_prep.py`,
-then `personal/backend/tools/make_plate_inis.py` and `personal/backend/tools/make_plate_files.py`.
+PETG, 0.4 mm nozzle, 4 walls on screw posts. Hole fits depend on the printer: print a small fit test first.
+Earlier plates, settings, the tolerance gauge and superseded STLs are in `personal/old_print/`.

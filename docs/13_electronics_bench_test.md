@@ -40,7 +40,7 @@ Each test: smooth, no buzzing, the Uno doesn't reset (no 3× blink in the middle
 
 ## 2b. Laptop control panel (the whole program, from the laptop)
 
-1. Upload `firmware/concept_a/concept_a.ino` with the Arduino IDE, then **close the IDE's Serial Monitor**
+1. Upload `firmware/robot/robot.ino` with the Arduino IDE, then **close the IDE's Serial Monitor**
    (only one program can use the USB port).
 2. Open `web/control_panel.html` in **Chrome or Edge** (or the project site link). Click
    **Connect to Arduino** and pick the Uno's port. The Uno restarts; after ~2 s the angles appear.
@@ -70,7 +70,7 @@ Tested without hardware: the firmware's commands on a simulated Uno (`personal/b
 | Servo buzzes / jitters | Signal without ground, loose jumper | Re-seat; shorter jumpers; ground first |
 | Servo doesn't move at all | Signal on the wrong pin, dead servo | Swap the plug to a known-good test; try the spare |
 | One servo works sometimes, then stops responding | Cable / dupont joint (most often), power at its plug, or the servo | **Swap test** (unmounted, horn off): plug that servo into a good servo's cable, and a good servo into its cable. Problem follows the servo → servo; stays with the cable / pin → wiring; both fine → it was a loose joint. Same code drives all four, so code alone is unlikely |
-| Wrist stops short of 180° | That MG90S's range | `concept_a.ino`: try `WRIST_MIN_US` / `WRIST_MAX_US` 450 / 2550; else swap MG90S (buy a spare) |
+| Wrist stops short of 180° | That MG90S's range | `robot.ino`: try `WRIST_MIN_US` / `WRIST_MAX_US` 450 / 2550; else swap MG90S (buy a spare) |
 | Rail below 5.5 V in test 5 | Weak adapter / long thin wires / no capacitor | Shorter rail wires; check the adapter is at 5.8 V under load; fit the 1000 µF |
 | Servos buzz / get hot at rest, or jitter | Adapter knob moved, rail sagging | Unplug, re-check the adapter = 5.8 V with nothing connected; tape the knob |
 
@@ -86,7 +86,6 @@ the report's test section.
 
 ## Electronics first, or mechanics first?
 
-**Electronics first**, in parallel with the prints. When the parts are done you assemble with
-`servo_setup` (every horn fitted at its HOME angle), then load `concept_a` and calibrate. The full
-order: bench test (this page) → print (plates 0–3) → assembly manual (`12_assembly_manual.pdf`) →
-calibration (build guide section 6) → test runs.
+**Electronics first**, in parallel with the prints. When the parts are done: assemble (`Assembly_Manual.pdf`),
+fit the horns with `web/horn_setup.html` and `web/lift_cal.html` (`firmware/calibrate`), find the 9 numbers in
+`web/control.html`, paste them into `firmware/robot/robot.ino`, upload, press START.

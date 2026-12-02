@@ -117,7 +117,7 @@ const head = `<tr><th>Tag</th><th>Servo</th><th>Signal <span class="o">orange</s
 const rows = S.map(x => `<tr><td><span class="tag t${x.k}">${x.k}</span></td><td>${x.n} (${x.s})</td><td>a${x.row} → b${x.row} → Uno <b>${x.pin}</b></td><td>${x.plus}</td><td>${x.minus}</td><td>${x.lead}</td><td>${x.route}</td></tr>`).join("");
 document.getElementById("tbl").innerHTML = head + rows;
 document.getElementById("tbl2").innerHTML = head + rows;
-document.getElementById("calib").innerHTML = `<div style="grid-column:1/-1"><b>Calibrated raw values (in concept_a.ino; write new ones here in pencil if re-calibrated)</b><br>` +
+document.getElementById("calib").innerHTML = `<div style="grid-column:1/-1"><b>Calibrated raw values (in robot.ino; write new ones here in pencil if re-calibrated)</b><br>` +
   CAL.map(([k,v]) => `${k} <b>${v}</b>`).join(" · ") + `</div>`;
 const col = k => getComputedStyle(document.documentElement).getPropertyValue("--" + k).trim();
 document.getElementById("flags").innerHTML = S.map(x =>

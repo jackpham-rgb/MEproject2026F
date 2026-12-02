@@ -1,5 +1,5 @@
 // End-to-end test: web/control_panel.html in Chromium, talking through a fake Web Serial port to
-// the real firmware (firmware/concept_a/concept_a.ino) running live on the PC (interactive.cpp).
+// the real firmware (firmware/robot/robot.ino) running live on the PC (interactive.cpp).
 //   g++ -std=c++17 -pthread -Ifake -o /tmp/concept_a_live interactive.cpp && node panel_test.js
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");

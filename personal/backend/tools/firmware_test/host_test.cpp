@@ -1,4 +1,4 @@
-// Runs firmware/concept_a/concept_a.ino on a PC with a fake Arduino (clock, Serial, Servo, button)
+// Runs firmware/robot/robot.ino on a PC with a fake Arduino (clock, Serial, Servo, button)
 // and checks the laptop commands.   bash personal/backend/tools/firmware_test/run.sh
 #include <cstdio>
 #include <cstdlib>
@@ -42,7 +42,7 @@ struct Servo {
   int us = 0;
   void writeMicroseconds(int u) { us = u; }
 };
-#include "../../../../firmware/concept_a/concept_a.ino"
+#include "../../../../firmware/robot/robot.ino"
 
 static int fails = 0;
 static std::string lastStatus() {

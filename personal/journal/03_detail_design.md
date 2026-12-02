@@ -108,7 +108,7 @@ one print) · `lift_link` · `gripper_frame` (flange + 2 plates + posts) · `fin
 
 ## Simulating it in Fusion 360 and SolidWorks
 
-- **STEP:** `cad/step/concept_a_assembly.step` opens in both. It has one
+- **STEP:** `cad/step/robot_assembly.step` opens in both. It has one
   component per moving group: `grp_fixed`, `grp_turret`, `grp_crank`, `grp_lift`, `grp_wrist`,
   `grp_finger_L`, `grp_finger_R`, `grp_can`.
 - **Fusion 360:** run the script `personal/backend/cad/fusion_animate/`. It imports the STEP,

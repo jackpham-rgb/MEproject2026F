@@ -221,7 +221,7 @@ def page4():
     s += line(shx, shy, ex, ey, GREY, 0.6, "2,1.5") + t(ex - 2, ey - 2, "open (~75°)", 2.6, "end", GREY)
     s += t(10, 248, "The can sits between the pads, its centre on the wrist axis (red line). Closed: pads squeeze the can ~1 mm\n"
                     "each side. The SG90 angles will differ from the printed claw: set GRIP OPEN / CLOSED / RELEASE in the\n"
-                    "control panel's calibration table, then Copy code into concept_a.ino.", 2.8)
+                    "control panel's calibration table, then Copy code into robot.ino.", 2.8)
     return s
 
 

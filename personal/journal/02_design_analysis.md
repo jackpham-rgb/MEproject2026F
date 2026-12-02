@@ -1,7 +1,7 @@
 # Design Analysis: Concept A (Claw + Wrist Flip + Turntable)
 
 Numbers come from `personal/backend/sim/concept_a.py`, which reads the servo angles and move times straight out of
-`firmware/concept_a/concept_a.ino`. Output: `personal/journal/sim/concept_a.txt`, `concept_a_clearance.png`,
+`firmware/robot/robot.ino`. Output: `personal/journal/sim/concept_a.txt`, `concept_a_clearance.png`,
 `concept_a_sequence.png`. Values marked **EST** get replaced with CAD mass properties and
 bench measurements.
 
@@ -94,9 +94,9 @@ both ends.
   budget, rail voltage, LED / button values, LTspice circuit) are in **`personal/EE/README.md`**. In short:
   a 12 V wall adapter feeds the Uno's VIN and an XL4015 buck at 5.8 V for the servos; peak normal
   draw ≈ 0.65 A; the Uno holds 5.00 V even with a servo stalled (ngspice).
-  The power-source comparison is in `docs/04_wiring.md` and `docs/decision_matrix_and_bom.xlsx`.
+  The power-source comparison is in `docs/04_wiring.md` and `personal/school/decision_matrix_and_bom.xlsx`.
 
-## 8. Firmware (`firmware/concept_a/concept_a.ino`)
+## 8. Firmware (`firmware/robot/robot.ino`)
 
 - **Built for simple tools:** it's a single file that uses only the built-in Servo library, so it
   pastes into the Arduino IDE, Tinkercad or Wokwi unchanged.

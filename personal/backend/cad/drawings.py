@@ -368,7 +368,7 @@ def assembly_sheet(parts, sheet_no, n_sheets):
     s = 0.2
     fig, ax, (tbx, tby) = new_sheet([("PART NO.", "CA-000"), ("TITLE", "Can flipping robot arm (HOME pose)"),
                                      ("MASS", "≈ 571 g robot + 15 g can (CAD)"), ("SCALE", "1:5 (front, top)"),
-                                     ("UNITS", "mm"), ("SOURCE", "cad/step/concept_a_assembly.step")], sheet_no, n_sheets)
+                                     ("UNITS", "mm"), ("SOURCE", "cad/step/robot_assembly.step")], sheet_no, n_sheets)
     ax.text(12, SHEET_H - 14, "CA-000  Can flipping robot arm, as built, HOME pose (arm at START)", fontsize=11, weight="bold")
     fx, fy = 22.0, 76.0
     xf0, yf0, xf1, yf1 = ext["front"]

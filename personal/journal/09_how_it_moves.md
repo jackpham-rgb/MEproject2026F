@@ -50,11 +50,11 @@ again, because the open arms straddle the can.
 
 ## See it in Fusion 360
 
-Same 4 files as before: `cad/step/concept_a_assembly.step` + `cad/step/fusion_sequence.json` in one
+Same 4 files as before: `cad/step/robot_assembly.step` + `cad/step/fusion_sequence.json` in one
 folder, and `personal/backend/cad/fusion_animate/fusion_animate.py` + `.manifest` in a folder named
 `fusion_animate`. (Download `fusion_animate.py` again: the guided tour is new.)
 
-1. **Shift + S** → select **fusion_animate** → **Run** → choose `concept_a_assembly.step`.
+1. **Shift + S** → select **fusion_animate** → **Run** → choose `robot_assembly.step`.
 2. **"Guided tour?" → Yes.**
 3. An overview box lists the 4 motors. Press **OK**.
 4. Before each move a box says **which motor moves, from which angle to which, and why** (the text

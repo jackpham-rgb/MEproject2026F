@@ -4,7 +4,7 @@ Only CAD files live here. The code that makes them is in `personal/backend/cad/`
 
 | Folder | What | Open with |
 |---|---|---|
-| `step/concept_a_assembly.step` | **The whole robot**, one component per moving group (`grp_fixed`, `grp_turret`, `grp_crank`, `grp_lift`, `grp_wrist`, `grp_finger_L`, `grp_finger_R`, `grp_can`) | SolidWorks, Fusion 360, Onshape, FreeCAD |
+| `step/robot_assembly.step` | **The whole robot**, one component per moving group (`grp_fixed`, `grp_turret`, `grp_crank`, `grp_lift`, `grp_wrist`, `grp_finger_L`, `grp_finger_R`, `grp_can`) | SolidWorks, Fusion 360, Onshape, FreeCAD |
 | `step/parts/*.step` | Every part on its own (printed and purchased), in assembly position | same |
 | `step/fusion_sequence.json` | Joint values of the firmware sequence, read by the Fusion 360 animation script | — |
 | `print/stl/*.stl` | **Print-ready parts**, each turned to its best side and placed on the bed | any slicer (Cura, PrusaSlicer, Bambu Studio) |
@@ -21,7 +21,7 @@ Coke can (66.2 × 122.2 mm) at START. 2D drawings: `docs/drawings/`.
 ## Opening it in SolidWorks
 
 1. **File → Open**, set the file type to **STEP AP203/214/242 (\*.step; \*.stp)**, pick
-   `cad/step/concept_a_assembly.step`.
+   `cad/step/robot_assembly.step`.
 2. When asked, let SolidWorks import it **as an assembly** (each `grp_*` becomes a sub-assembly).
 3. **File → Save As** `.SLDASM`. SolidWorks saves every part as its own `.SLDPRT` next to it. Those
    are normal SolidWorks files you can edit.

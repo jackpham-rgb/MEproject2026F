@@ -66,7 +66,7 @@ def out(s=""):
 
 
 # ------------------------------------------------------------------ firmware timing
-src = open(os.path.join(ROOT, "firmware", "concept_a", "concept_a.ino")).read()
+src = open(os.path.join(ROOT, "firmware", "concept_a", "robot.ino")).read()
 tl = src.split("const unsigned long T_GRIP")[1].split(";")[0]
 T = {"T_GRIP": float(re.search(r"= (\d+)", tl).group(1)) / 1000}
 for k, v in re.findall(r"(T_\w+) = (\d+)", tl):

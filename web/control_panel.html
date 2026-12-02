@@ -54,7 +54,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-b
 <div class="wrap">
 <header>
   <h1>Robot control panel</h1>
-  <p class="sub">Move each servo, send it home, or run the whole sequence from the laptop. The physical START button keeps working too. Chrome or Edge, USB cable to the Uno, firmware <code>concept_a.ino</code>.</p>
+  <p class="sub">Move each servo, send it home, or run the whole sequence from the laptop. The physical START button keeps working too. Chrome or Edge, USB cable to the Uno, firmware <code>robot.ino</code>.</p>
 </header>
 
 <div class="card bar">
@@ -77,15 +77,15 @@ kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-b
 <div class="grid" id="servos"></div>
 
 <div class="card" id="calib">
-  <div class="bar" style="justify-content:space-between"><b>Calibration</b><span class="note">After assembly: find each angle on the real robot, then paste the code into <code>concept_a.ino</code> and upload.</span></div>
+  <div class="bar" style="justify-content:space-between"><b>Calibration</b><span class="note">After assembly: find each angle on the real robot, then paste the code into <code>robot.ino</code> and upload.</span></div>
   <ol class="note" style="margin:8px 0 10px 18px;padding:0">
     <li>Real empty can on the START mark (5 in from the turntable axis), against the bumper. Servo power (LIZVOR, 5.8 V) on.</li>
     <li>For each row: move that servo with its card above (±1° for the last bit) until it looks right, then <b>Use current angle</b>.</li>
     <li><b>Test</b> sends the saved value again so you can check it. Saved values stay in this browser.</li>
-    <li>Copy the code block, replace the angle lines at the top of <code>concept_a.ino</code>, upload, reconnect: the "firmware" column should now match.</li>
+    <li>Copy the code block, replace the angle lines at the top of <code>robot.ino</code>, upload, reconnect: the "firmware" column should now match.</li>
   </ol>
   <div style="overflow-x:auto"><table id="caltab" style="width:100%;border-collapse:collapse;font-size:13.5px"></table></div>
-  <div class="bar" style="margin-top:10px;justify-content:space-between"><b>Code for concept_a.ino</b><span><button id="calreset">Reset to firmware values</button> <button id="calcopy" class="primary">Copy code</button></span></div>
+  <div class="bar" style="margin-top:10px;justify-content:space-between"><b>Code for robot.ino</b><span><button id="calreset">Reset to firmware values</button> <button id="calcopy" class="primary">Copy code</button></span></div>
   <pre id="calcode" style="font:12.5px/1.45 ui-monospace,Menlo,monospace;background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0 0;white-space:pre;overflow-x:auto"></pre>
 </div>
 
@@ -101,7 +101,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-b
 <script>
 (function(){
 const $ = id => document.getElementById(id);
-// Calibration constants and laptop-move limits: defaults = concept_a.ino; replaced by what the firmware
+// Calibration constants and laptop-move limits: defaults = robot.ino; replaced by what the firmware
 // reports ("= NAME value ..." line, sent at power-up and on "c").
 const CFG = {TURN_START:180, TURN_TARGET:87, LIFT_DOWN:139, LIFT_UP:52, WRIST_UP:7, WRIST_FLIP:180,   // offline defaults; replaced by the Arduino's "c" line on connect
              GRIP_OPEN:20, GRIP_CLOSED:100, GRIP_RELEASE:60, LIM_t:[77,180], LIM_l:[47,144], LIM_w:[0,180], LIM_g:[10,105]};

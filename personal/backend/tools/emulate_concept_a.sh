@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build firmware/concept_a/concept_a.ino for the Uno with avr-gcc and run it headless in simavr.
+# Build firmware/robot/robot.ino for the Uno with avr-gcc and run it headless in simavr.
 # The test build presses START after 1 s (AUTO_START) and prints the 4 servo angles every tick.
 #
 #   sudo apt install gcc-avr avr-libc simavr      # once (Linux / WSL)
@@ -20,7 +20,7 @@ for f in "$CORE"/*.S; do avr-gcc $FL -x assembler-with-cpp -c "$f" -o "$B/core_$
 for f in "$CORE"/*.c; do avr-gcc $FL -c "$f" -o "$B/core_$(basename "$f").o"; done
 for f in "$CORE"/*.cpp "$SERVO"/avr/Servo.cpp; do avr-g++ $FL $XF -w -c "$f" -o "$B/core_$(basename "$f").o"; done
 avr-gcc-ar rcs "$B/core.a" "$B"/core_*.o
-sketch() { { echo '#include <Arduino.h>'; echo '#line 1 "concept_a.ino"'; cat "$ROOT/firmware/concept_a/concept_a.ino"; } > "$B/$1.cpp"; }
+sketch() { { echo '#include <Arduino.h>'; echo '#line 1 "robot.ino"'; cat "$ROOT/firmware/robot/robot.ino"; } > "$B/$1.cpp"; }
 sketch hw
 avr-g++ $FL $XF -Wall -Wextra -c "$B/hw.cpp" -o "$B/hw.o"
 avr-gcc -mmcu=atmega328p -Os -flto -fuse-linker-plugin -Wl,--gc-sections -o "$B/hw.elf" "$B/hw.o" "$B/core.a" -lm

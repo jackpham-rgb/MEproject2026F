@@ -4,7 +4,7 @@
     node personal/backend/tools/render_wiring_360.js   # 360 GIF / MP4 / stills from the mesh
 
 Writes
-  cad/wiring/wiring_harness.step   the wires as solids (open with concept_a_assembly.step)
+  cad/wiring/wiring_harness.step   the wires as solids (open with robot_assembly.step)
   cad/wiring/wiring_report.txt     clearances in every motion pose, service-loop slack, lead lengths
   personal/backend/cad/build/wiring_mesh.json   parts + wires for the 360 page (web/wiring_360.html)
 

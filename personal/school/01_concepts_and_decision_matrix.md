@@ -102,7 +102,7 @@ criterion matters to the team, and the weights sum to 1.00.
 ### Binary matrix (yes = 1, no = 0)
 
 Every score is a plain yes/no with the number behind it. Totals and ranks are formulas in
-`docs/decision_matrix_and_bom.xlsx` (sheet *Concepts*); also `docs/decision_matrix_concepts.csv`.
+`personal/school/decision_matrix_and_bom.xlsx` (sheet *Concepts*); also `personal/school/decision_matrix_concepts.csv`.
 
 | # | Criterion | A | B | C | D |
 |---|---|:-:|:-:|:-:|:-:|

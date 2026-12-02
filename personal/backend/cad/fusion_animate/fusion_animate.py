@@ -4,7 +4,7 @@ Fusion's own interference check at the end of every move.
 How to run (Fusion 360 -> UTILITIES -> ADD-INS -> Scripts and Add-Ins):
   1. Click "+" next to My Scripts, pick the folder personal/backend/cad/fusion_animate, select
      "fusion_animate", and press Run.
-  2. When asked, choose cad/step/concept_a_assembly.step. fusion_sequence.json must be in
+  2. When asked, choose cad/step/robot_assembly.step. fusion_sequence.json must be in
      the same cad/step/ folder (it is, after running personal/backend/cad/export.py).
   3. Choose Yes for the guided tour (a box explains each motor before its move, slow playback)
      or No for the full run with Fusion's interference check (log: cad/step/fusion_interference_log.txt).
@@ -146,7 +146,7 @@ def run(context):
     ui = app.userInterface
     try:
         dlg = ui.createFileDialog()
-        dlg.title = "Choose cad/step/concept_a_assembly.step"
+        dlg.title = "Choose cad/step/robot_assembly.step"
         dlg.filter = "STEP (*.step;*.stp)"
         if dlg.showOpen() != adsk.core.DialogResults.DialogOK:
             return

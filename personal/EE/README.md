@@ -20,7 +20,7 @@ python3 personal/backend/ee/ee_calcs.py      # numpy + matplotlib; runs the circ
 | `ltspice/pwl/*.txt` | Signal and load waveforms the circuit plays (PWL files) |
 
 The script re-runs the firmware loop exactly: same constants and step tables read from
-`concept_a.ino`, same min-jerk ease and integer rounding, 10 ms loop. The START press is at
+`robot.ino`, same min-jerk ease and integer rounding, 10 ms loop. The START press is at
 t = 1.0 s, and the homing press is 2 s after DONE (the can has been lifted off). Numbers marked
 **EST** are typical datasheet values, not measurements.
 
@@ -196,7 +196,7 @@ way. The difference shows in the fault cases:
   the servo angles. With A you'd have to unplug the adapter every time.
 
 The cost is $5 and setting the buck once with a meter. Power decision matrix: B 7/9, A 6/9
-(`docs/decision_matrix_and_bom.xlsx`).
+(`personal/school/decision_matrix_and_bom.xlsx`).
 
 ## How the LTspice circuit is built
 

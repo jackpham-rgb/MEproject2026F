@@ -68,15 +68,15 @@ const CAL = [
   "Wrist: Upright = can vertical; Flipped = can vertical upside down (check with a square, Save)",
   "Gripper: Open clears the can; Closed = pads touch + 3–5° (can doesn't slip when lifted, isn't dented); Release (wrist flipped) lets the can go without knocking it",
   "Walk-through with a can: no corner touches the table during the flip; can lands inside the target mark",
-  "Copy the 9 lines (control page) and paste them over the same lines at the top of concept_a.ino",
+  "Copy the 9 lines (control page) and paste them over the same lines at the top of robot.ino",
 ];
 const FLASH = [
-  "Upload the run program, firmware/concept_a/concept_a.ino (Board: Arduino Uno)",
+  "Upload the run program, firmware/robot/robot.ino (Board: Arduino Uno)",
   "Serial Monitor 9600 (optional): it prints the 9 numbers at boot: they match the control page",
   "Unplug the laptop (or keep it), 9 V battery on the Arduino if unplugged",
   "Press START once: full sequence. Remove the can, press again: goes home",
 ];
-// requirements from docs/06_rvtm.md (assignment + test objective + key derived ones)
+// requirements from personal/school/06_rvtm.md (assignment + test objective + key derived ones)
 const REQ = [
   ["R1", "Completes the test objective (TO1–TO3)", "sel", ["yes", "no"], "yes", v => v === "yes"],
   ["R2", "Arduino Uno or similar", "sel", ["Uno", "other"], "Uno", v => v === "Uno"],

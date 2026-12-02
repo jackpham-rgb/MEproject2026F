@@ -2,7 +2,7 @@
 
     python3 personal/backend/tools/make_wiring_diagram.py
 
-Pins match firmware/concept_a/concept_a.ino. Wire colours follow hobby convention:
+Pins match firmware/robot/robot.ino. Wire colours follow hobby convention:
 red = + power, black = ground, orange = servo signal, other colours = logic signals.
 """
 import os
@@ -101,7 +101,7 @@ text(690, 96, "servo plug: brown = GND · red = + · orange = signal · 300 mm e
 # ---------------- Arduino Uno ----------------
 rect(uno_x, uno_y, uno_w, uno_h, "#0f7c8c", "#0a5560", rx=14)
 text(uno_x + uno_w / 2, uno_y + 150, "Arduino Uno R3", 26, "#ffffff", "middle", "700")
-text(uno_x + uno_w / 2, uno_y + 178, "firmware/concept_a/concept_a.ino", 14, "#d4f1f4", "middle", family="Menlo, monospace")
+text(uno_x + uno_w / 2, uno_y + 178, "firmware/robot/robot.ino", 14, "#d4f1f4", "middle", family="Menlo, monospace")
 for n, (x, y) in dpin.items():
     pin(x, y, f"D{n}")
 apins = {"VIN": (uno_x + 110, uno_y + uno_h - 34), "GND": (uno_x + 160, uno_y + uno_h - 34),

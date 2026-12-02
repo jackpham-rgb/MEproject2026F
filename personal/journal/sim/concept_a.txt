@@ -1,4 +1,4 @@
-CONCEPT A - design calculations (angles/times read from firmware/concept_a/concept_a.ino)
+CONCEPT A - design calculations (angles/times read from firmware/robot/robot.ino)
 
 1. Flip clearance
    corner distance from grip point = sqrt(R^2 + (H/2)^2) = 2.736 in

@@ -284,7 +284,7 @@ function updateCables(T) {
   TIES.forEach((a, i) => { tieMeshes[i].position.copy(a.p.clone().applyMatrix4(T[a.g] || T.fixed)); tieMeshes[i].quaternion.setFromRotationMatrix(T[a.g] || T.fixed); tieMeshes[i].rotateX(Math.PI / 2); });
 }
 
-// the calibrated servo numbers (firmware/concept_a/concept_a.ino) for a model pose: turn, lift, wrist, grip
+// the calibrated servo numbers (firmware/robot/robot.ino) for a model pose: turn, lift, wrist, grip
 const FW = { ts: 180, tt: 87, ld: 139, lu: 52, wu: 7, wf: 180, go: 20, gc: 100, gr: 60 };
 const fw = q => { const H = MO.sequence.reduce((m, x) => Math.max(m, x.h), 0) || 1, a = q.alpha;
   const g = a >= 25 ? FW.go + (75 - a) / 50 * (FW.gr - FW.go) : FW.gr + (25 - a) / 25 * (FW.gc - FW.gr);

@@ -2,7 +2,7 @@
 //
 //   node personal/backend/tools/make_report.js
 //
-// Tables come straight from the repo (docs/06_rvtm.md, BOM.csv, personal/EE/out/ee_report.txt numbers
+// Tables come straight from the repo (personal/school/06_rvtm.md, BOM.csv, personal/EE/out/ee_report.txt numbers
 // quoted below are the values those scripts printed), so re-run this after re-running the checks.
 const fs = require("fs");
 const path = require("path");
@@ -126,10 +126,10 @@ C.push(spacer());
 
 // 3 concept selection
 C.push(h1("3. Concept selection"));
-C.push(para("Four concepts were developed and animated (docs/01_concepts_and_decision_matrix.md):"));
+C.push(para("Four concepts were developed and animated (personal/school/01_concepts_and_decision_matrix.md):"));
 [["Concept A", ": claw + wrist flip + turntable (selected)."], ["Concept B", ": cradle flip in place, then drag the can 90° on its rim."], ["Concept C", ": multi-joint pincer arm with inverse kinematics."], ["Concept D", ": one 180° roll about a 45° axis (mirror flip). The robot never visibly turns."]]
   .forEach(([a, t]) => C.push(bullet([b(a), r(t)])));
-C.push(para("Two matrices were used: the team's weighted 1–5 matrix and a binary yes/no matrix in which every score carries the number behind it (docs/decision_matrix_and_bom.xlsx)."));
+C.push(para("Two matrices were used: the team's weighted 1–5 matrix and a binary yes/no matrix in which every score carries the number behind it (personal/school/decision_matrix_and_bom.xlsx)."));
 C.push(table([["Matrix", "A", "B", "C", "D"], ["Weighted team matrix (1–5)", "3.85", "3.30", "2.75", "3.00"], ["Binary matrix (of 10 criteria)", "8", "6", "5", "6"], ["Rank", "1", "2", "4", "3"]], [3760, 1400, 1400, 1400, 1400]));
 C.push(spacer());
 C.push(para("A wins because the 90° turn is literal and obvious, it uses only hobby servos with no encoder or closed-loop tuning, and every move can be tested on its own. Its cost is four actuators in series and the need for a lift: gripped at mid-height, the can's corner is 2.74 in from the grip point, 0.33 in more than the 2.41 in to the table, so it would dig into the table mid-flip without lifting 0.6 in first."));
@@ -209,7 +209,7 @@ C.push(para("The largest steady load is the gripper holding the can: 0.8 N per a
 
 // 7 code
 C.push(h1("7. Code discussion"));
-C.push(para([r("The firmware is one Arduino sketch ("), mono("firmware/concept_a/concept_a.ino"), r(") using only the built-in Servo library, so it runs unchanged in the Arduino IDE, Tinkercad and Wokwi.")]));
+C.push(para([r("The firmware is one Arduino sketch ("), mono("firmware/robot/robot.ino"), r(") using only the built-in Servo library, so it runs unchanged in the Arduino IDE, Tinkercad and Wokwi.")]));
 [
   [b("Sequence as data. "), r("The run is a table of steps; each row holds the target angle of all four servos and a move time. The loop blends from the current pose to the next row, so changing the sequence never touches the logic.")],
   [b("Eased moves. "), r("Every move follows a minimum-jerk curve s³(10 − 15s + 6s²): speed and acceleration are zero at both ends, so the light can isn't shaken loose. The loop updates every 10 ms; the Servo library sends a new pulse every 20 ms.")],
@@ -240,7 +240,7 @@ C.push(para([b(`Spend beyond what the team already has: ≈ $${spend.toFixed(0)}
 // 9 RVTM
 C.push(h1("9. Requirements verification traceability matrix"));
 C.push(para("Method: A = analysis, I = inspection, D = demonstration, T = test."));
-const rv = mdTables("docs/06_rvtm.md");
+const rv = mdTables("personal/school/06_rvtm.md");
 rv.forEach((t, i) => {
   C.push(h2(["9.1 Assignment requirements", "9.2 Test objective", "9.3 Derived design requirements"][i] || "Table"));
   C.push(table(t, [700, 2000, 2200, 800, 2300, 1360], { size: 15 }));
@@ -271,7 +271,7 @@ C.push(h1("Appendix A. Drawings"));
 C.push(para("12 sheets, one per designed part plus the assembly, as built, generated from the CAD (personal/backend/cad/drawings.py): third-angle views, overall dimensions, a hole table with fits and positions, and a title block. Full set: Drawings.pdf."));
 image("docs/drawings/CA-000_assembly.png", 6.5, "Sheet 1: assembly CA-000.").forEach(x => C.push(x));
 C.push(h1("Appendix B. Files"));
-C.push(table([["What", "Where"], ["CAD model (STEP)", "cad/step/ (assembly + every part)"], ["Print files (STL, plates)", "cad/print/"], ["Collision / mass / load check", "personal/backend/cad/check.py → cad/check/check_report.txt"], ["Drawings", "docs/drawings/"], ["Firmware", "firmware/concept_a/concept_a.ino"], ["Electronics calculations and LTspice", "personal/EE/"], ["BOM and decision matrices", "BOM.md, docs/decision_matrix_and_bom.xlsx"], ["Wiring", "docs/04_wiring.md, docs/wiring/"]], [4000, 5360]));
+C.push(table([["What", "Where"], ["CAD model (STEP)", "cad/step/ (assembly + every part)"], ["Print files (STL, plates)", "cad/print/"], ["Collision / mass / load check", "personal/backend/cad/check.py → cad/check/check_report.txt"], ["Drawings", "docs/drawings/"], ["Firmware", "firmware/robot/robot.ino"], ["Electronics calculations and LTspice", "personal/EE/"], ["BOM and decision matrices", "BOM.md, personal/school/decision_matrix_and_bom.xlsx"], ["Wiring", "docs/04_wiring.md, docs/wiring/"]], [4000, 5360]));
 
 // ------------------------------------------------------------------ document
 const doc = new Document({
@@ -292,7 +292,7 @@ const doc = new Document({
   }],
 });
 Packer.toBuffer(doc).then(buf => {
-  const out = P("Engineering_Report.docx");
+  const out = P("personal", "school", "Engineering_Report.docx");
   fs.writeFileSync(out, buf);
   console.log("wrote", path.relative(ROOT, out), Math.round(buf.length / 1024), "KB");
 });

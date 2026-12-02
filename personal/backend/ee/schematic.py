@@ -2,7 +2,7 @@
 
     python3.13 personal/backend/ee/schematic.py      -> docs/wiring/schematic.svg (+ .png via the docs renderer)
 
-Same connections as docs/04_wiring.md (Wire list) and firmware/concept_a/concept_a.ino.
+Same connections as docs/04_wiring.md (Wire list) and firmware/robot/robot.ino.
 Nets with the same name are connected (+5V8, VIN, D4 ... D13). Every ground symbol is the same GND.
 """
 import os

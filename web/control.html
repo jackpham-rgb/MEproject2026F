@@ -47,7 +47,7 @@
 <body>
 <main>
   <h1>Quick calibration</h1>
-  <p class="sub">For anyone adjusting the can flipper before uploading the run program. <b>1)</b> Upload <code>firmware/calibrate/calibrate.ino</code>, close the Arduino IDE. <b>2)</b> Connect here (Chrome or Edge, servo power on at 5.8 V). <b>3)</b> Adjust and <b>Save here</b>. <b>4)</b> Copy the 9 lines into <code>firmware/concept_a/concept_a.ino</code> and upload it: the robot then runs on the START button alone. Every move is slow; servos go limp 8 s after the last command; <b>Esc</b> = all limp.
+  <p class="sub">For anyone adjusting the can flipper before uploading the run program. <b>1)</b> Upload <code>firmware/calibrate/calibrate.ino</code>, close the Arduino IDE. <b>2)</b> Connect here (Chrome or Edge, servo power on at 5.8 V). <b>3)</b> Adjust and <b>Save here</b>. <b>4)</b> Copy the 9 lines into <code>firmware/robot/robot.ino</code> and upload it: the robot then runs on the START button alone. Every move is slow; servos go limp 8 s after the last command; <b>Esc</b> = all limp.
   <a href="robot.html">3D robot ↗</a> · <a href="final_check.html">Requirement check ↗</a> · <a href="horn_setup.html">Horn setup ↗</a></p>
   <div class="warn" id="noSerial">This browser can't talk to USB serial. Open this page in <b>Chrome</b> or <b>Edge</b> on a laptop.</div>
 
@@ -71,7 +71,7 @@
         <button class="pri" id="btnNext" disabled>Next move</button>
         <button id="btnQuit" disabled>Stop walk-through</button>
       </div>
-      <h3 style="margin-top:14px">Numbers for concept_a.ino</h3>
+      <h3 style="margin-top:14px">Numbers for robot.ino</h3>
       <pre id="consts" style="height:auto"></pre>
       <div class="steps" style="margin-top:6px"><button id="btnCopy">Copy the 9 lines</button><button id="btnClear">Reset saved numbers</button></div>
     </div>
@@ -97,7 +97,7 @@
     <h3 style="margin:0 0 6px">Upload the run program (makes it button-only)</h3>
     <ol style="margin:0;padding-left:20px;font-size:14px">
       <li>Click <b>Copy the 9 lines</b> above.</li>
-      <li>Open <code>firmware/concept_a/concept_a.ino</code>, select the 9 lines <code>const int TURN_START …</code> to <code>const int GRIP_RELEASE …</code> near the top and paste over them.</li>
+      <li>Open <code>firmware/robot/robot.ino</code>, select the 9 lines <code>const int TURN_START …</code> to <code>const int GRIP_RELEASE …</code> near the top and paste over them.</li>
       <li>Upload (Board: Arduino Uno). Unplug the laptop if you like (9 V battery on the Arduino).</li>
       <li>Can on the start mark, press <b>START</b>: grip → lift → turn → flip → lower → release → raise → open. Remove the can, press again: home (close → wrist upright → lower → turn back → open).</li>
     </ol>
