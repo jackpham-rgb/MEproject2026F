@@ -144,6 +144,10 @@ In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/c
 
 *Flipping 180 degrees.*
 
+![Lowering and releasing the can](assets/lower_and_release.gif)
+
+*Lowering and releasing: the can stands upside down.*
+
 <!-- photo: assets/16_sequence.gif (one full run) -->
 
 1. Paste the 9 numbers into the top of `firmware/robot/robot.ino` and upload it.
