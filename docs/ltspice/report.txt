@@ -1,0 +1,8 @@
+AS-BUILT POWER (personal/backend/ee/power_asbuilt.py): adapter 5.8 V -> servos, Uno on 9 V battery
+========================================================================================
+case                                      servo rail min  MG996R min  Uno 5 V min  adapter max
+Normal run + homing                               5.72 V      5.74 V       5.00 V       0.55 A
+Turntable blocked 0.5 s (2.5 A stall)             0.35 V      0.17 V       5.00 V       3.02 A
+Power-up away from home                           2.22 V      2.03 V       5.00 V       2.66 A
+
+Servo rating 4.8-6.0 V; Uno needs >= 4.5 V; adapter 2 A. A stall above 2 A folds the adapter back (EST model).
