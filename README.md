@@ -2,7 +2,7 @@
 
 One button press: the robot picks up an empty soda can, turns it upside down, and stands it back on the table 90 degrees around, 5 inches out. Press again to go home. Arduino Uno, four hobby servos, a 3D-printed body, about $60.
 
-Built for ME 2331/L, fall 2026 (A+). [See it in 3D, every cable drawn](https://jackpham-rgb.github.io/MEproject2026F/web/robot.html)
+Built for ME 2331/L, fall 2026 (A+). [See it in 3D, every cable drawn](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/robot.html)
 
 <!-- photo: photos/01_finished_robot.jpg -->
 ![The robot flipping the can over the target](docs/report_img/cad_flip.png)
@@ -51,7 +51,7 @@ STL files: [hardware/stl](hardware/stl). Ready-made plates: [hardware/print_plat
 - Capacitor across the rail: long leg +, striped leg -
 - Uno on its own 9 V battery. **Join Uno GND to the rail's minus.**
 
-Tag each servo cable (T, L, W, G) and tape the electronics down so every part can be swapped. Printable card: [service card](https://jackpham-rgb.github.io/MEproject2026F/web/labels.html). Hole by hole: [breadboard layout](https://jackpham-rgb.github.io/MEproject2026F/web/breadboard.html).
+Tag each servo cable (T, L, W, G) and tape the electronics down so every part can be swapped. Printable card: [service card](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/labels.html). Hole by hole: [breadboard layout](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/breadboard.html).
 
 <!-- photo: photos/07_tray.jpg -->
 
@@ -102,7 +102,7 @@ A horn fits the spline at about 20 angles. On the wrong one, the servo pushes in
 
 My method: **set a number first, then fit the horn.**
 
-1. Upload `firmware/calibrate/calibrate.ino`, open [horn setup](https://jackpham-rgb.github.io/MEproject2026F/web/horn_setup.html) or [lift calibration](https://jackpham-rgb.github.io/MEproject2026F/web/lift_cal.html) in Chrome, click Connect.
+1. Upload `firmware/calibrate/calibrate.ino`, open [horn setup](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/horn_setup.html) or [lift calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/lift_cal.html) in Chrome, click Connect.
 2. Horn off, mechanism at rest (carriage down, claw open).
 3. Send the reference: **90** for the lift (middle of the range), **20** for the gripper (open).
 4. Press the horn on to match the picture. Centre screw.
@@ -115,7 +115,7 @@ My method: **set a number first, then fit the horn.**
 
 <!-- photo: photos/15_calibration.jpg -->
 
-In [quick calibration](https://jackpham-rgb.github.io/MEproject2026F/web/control.html), move each servo to its spot and save it.
+In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/control.html), move each servo to its spot and save it.
 
 | Servo | Positions | Mine |
 |---|---|---|

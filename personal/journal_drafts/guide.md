@@ -93,9 +93,9 @@ Do this while the parts print. Full checklist: [docs/13_electronics_bench_test.m
   leg** (flat side) goes in the **GND** right next to D13. No breadboard needed.
 - Servo plugs are **female**, so push a male-to-male jumper into each socket.
 - **Label every servo cable** with a tape flag (T / L / W / G) and print the
-  [service card](https://jackpham-rgb.github.io/MEproject2026F/web/labels.html) for the tray.
+  [service card](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/labels.html) for the tray.
 
-Hole-by-hole layout: [breadboard page](https://jackpham-rgb.github.io/MEproject2026F/web/breadboard.html).
+Hole-by-hole layout: [breadboard page](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/breadboard.html).
 
 ## Step 5: Assemble the mechanics
 
@@ -123,8 +123,8 @@ A horn can go on the spline at ~20 different angles. On the wrong one, the servo
 gets hot, and looks like it "only goes one way". So fit each horn **to a known number**:
 
 1. Upload `firmware/calibrate/calibrate.ino`. Open
-   [horn setup](https://jackpham-rgb.github.io/MEproject2026F/web/horn_setup.html) (gripper) or
-   [lift calibration](https://jackpham-rgb.github.io/MEproject2026F/web/lift_cal.html) (lift) in Chrome / Edge
+   [horn setup](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/horn_setup.html) (gripper) or
+   [lift calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/lift_cal.html) (lift) in Chrome / Edge
    and click **Connect**.
 2. **Horn off**, mechanism at rest by hand (carriage at the bottom / claw wide open).
 3. **Send the reference:** **90** for the lift (the middle of the range), **20** for the gripper (fully open).
@@ -139,7 +139,7 @@ gets hot, and looks like it "only goes one way". So fit each horn **to a known n
 
 ![Photo: quick calibration page](images/15_calibration.jpg)
 
-Open [quick calibration](https://jackpham-rgb.github.io/MEproject2026F/web/control.html) (still with
+Open [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/control.html) (still with
 `calibrate.ino`). For each servo, move it to the spot and press **Save here**:
 
 | Servo | Save | My numbers |
@@ -181,8 +181,8 @@ to try it one move at a time, then **Copy the 9 lines**.
 
 ## Files
 
-- **3D model of the whole robot, every cable drawn:** [robot.html](https://jackpham-rgb.github.io/MEproject2026F/web/robot.html)
-- **Why every part is the way it is:** [design story](https://jackpham-rgb.github.io/MEproject2026F/web/design.html)
+- **3D model of the whole robot, every cable drawn:** [robot.html](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/robot.html)
+- **Why every part is the way it is:** [design story](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/design.html)
 - **CAD (STEP, opens in SolidWorks / Fusion):** [`cad/step/`](../cad/step)
 - **2D drawings:** [Drawings.pdf](../Drawings.pdf)
 - **Code:** [`firmware/robot/robot.ino`](../firmware/robot/robot.ino), [`firmware/calibrate/`](../firmware/calibrate)

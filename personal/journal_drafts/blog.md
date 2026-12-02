@@ -146,8 +146,8 @@ put the horn on to match a picture, then check which way it turns.**
    **save them**.
 
 I built two little web pages to do this from the laptop over USB, with live pictures:
-[horn setup](https://jackpham-rgb.github.io/MEproject2026F/web/horn_setup.html) and
-[lift calibration](https://jackpham-rgb.github.io/MEproject2026F/web/lift_cal.html).
+[horn setup](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/horn_setup.html) and
+[lift calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/lift_cal.html).
 
 The lift was the last one fixed. Its horn's link hole turned out to be **17.4 mm** from the centre (not the 14 I'd
 designed for), which gives **10 mm of lift for about 34° of horn swing**. I re-horned it at the middle of the
@@ -198,7 +198,7 @@ Other things I learned on the way:
 - **The LED + resistor plug straight into the Uno:** D13 and GND are neighbours on the header, so no jumper is
   needed.
 - **Labels:** each servo cable has a tape flag (**T / L / W / G**), and a printed service card on the tray lists
-  every connection. [Printable card](https://jackpham-rgb.github.io/MEproject2026F/web/labels.html).
+  every connection. [Printable card](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/labels.html).
 
 ![Photo: tape flags on the servo cables](images/08_labels.jpg)
 
@@ -225,7 +225,7 @@ Two orders came straight out of a CAD collision check that runs the real firmwar
 The check also found a ~1 mm graze between the gripper frame and the base at the very end of the flip. Lifting
 12 mm instead of 10 clears it.
 
-[See it all moving in 3D](https://jackpham-rgb.github.io/MEproject2026F/web/robot.html): every cable is drawn and
+[See it all moving in 3D](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/robot.html): every cable is drawn and
 moves with the arm.
 
 ## 10. What I'd do differently
