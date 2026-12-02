@@ -1,6 +1,6 @@
 # Photo shot list
 
-Save each photo in `photos/` with exactly this name (lowercase, `.jpg`); then swap the matching `<!-- photo: ... -->` comment in README.md for an image. Landscape, plain background, good light. Phone photos are fine.
+Save each photo in `assets/` with exactly this name (lowercase, `.jpg`); then swap the matching `<!-- photo: ... -->` comment in README.md for an image. Landscape, plain background, good light. Phone photos are fine.
 
 | File | Used in | What to shoot |
 |---|---|---|

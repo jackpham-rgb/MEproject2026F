@@ -4,7 +4,7 @@ One button press: the robot picks up an empty soda can, turns it upside down, an
 
 [See it in 3D, every cable drawn](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/robot.html)
 
-<!-- photo: photos/01_finished_robot.jpg -->
+<!-- photo: assets/01_finished_robot.jpg -->
 ![The robot flipping the can over the target](docs/report_img/cad_flip.png)
 
 **Sequence (9.2 s):** grip, lift 10 mm, turn 90 degrees, flip 180 degrees, lower, release, raise, open.
@@ -12,7 +12,7 @@ One button press: the robot picks up an empty soda can, turns it upside down, an
 
 ## Supplies
 
-<!-- photo: photos/11_parts_laid_out.jpg -->
+<!-- photo: assets/11_parts_laid_out.jpg -->
 
 - Arduino Uno R3, 9 V battery + barrel-plug clip
 - Servos: 1 MG996R (turntable), 2 MG90S (lift, wrist), 1 SG90 (gripper)
@@ -27,7 +27,7 @@ Full list: [hardware/BOM.md](hardware/BOM.md)
 
 ## Step 1: Print the parts
 
-<!-- photo: photos/12_printing.jpg -->
+<!-- photo: assets/12_printing.jpg -->
 
 STL files: [hardware/stl](hardware/stl). Ready-made plates: [hardware/print_plates](hardware/print_plates). PETG, 0.4 mm nozzle, 4 walls on screw posts. Print the carriage on its side.
 
@@ -53,7 +53,7 @@ STL files: [hardware/stl](hardware/stl). Ready-made plates: [hardware/print_plat
 
 Tag each servo cable (T, L, W, G) and tape the electronics down so every part can be swapped. Printable card: [service card](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/labels.html). Hole by hole: [breadboard layout](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/breadboard.html).
 
-<!-- photo: photos/07_tray.jpg -->
+<!-- photo: assets/07_tray.jpg -->
 
 ## Step 3: Check the power in LTspice
 
@@ -75,7 +75,7 @@ I simulated the circuit before wiring it. Open [docs/ltspice/robot_power.asc](do
 
 ## Step 4: Bench-test the electronics
 
-<!-- photo: photos/13_bench_test.jpg -->
+<!-- photo: assets/13_bench_test.jpg -->
 
 1. Set the adapter to 5.8 V with a multimeter before connecting anything.
 2. Upload `personal/firmware/bench_test` and plug in one servo at a time.
@@ -85,7 +85,7 @@ Checklist: [docs/13_electronics_bench_test.md](docs/13_electronics_bench_test.md
 
 ## Step 5: Assemble
 
-<!-- photo: photos/14_column.jpg -->
+<!-- photo: assets/14_column.jpg -->
 
 Follow [hardware/Assembly_Manual.pdf](hardware/Assembly_Manual.pdf), 22 steps with a picture each.
 
@@ -96,7 +96,7 @@ Follow [hardware/Assembly_Manual.pdf](hardware/Assembly_Manual.pdf), 22 steps wi
 
 ## Step 6: Fit the horns
 
-<!-- photo: photos/06_horn_setup.jpg -->
+<!-- photo: assets/06_horn_setup.jpg -->
 
 A horn fits the spline at about 20 angles. On the wrong one, the servo pushes into a stop: it stalls, gets hot, and looks like it only goes one way. I thought my servos were broken. On the bench they worked perfectly.
 
@@ -113,7 +113,7 @@ My method: **set a number first, then fit the horn.**
 
 ## Step 7: Calibrate
 
-<!-- photo: photos/15_calibration.jpg -->
+<!-- photo: assets/15_calibration.jpg -->
 
 In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/control.html), move each servo to its spot and save it.
 
@@ -126,7 +126,7 @@ In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/c
 
 ## Step 8: Upload and run
 
-<!-- photo: photos/16_sequence.gif -->
+<!-- photo: assets/16_sequence.gif -->
 
 1. Paste the 9 numbers into the top of `firmware/robot/robot.ino` and upload it.
 2. Can on the start mark, press START.
@@ -151,7 +151,7 @@ firmware/    robot/ (the run program), calibrate/ (setup), calibration record
 hardware/    step/ (CAD for SolidWorks or Fusion), stl/, print_plates/, Drawings.pdf, BOM, Assembly_Manual.pdf
 web/         the interactive pages
 docs/        wiring, LTspice circuit, bench test
-photos/      photos and animations
+assets/      photos, videos, animations
 personal/    school hand-in, design notes, generator scripts, old prints
 ```
 
