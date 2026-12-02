@@ -136,6 +136,10 @@ In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/c
 
 *Lifting it up.*
 
+![Turning 90 degrees](assets/turning_90.gif)
+
+*Turning 90 degrees.*
+
 <!-- photo: assets/16_sequence.gif (one full run) -->
 
 1. Paste the 9 numbers into the top of `firmware/robot/robot.ino` and upload it.
