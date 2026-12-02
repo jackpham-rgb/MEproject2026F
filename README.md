@@ -113,7 +113,9 @@ My method: **set a number first, then fit the horn.**
 
 ## Step 7: Calibrate
 
-<!-- photo: assets/15_calibration.jpg -->
+![First test run after manual calibration](assets/first_test_run.webp)
+
+*First test run after manual calibration, with the quick calibration page open on the laptop.*
 
 In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/control.html), move each servo to its spot and save it.
 
