@@ -2,7 +2,7 @@
 
 One button press: the robot picks up an empty soda can, turns it upside down, and stands it back on the table 90 degrees around, 5 inches out. Press again to go home. Arduino Uno, four hobby servos, a 3D-printed body, about $60.
 
-Built for ME 2331/L, fall 2026 (A+). [See it in 3D, every cable drawn](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/robot.html)
+[See it in 3D, every cable drawn](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/robot.html)
 
 <!-- photo: photos/01_finished_robot.jpg -->
 ![The robot flipping the can over the target](docs/report_img/cad_flip.png)
