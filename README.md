@@ -128,7 +128,11 @@ In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/c
 
 ## Step 8: Upload and run
 
-<!-- photo: assets/16_sequence.gif -->
+![Gripping the can](assets/gripping_the_can.gif)
+
+*Gripping the can.*
+
+<!-- photo: assets/16_sequence.gif (one full run) -->
 
 1. Paste the 9 numbers into the top of `firmware/robot/robot.ino` and upload it.
 2. Can on the start mark, press START.
