@@ -1,6 +1,6 @@
 """Plate l: the horn spacer of plate k on its own (9.54 mm, 2026-11-29 measurements), for the turret plate you already have.
 
-    python3.13 personal/backend/tools/make_plate_l.py  ->  cad/print/stl/CA-108_horn_spacer_9.54mm.stl, cad/print/reprint/reprint_l.3mf
+    python3.13 personal/backend/tools/make_plate_l.py  ->  hardware/stl/CA-108_horn_spacer_9.54mm.stl, hardware/print_plates/reprint_l.3mf
 Ø24.8 x 7.4 (inside the hub recess) + Ø20.4 x 2.14 step at the bottom (clears the old base servo blocks), 4 recessed clearance holes
 at 16 mm on the straight lines (horn screws from the top, heads down in Ø5 bores, 3 mm above the horn), 4 pilots on the diagonals from the top (optional screws through
 the turret plate holes, or just epoxy). Printed big face down.
@@ -21,7 +21,7 @@ for x, y in ((8, 0), (-8, 0), (0, 8), (0, -8)):
 for x, y in ((5.66, 5.66), (-5.66, 5.66), (-5.66, -5.66), (5.66, -5.66)):
     s = s.cut(cyl(x, y, TOL["servo_pilot"] / 2, H - 4.0, H + 1))                            # optional: plate screws from above
 s = s.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, H))                                # big face on the bed
-cq.exporters.export(s, os.path.join(ROOT, "cad", "print", "stl", "CA-108_horn_spacer_9.54mm.stl"), tolerance=0.02, angularTolerance=0.1)
+cq.exporters.export(s, os.path.join(ROOT, "hardware", "stl", "CA-108_horn_spacer_9.54mm.stl"), tolerance=0.02, angularTolerance=0.1)
 import make_reprint as MR
 pl = [p for p in MR.PLATES if p[0][0] == "l"]
 MR.I.main(pl, MR.OUT); MR.F.main((), MR.OUT, pl, MR.OUT, {k: dict(v) for k, v in MR.PER_PART.items()})

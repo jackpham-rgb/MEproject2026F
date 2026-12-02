@@ -10,14 +10,14 @@ Status as of the detail design (before hardware). Update the Status column as te
 | R1 | Complete the test objective (TO1–TO3) | Turntable + lift + wrist flip + gripper, one move at a time | D, T | Part B demo; requirement check (`web/final_check.html`); firmware tests (`personal/backend/tools/firmware_test/`) | Built, calibrated ✔; demo pending |
 | R2 | Arduino Uno or similar | Arduino Uno R3 | I | BOM; 9.7 KB (29.7 %) flash | ✔ (built) |
 | R3 | Operated by the microcontroller | The Uno runs the whole sequence from `robot.ino`. No laptop needed | I, D | Firmware | Design ✔ |
-| R4 | Sized for a classroom tabletop | 167 × 331 mm footprint incl. the electronics tray and the can (6.6 × 13 in), 168 mm (6.6 in) tall, 571 g | I | Drawing CA-000; `cad/step/robot_assembly.step` | Detail CAD ✔ |
+| R4 | Sized for a classroom tabletop | 167 × 331 mm footprint incl. the electronics tray and the can (6.6 × 13 in), 168 mm (6.6 in) tall, 571 g | I | Drawing CA-000; `hardware/step/robot_assembly.step` | Detail CAD ✔ |
 | R5 | No direct human intervention | One START press; the rest is automatic | D | Firmware; `personal/backend/tools/emulate_concept_a.sh` | Emulated ✔ |
 
 ## Test objective
 
 | ID | Requirement | Design feature | Method | Evidence | Status |
 |---|---|---|---|---|---|
-| TO1 | Start: can upright, free-standing, at the initial location | Can placed against the bumper; gripper closes at START | D | Firmware `GRIP` step, `cad/check/check_report.txt` | Design ✔ |
+| TO1 | Start: can upright, free-standing, at the initial location | Can placed against the bumper; gripper closes at START | D | Firmware `GRIP` step, `hardware/check/check_report.txt` | Design ✔ |
 | TO2a | Turn the can upside down | Wrist rolls 180° about the radial line through the can's centre | A, T | `personal/backend/sim/concept_a.py` § 1 | Analysis ✔ |
 | TO2b | Move ~90° about the robot at ~5 in | Turntable 90°, can held at r = 127 mm (5.0 in) | A, T | CAD check: can lands at (127.0, 0.0) mm; error budget 2° → 0.17 in | CAD ✔ |
 | TO3 | Ends free-standing, inverted, at the target | Lowered back the same 10 mm, so it's set down, not dropped | A, T | CAD check: inverted, 0.0° tilt, bottom at z = 0.00 mm; `02_design_analysis.md` § 1, § 6 | CAD ✔, bench pending |

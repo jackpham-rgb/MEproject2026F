@@ -2,11 +2,11 @@
 
     python3.13 personal/backend/tools/print_economy.py
       -> docs/16_print_economy.md                 (the guide; the assembly manual's PART P pages use it)
-      -> cad/print/settings/economy_plates.csv     (plate, parts, settings, time, grams)
+      -> hardware/print/settings/economy_plates.csv     (plate, parts, settings, time, grams)
 
 The parts are grouped so that every plate uses ONE profile for the whole plate (layer height, walls,
 infill, speeds, supports): you type one set of numbers per plate, nothing per part. The STLs are the
-unchanged files in cad/print/stl/ (already turned to their best side).
+unchanged files in hardware/stl/ (already turned to their best side).
 
 Times and grams are real PrusaSlicer slices of each plate (the project's printer profile is only used
 here to estimate; you don't need it), compared with the old one-setting-for-everything plates.
@@ -27,11 +27,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 sys.path.insert(0, os.path.join(ROOT, "personal", "backend", "cad"))
 import plates as PL  # noqa: E402
 
-INI = os.path.join(ROOT, "cad", "print", "settings", "concept_a_PETG_prusaslicer.ini")
-STL = os.path.join(ROOT, "cad", "print", "stl")
+INI = os.path.join(ROOT, "hardware", "print", "settings", "concept_a_PETG_prusaslicer.ini")
+STL = os.path.join(ROOT, "hardware", "stl")
 DOC = os.path.join(ROOT, "docs", "16_print_economy.md")
-CSV = os.path.join(ROOT, "cad", "print", "settings", "economy_plates.csv")
-JSN = os.path.join(ROOT, "cad", "print", "settings", "economy_plates.json")   # read by render_manual.js
+CSV = os.path.join(ROOT, "hardware", "print", "settings", "economy_plates.csv")
+JSN = os.path.join(ROOT, "hardware", "print", "settings", "economy_plates.json")   # read by render_manual.js
 IMG = os.path.join(ROOT, "docs", "print_plates")                             # plate + part pictures
 DENSITY, AREA = 1.27, np.pi * 1.75 ** 2 / 4          # PETG g/cm3, mm2 of 1.75 mm filament
 
@@ -120,7 +120,7 @@ PARTS = {
 
 # PrusaSlicer 2.7 quick map: where each setting lives (Expert mode). (setting, where)
 PRUSA_STEPS = [
-    "**Fastest:** File › Open Project (Ctrl+O) › `cad/print/plates/plate_X.3mf`. The parts are already on the bed AND every "
+    "**Fastest:** File › Open Project (Ctrl+O) › `hardware/print/plates/plate_X.3mf`. The parts are already on the bed AND every "
     "setting on the plate's page is inside (printer CR-6 SE, PETG, layers, infill, supports): answer **Yes** to load its settings, then slice. "
     "Part already printed? Right-click it in the object list › Delete.",
     "Top right: switch the mode to **Expert** (red). Otherwise half of these fields are hidden.",
@@ -303,7 +303,7 @@ def main():
     images(rows)
     with open(JSN, "w") as f:
         json.dump(dict(prusa_steps=PRUSA_STEPS, prusa_keys=PRUSA_KEYS, prusa_map=PRUSA_MAP, common=COMMON, before=[before_h, before_g], after=[T1, G1], plates=[dict(
-            letter=r["name"][0], img=r["img"], ini=f"cad/print/settings/plates/plate_{r['name'][0]}.ini", time=fmt_h(r["h"]), grams=round(r["g"]), profile=r["prof"],
+            letter=r["name"][0], img=r["img"], ini=f"hardware/print/settings/plates/plate_{r['name'][0]}.ini", time=fmt_h(r["h"]), grams=round(r["g"]), profile=r["prof"],
             layer=r["s"]["layer_height"], walls=r["s"]["perimeters"], topbot=f"{r['s']['top_solid_layers']} / {r['s']['bottom_solid_layers']}",
             infill=r["s"]["fill_density"] + " " + {"grid": "grid", "gyroid": "gyroid", "rectilinear": "lines"}[r["s"]["fill_pattern"]],
             speeds=f"{r['s']['external_perimeter_speed']} / {r['s']['perimeter_speed']} / {r['s']['infill_speed']}",
@@ -313,7 +313,7 @@ def main():
             parts=[dict(img=pi, file=os.path.basename(stl_of(pn)), accurate=PARTS[pn][0], fix=PARTS[pn][2]) for pn, pi in zip(r["pns"], r["part_imgs"])])
             for r in rows]), f, indent=1, ensure_ascii=False)
     write_doc(rows, names, before_h, before_g)
-    print("wrote docs/16_print_economy.md + cad/print/settings/economy_plates.csv")
+    print("wrote docs/16_print_economy.md + hardware/print/settings/economy_plates.csv")
 
 
 def write_doc(rows, names, T0, G0):
@@ -325,7 +325,7 @@ def write_doc(rows, names, T0, G0):
       "The finger gears must mesh: they get slow, accurate outer walls. We accept small flaws on the rough parts and fix "
       "the few fits that matter with sandpaper, a drill or a knife (fix-up table at the end).\n")
     a("The pictures show each plate as it sits on the bed: put the parts on the bed the same way.\n")
-    a("**No settings file and no changed 3D files:** import the unchanged STLs from `cad/print/stl/` (already turned to "
+    a("**No settings file and no changed 3D files:** import the unchanged STLs from `hardware/stl/` (already turned to "
       "their best side: don't rotate them, except flat on the bed) and type the numbers below into your slicer. "
       "The parts are grouped so that **each plate uses one setting for the whole plate**: nothing to set per part.\n")
     a(f"**Result (every plate sliced): {fmt_h(T0)} → {fmt_h(T1)} of printing (−{100 * (1 - T1 / T0):.0f} %), "
@@ -337,7 +337,7 @@ def write_doc(rows, names, T0, G0):
         a(f"| {k} | {v} |")
     a("")
     a("## The plates\n")
-    a("| Plate | Parts (STL in cad/print/stl) | Layer | Walls | Top / bottom | Infill | Speeds outer / inner / infill (mm/s) | Supports | Adhesion | Time | PETG |")
+    a("| Plate | Parts (STL in hardware/print/stl) | Layer | Walls | Top / bottom | Infill | Speeds outer / inner / infill (mm/s) | Supports | Adhesion | Time | PETG |")
     a("|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
         s = r["s"]

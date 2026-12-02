@@ -1,6 +1,6 @@
 """Plates m and n (2026-11-29): claw v3 + the turret plate with the built-in horn boss.
 
-    python3.13 personal/backend/tools/make_plate_mn.py  ->  cad/print/reprint/reprint_m.3mf, reprint_n.3mf
+    python3.13 personal/backend/tools/make_plate_mn.py  ->  hardware/print_plates/reprint_m.3mf, reprint_n.3mf
 (run personal/backend/cad/claw_v3.py and personal/backend/tools/make_plate_k.py first: they write the STLs)
 """
 import os

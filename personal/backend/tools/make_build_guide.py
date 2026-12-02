@@ -2,14 +2,14 @@
 
     python3 personal/backend/tools/make_build_guide.py      (after personal/backend/tools/make_tables.py and personal/backend/cad/print_prep.py)
 
-Reads BOM.csv (purchased parts) and cad/print/print_table.csv (orientations from personal/backend/cad/print_prep.py).
+Reads hardware/BOM.csv (purchased parts) and hardware/print/print_table.csv (orientations from personal/backend/cad/print_prep.py).
 """
 import csv
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 bom = list(csv.DictReader(open(os.path.join(ROOT, "docs", "bom.csv"))))
-prints = list(csv.DictReader(open(os.path.join(ROOT, "cad", "print", "print_table.csv"))))
+prints = list(csv.DictReader(open(os.path.join(ROOT, "hardware", "print", "print_table.csv"))))
 
 SEARCH = {  # what to type into Amazon / the store
     "Servo MG996R": "MG996R metal gear servo 180 degree",
@@ -92,11 +92,11 @@ L += ["", "**Tools:** Phillips #1 and #2 screwdrivers, multimeter, hot-glue gun,
       "clamp (pressing the bearing), superglue (silicone liners), a 12 mm drill bit turned by hand (to "
       "ream the LM6UU seats if tight).", "",
       "## 2. Printing", "",
-      "**Print by plate:** first the tolerance gauge (`cad/print/tolerance_test/`), then `cad/print/plates/plate_A` … `plate_E` "
+      "**Print by plate:** first the tolerance gauge (`hardware/print/tolerance_test/`), then `hardware/print/plates/plate_A` … `plate_E` "
       "(each .3mf has the parts placed and that plate's settings inside: PrusaSlicer Ctrl+O, \"Yes\"). "
       "Settings per plate, and for other slicers: `docs/16_print_economy.md` and the manual's plate pages; every plate was test-sliced in PrusaSlicer.", "",
-      "Single parts: `cad/print/stl/` (already turned to the best side). Orientation preview: "
-      "`cad/print/print_orientations.png`. Printer: Creality CR-6 SE, 235 × 235 mm bed.", "",
+      "Single parts: `hardware/stl/` (already turned to the best side). Orientation preview: "
+      "`hardware/print/print_orientations.png`. Printer: Creality CR-6 SE, 235 × 235 mm bed.", "",
       "**PETG settings (start here, tune for your printer):** nozzle 0.4 mm at 235 °C, bed 80 °C, layer "
       "0.2 mm, 3 walls (1.2 mm), 4 top / 4 bottom layers, 30 % gyroid infill, cooling fan 30–50 %, "
       "elephant-foot compensation 0.15 mm (holes on the bed side), print speed ~60 mm/s. Textured PEI, "
@@ -231,5 +231,5 @@ P = ["# Print files", "",
      "Settings, print order and the tolerance-coupon check: `docs/08_build_guide.md` section 2.", "",
      "![Print orientations](print_orientations.png)", "",
      "Regenerate after changing `personal/backend/cad/model.py`: `python3.13 personal/backend/cad/export.py && python3.13 personal/backend/cad/print_prep.py`.", ""]
-open(os.path.join(ROOT, "cad", "print", "README.md"), "w").write("\n".join(P))
-print(f"wrote docs/08_build_guide.md ({len(buy)} items to buy, ≈ ${total:.0f}; {tot_g:.0f} g PETG, ≈ {tot_h:.0f} h) and cad/print/README.md")
+open(os.path.join(ROOT, "hardware", "print", "README.md"), "w").write("\n".join(P))
+print(f"wrote docs/08_build_guide.md ({len(buy)} items to buy, ≈ ${total:.0f}; {tot_g:.0f} g PETG, ≈ {tot_h:.0f} h) and hardware/README.md")

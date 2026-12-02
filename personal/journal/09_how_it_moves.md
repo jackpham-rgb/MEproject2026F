@@ -50,7 +50,7 @@ again, because the open arms straddle the can.
 
 ## See it in Fusion 360
 
-Same 4 files as before: `cad/step/robot_assembly.step` + `cad/step/fusion_sequence.json` in one
+Same 4 files as before: `hardware/step/robot_assembly.step` + `hardware/step/fusion_sequence.json` in one
 folder, and `personal/backend/cad/fusion_animate/fusion_animate.py` + `.manifest` in a folder named
 `fusion_animate`. (Download `fusion_animate.py` again: the guided tour is new.)
 

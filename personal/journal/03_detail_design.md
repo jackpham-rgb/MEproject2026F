@@ -1,6 +1,6 @@
 # Detail Design: Concept A (printable-level CAD + motion check)
 
-Source: `cad/`. Wiring: `04_wiring.md`. BOM: `05_bom.md`. One Python model (`model.py`) holds every part, its material and
+Source: `hardware/`. Wiring: `04_wiring.md`. BOM: `05_bom.md`. One Python model (`model.py`) holds every part, its material and
 the robot's kinematics. The collision check, the STEP/STL exports, the Fusion 360 script and the
 3D page (`archive/retired_2026-12-01/viewer/concept_a_detail.html`) all use that same model.
 
@@ -50,7 +50,7 @@ missed. Each fix below closes a problem the check found.
 | Servo margins (CAD masses) | Lift 5×, wrist 30×, turntable ≫ (weight on the bearing) |
 | Mass | ≈ 564 g robot (≈ 294 g PETG printed, 270 g purchased) |
 
-## Engineering checks (`cad/check/mech_report.txt`)
+## Engineering checks (`hardware/check/mech_report.txt`)
 
 `personal/backend/mech/mech_checks.py` takes the real mass, centre of gravity and inertia of every CAD part
 and the firmware's move times, and checks every mechanism against a stated limit.
@@ -67,7 +67,7 @@ and the firmware's move times, and checks every mechanism against a stated limit
 | Strength / stiffness | finger arm 3.8 MPa and 0.71 mm at SG90 stall; everything else < 1 MPa; screws 615 N pull-out vs 19 N worst load | ≤ 20 MPa (PETG UTS 50 / 2.5) |
 | Power / heat | 0.65 A peak (5 A buck); buck 0.42 W, Uno regulator 0.35 W, SG90 holding 1.7 W for 5 s | ≤ 50 % rating, ≤ 1 W, ≤ 2 W |
 
-![Servo duty](../../cad/check/mech_servo_duty.png)
+![Servo duty](../../hardware/check/mech_servo_duty.png)
 
 ## 3D-print tolerances (PETG, 0.4 mm nozzle)
 
@@ -108,14 +108,14 @@ one print) · `lift_link` · `gripper_frame` (flange + 2 plates + posts) · `fin
 
 ## Simulating it in Fusion 360 and SolidWorks
 
-- **STEP:** `cad/step/robot_assembly.step` opens in both. It has one
+- **STEP:** `hardware/step/robot_assembly.step` opens in both. It has one
   component per moving group: `grp_fixed`, `grp_turret`, `grp_crank`, `grp_lift`, `grp_wrist`,
   `grp_finger_L`, `grp_finger_R`, `grp_can`.
 - **Fusion 360:** run the script `personal/backend/cad/fusion_animate/`. It imports the STEP,
   plays the firmware sequence, and runs Fusion's own interference check at the end of every
   move. Its transforms match the model to 1e-14. It **has not been run inside Fusion yet**; if
   an API call fails, it reports which one.
-- **SolidWorks:** open the STEP and mate the groups. The joints are listed in `cad/README.md`.
+- **SolidWorks:** open the STEP and mate the groups. The joints are listed in `hardware/README.md`.
 
 ## Verify before printing
 

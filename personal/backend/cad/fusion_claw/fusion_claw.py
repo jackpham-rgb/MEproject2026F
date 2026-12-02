@@ -3,7 +3,7 @@
 How to run (Fusion 360 -> Shift+S, or UTILITIES -> ADD-INS -> Scripts and Add-Ins):
   1. Click "+" and pick this folder (it must be named fusion_claw), select "fusion_claw", Run.
   2. When asked, choose claw.step. claw_sequence.json must be in the same folder
-     (both come from cad/claw/).
+     (both come from hardware/claw/).
   3. An explanation box appears first. Press OK and the claw plays: open -> close on the can ->
      hold -> release 25° -> open fully. The step name and servo angle show in the progress bar.
   4. "Play again?" at the end replays without re-importing.
@@ -73,7 +73,7 @@ def run(context):
     ui = app.userInterface
     try:
         dlg = ui.createFileDialog()
-        dlg.title = "Choose claw.step (cad/claw/)"
+        dlg.title = "Choose claw.step (hardware/claw/)"
         dlg.filter = "STEP (*.step;*.stp)"
         if dlg.showOpen() != adsk.core.DialogResults.DialogOK:
             return

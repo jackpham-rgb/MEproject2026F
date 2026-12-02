@@ -1,7 +1,7 @@
 """Plan C (before 3D printers: shop-built) and Plan E (online designs + engineering advice, DUM-E style) in 3D.
 
     python3.13 personal/backend/cad/plans.py  ->  web/data/planc.json, web/data/plane.json, web/data/fixes_summary.json
-                                          cad/plans/report_c.txt, cad/plans/report_e.txt
+                                          hardware/plans/report_c.txt, hardware/plans/report_e.txt
 
 Both use the hybrid's checked kinematics (MG90S turntable on the 6807, MG996R shoulder driving an equal-link
 parallelogram, the same wrist and claw position) so the firmware sequence and the collision check carry over.
@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 import hybrid as H  # noqa: E402
 from model import P, box, cyl, cyl_dir, moved, trsf_axes, micro_servo_local  # noqa: E402
 
-DIR = os.path.join(ROOT, "cad", "plans")
+DIR = os.path.join(ROOT, "hardware", "plans")
 IN = 25.4
 T8 = IN / 8                                    # 1/8" aluminium plate / angle
 AL = 0.0027                                    # g/mm3 aluminium

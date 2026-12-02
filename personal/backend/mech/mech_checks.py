@@ -4,7 +4,7 @@
 
 Uses the real CAD solids (mass, centre of gravity, inertia tensor of every part) and the firmware's
 real move times and eased (minimum-jerk) profiles. Every result is compared with a stated limit
-and marked PASS / FAIL. Writes cad/check/mech_report.txt and cad/check/mech_*.png.
+and marked PASS / FAIL. Writes hardware/check/mech_report.txt and hardware/check/mech_*.png.
 
 Material / component values marked EST are typical datasheet values, not measurements.
 """
@@ -33,7 +33,7 @@ import model as M  # noqa: E402
 import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 import check as C  # noqa: E402  (support-footprint hull helpers)
 
-OUT = os.path.join(ROOT, "cad", "check")
+OUT = os.path.join(ROOT, "hardware", "check")
 G = 9.81
 P = M.P
 FW = M.FW
@@ -630,5 +630,5 @@ for a, i, v, l, res in results:
 head.append("")
 open(os.path.join(OUT, "mech_report.txt"), "w").write("\n".join(head + ["DETAILS", ""] + lines) + "\n")
 print("\n".join(head))
-print(f"wrote cad/check/mech_report.txt, cad/check/mech_servo_duty.png")
+print(f"wrote hardware/check/mech_report.txt, hardware/check/mech_servo_duty.png")
 sys.exit(1 if n_fail else 0)

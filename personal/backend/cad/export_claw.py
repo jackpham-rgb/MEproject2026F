@@ -2,9 +2,9 @@
 
     python3.13 personal/backend/cad/export_claw.py
 
-cad/claw/claw.step               gripper frame + SG90 + wrist servo/horn (grp_frame), the two geared
+hardware/claw/claw.step               gripper frame + SG90 + wrist servo/horn (grp_frame), the two geared
                                  arms (grp_finger_L, grp_finger_R) and the can (grp_can), wrist upright
-cad/claw/claw_sequence.json      arm angle per frame for close -> hold -> release 25° -> open, plus the
+hardware/claw/claw_sequence.json      arm angle per frame for close -> hold -> release 25° -> open, plus the
                                  arm pivots (and 4x4 matrices for reference), read by personal/backend/cad/fusion_claw/
 
 Angles are the firmware's (GRIP_OPEN 20°, GRIP_CLOSED 95°, GRIP_RELEASE 70°) and the arm motion is
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # repo root (ba
 sys.path.insert(0, HERE)
 import model as M  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "claw")
+OUT = os.path.join(ROOT, "hardware", "claw")
 os.makedirs(OUT, exist_ok=True)
 
 FRAME = ("gripper_frame", "can_bumper", "gripper_servo_SG90", "axle_R", "wrist_horn", "wrist_servo")
@@ -75,7 +75,7 @@ def main():
         grip = to
     json.dump(dict(frame_dt=dt, pivot_x=M.P["pivot_x"], pivot_y=M.P["pivot_y"], captions=CAPTION, samples=samples), open(os.path.join(OUT, "claw_sequence.json"), "w"))
     render_preview(parts, samples)
-    print(f"wrote cad/claw/claw.step, claw_sequence.json ({len(samples)} frames, {len(samples) * dt:.1f} s), claw_open_close.png")
+    print(f"wrote hardware/claw/claw.step, claw_sequence.json ({len(samples)} frames, {len(samples) * dt:.1f} s), claw_open_close.png")
 
 
 def render_preview(parts, samples):

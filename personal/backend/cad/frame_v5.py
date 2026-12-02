@@ -1,6 +1,6 @@
 """Gripper frame (strong outer post): frame v4 with the OUTER servo-tab post's strip widened outward.
 
-    python3.13 personal/backend/cad/frame_v5.py  ->  cad/print/stl/CA-426_gripper_frame_strong.stl, cad/frame_v5/report.txt + renders
+    python3.13 personal/backend/cad/frame_v5.py  ->  hardware/stl/CA-426_gripper_frame_strong.stl, hardware/frame_v5/report.txt + renders
 
 Why (2026-11-30): the outer tab post broke again. Its screw pilot sat 3 mm from the plate's outer edge, so the wall that
 holds the screw was ~2 mm thick and split along the layers. Here the outer strip grows 4.5 mm outward (x -35.5..-31),
@@ -22,8 +22,8 @@ import frame_v4 as F4  # noqa: E402
 import model as M  # noqa: E402
 from model import P, TOL, box, cyl  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "frame_v5")
-STL = os.path.join(ROOT, "cad", "print", "stl")
+OUT = os.path.join(ROOT, "hardware", "frame_v5")
+STL = os.path.join(ROOT, "hardware", "stl")
 X_OUT = -35.5
 
 

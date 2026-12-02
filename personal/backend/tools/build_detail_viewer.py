@@ -9,7 +9,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-OUT = os.path.join(ROOT, "cad", "check")
+OUT = os.path.join(ROOT, "hardware", "check")
 mesh = json.load(open(os.path.join(ROOT, "personal", "backend", "cad", "build", "viewer_mesh.json")))
 report = open(os.path.join(OUT, "check_report.txt")).read()
 mass = list(csv.DictReader(open(os.path.join(OUT, "mass_table.csv"))))

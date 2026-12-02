@@ -26,7 +26,7 @@ ROWS_DONE = [   # 2026-11-28 / 29: measured, applied (kept for the record, not s
     ("S1-S6", "SG90 single-arm horn: hub Ø / height / arm / width hub / width tip / length", "7.0 / 3.9 / 1.4 / 5.3 / 4.24 / 16.15"),
 ]
 ROWS = [
-    # id, section, what, how, cad/typical, lo, hi, kind, if outside  (kind "num" in mm or deg; "yesno": first option is OK)
+    # id, section, what, how, hardware/typical, lo, hi, kind, if outside  (kind "num" in mm or deg; "yesno": first option is OK)
     ("L3", "Lift: why the servo got hot", "Horn angle at the bottom (servo at 30°)",
      "CA-304 in the 17.4 mm hole. lift_test: b (find the bottom), then a phone level app on the horn arm: degrees below horizontal",
      20.0, 12.0, 28.0, "num", "Over 28: the knee is near (it locks at 52). Pull the horn off, turn it one spline tooth (18°) up, press it back on, b again"),

@@ -10,7 +10,7 @@ drawn between their two tie points with their real cable length, leaving each ti
 run and sagging downward. That shape is an estimate of how the loop drapes; what is exact is the
 distance and wrap angle between the tie points, so the slack check uses those.
 
-Writes personal/backend/cad/build/wiring_motion.json and cad/wiring/wiring_motion_report.txt.
+Writes personal/backend/cad/build/wiring_motion.json and hardware/wiring/wiring_motion_report.txt.
 """
 import json
 import math
@@ -238,12 +238,12 @@ def main():
         rep.append(f"     tied runs, closest part: {worst_gap[0]:.1f} mm ({worst_gap[1]})")
         rep.append(f"     loops (draped), closest part: {worst_loop[0]:.1f} mm ({worst_loop[1]})" + ("  = resting on it" if worst_loop[0] < 0.6 else ""))
     rep += ["", "RESULT: " + ("ALL PASS" if ok else "FAIL")]
-    open(os.path.join(ROOT, "cad", "wiring", "wiring_motion_report.txt"), "w").write("\n".join(rep) + "\n")
+    open(os.path.join(ROOT, "hardware", "wiring", "wiring_motion_report.txt"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep))
     json.dump(dict(actions=[dict(name=a[0], joint=a[1], start=None, target=a[2], frames=a[3], servo=a[4], note=a[5]) for a in ACTIONS],
                    start=START, wires=[dict(name=w["name"], color=w["color"], r=w["r"]) for w in W], frames=frames),
               open(os.path.join(HERE, "build", "wiring_motion.json"), "w"), separators=(",", ":"))
-    print("wrote personal/backend/cad/build/wiring_motion.json, cad/wiring/wiring_motion_report.txt")
+    print("wrote personal/backend/cad/build/wiring_motion.json, hardware/wiring/wiring_motion_report.txt")
     sys.exit(0 if ok else 1)
 
 

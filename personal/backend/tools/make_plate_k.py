@@ -1,6 +1,6 @@
 """Plate k: turret plate CA-201 with the horn spacer built in (CA-205), from the 2026-11-29 measurements.
 
-    python3.13 personal/backend/tools/make_plate_k.py  ->  cad/print/stl/CA-205_turret_plate_boss.stl, cad/print/reprint/reprint_k.3mf
+    python3.13 personal/backend/tools/make_plate_k.py  ->  hardware/stl/CA-205_turret_plate_boss.stl, hardware/print_plates/reprint_k.3mf
 
 Measured: horn top 7.6 mm below the bearing top (on the base); the plate's underside inside the hub 1.94 mm above the
 bearing top (CAD 1.0); hub recess 7.33 deep (CAD 7.40). So a solid boss 7.6 + 1.94 = 9.54 mm tall from the plate's
@@ -82,7 +82,7 @@ def main():
         if best is None or key > best[0]:
             best = (key, label, o)
     print("orientation:", best[1])
-    cq.exporters.export(cq.Workplane().add(best[2]), os.path.join(ROOT, "cad", "print", "stl", "CA-205_turret_plate_boss.stl"),
+    cq.exporters.export(cq.Workplane().add(best[2]), os.path.join(ROOT, "hardware", "stl", "CA-205_turret_plate_boss.stl"),
                         tolerance=0.02, angularTolerance=0.1)
     import make_reprint as MR
     plate_def = [p for p in MR.PLATES if p[0][0] == "k"]

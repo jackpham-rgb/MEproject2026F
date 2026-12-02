@@ -1,7 +1,7 @@
 // Assembly manual, step 2 of 2: line drawings for every step + the printable manual.
 //   python3.13 personal/backend/cad/export.py && python3.13 personal/backend/tools/make_manual.py && node personal/backend/tools/render_manual.js
 // Reads personal/backend/cad/build/viewer_mesh.json (parts in place) and manual_steps.json (steps).
-// Writes docs/manual/step_NN.png, cover.png, parts.png and Assembly_Manual.pdf (+ .html).
+// Writes docs/manual/step_NN.png, cover.png, parts.png and hardware/Assembly_Manual.pdf (+ .html).
 // PART E (circuit + electronics bench test) is pulled from docs/04_wiring.md (Wire list) and
 // docs/13_electronics_bench_test.md, so edit those docs, not this file, and re-run.
 const fs = require("fs"), path = require("path");
@@ -294,10 +294,10 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   H += ePage("E4", "If something is wrong", mdSection("docs/13_electronics_bench_test.md", "3. If something"));
   H += ePage("E1c", "Cable labels and tray", mdSection("docs/04_wiring.md", "Cable labels and tray") +
     `<h2 style="margin-top:6mm">Then: PART P, printing, and PART M, the mechanics</h2><p>Print the parts on the next page, then follow steps 1–${steps.length}. Keep the bench-test wiring: it moves into the tray in step ${steps.length - 2}.</p>`);
-  // ---------------- PART P: what to print (as built). Files in cad/print/stl/, ready-made plates + spares in cad/print/README.md
-  H += ePage("P1", "PART P: print these parts (as built)", `<table class="md"><tr><th>Part</th><th>Name</th><th>File (cad/print/stl/)</th><th>Note</th></tr><tr><td><b>CA-101</b></td><td>Base</td><td><code>CA-101_base.stl</code></td><td>as printed (23 Nov version)</td></tr><tr><td><b>CA-102</b></td><td>Electronics tray</td><td><code>CA-102_electronics_tray.stl</code></td><td></td></tr><tr><td><b>CA-201</b></td><td>Turret plate with horn boss</td><td><code>CA-205_turret_plate_boss.stl</code></td><td>the horn screws straight to it</td></tr><tr><td><b>CA-202</b></td><td>Spine</td><td><code>CA-202_spine.stl</code></td><td>8 mm lift-servo bracket + gusset</td></tr><tr><td><b>CA-203</b></td><td>Top cap</td><td><code>CA-204_top_cap_through.stl</code></td><td>rod holes through</td></tr><tr><td><b>CA-301</b></td><td>Carriage + arm</td><td><code>CA-301_carriage_arm.stl</code></td><td>4 walls, strong settings</td></tr><tr><td><b>CA-302</b></td><td>Lift link</td><td><code>CA-304_lift_link_r14.stl</code></td><td>2 notches; goes in the horn's 17.4 mm hole</td></tr><tr><td><b>CA-401</b></td><td>Gripper frame v5</td><td><code>CA-426_gripper_frame_strong.stl</code></td><td>outer tab post widened</td></tr><tr><td><b>CA-402</b></td><td>Finger, right</td><td><code>CA-412_finger_R_v2.stl</code></td><td></td></tr><tr><td><b>CA-403</b></td><td>Finger, left (v4)</td><td><code>CA-424_finger_L_v4.stl</code></td><td>pocket for the SG90 single-arm horn</td></tr><tr><td><b>CA-404</b></td><td>Can bumper</td><td><code>—</code></td><td>cut 9 × 13.5 mm from the silicone sheet</td></tr></table>
+  // ---------------- PART P: what to print (as built). Files in hardware/stl/, ready-made plates + spares in hardware/README.md
+  H += ePage("P1", "PART P: print these parts (as built)", `<table class="md"><tr><th>Part</th><th>Name</th><th>File (hardware/stl/)</th><th>Note</th></tr><tr><td><b>CA-101</b></td><td>Base</td><td><code>CA-101_base.stl</code></td><td>as printed (23 Nov version)</td></tr><tr><td><b>CA-102</b></td><td>Electronics tray</td><td><code>CA-102_electronics_tray.stl</code></td><td></td></tr><tr><td><b>CA-201</b></td><td>Turret plate with horn boss</td><td><code>CA-205_turret_plate_boss.stl</code></td><td>the horn screws straight to it</td></tr><tr><td><b>CA-202</b></td><td>Spine</td><td><code>CA-202_spine.stl</code></td><td>8 mm lift-servo bracket + gusset</td></tr><tr><td><b>CA-203</b></td><td>Top cap</td><td><code>CA-204_top_cap_through.stl</code></td><td>rod holes through</td></tr><tr><td><b>CA-301</b></td><td>Carriage + arm</td><td><code>CA-301_carriage_arm.stl</code></td><td>4 walls, strong settings</td></tr><tr><td><b>CA-302</b></td><td>Lift link</td><td><code>CA-304_lift_link_r14.stl</code></td><td>2 notches; goes in the horn's 17.4 mm hole</td></tr><tr><td><b>CA-401</b></td><td>Gripper frame v5</td><td><code>CA-426_gripper_frame_strong.stl</code></td><td>outer tab post widened</td></tr><tr><td><b>CA-402</b></td><td>Finger, right</td><td><code>CA-412_finger_R_v2.stl</code></td><td></td></tr><tr><td><b>CA-403</b></td><td>Finger, left (v4)</td><td><code>CA-424_finger_L_v4.stl</code></td><td>pocket for the SG90 single-arm horn</td></tr><tr><td><b>CA-404</b></td><td>Can bumper</td><td><code>—</code></td><td>cut 9 × 13.5 mm from the silicone sheet</td></tr></table>
     <p style="font-size:14px;margin-top:4mm">PETG, 0.4 mm nozzle, 4 walls on screw posts. Ready-made plates with settings inside, and the test-day spare kit:
-    <b>cad/print/README.md</b> (reprint_v: frame + spine · reprint_w: spare kit · reprint_x: spare carriage). Hole fits are printer-specific.</p>`);
+    <b>hardware/README.md</b> (reprint_v: frame + spine · reprint_w: spare kit · reprint_x: spare carriage). Hole fits are printer-specific.</p>`);
   if (process.env.MANUAL_MEASURE) {   // printer-tolerance pages: off (fits are printer-specific; set MANUAL_MEASURE=1 to include)
   // ---------------- MEASURE FIRST: CAD vs real, before PART M step 1 (from docs/17_tolerance_recheck.md)
   H += ePage("M0", "Measure first: CAD file vs real part (calipers)", mdSection("docs/17_tolerance_recheck.md", "How to measure") +
@@ -367,8 +367,8 @@ function bbCenter(n) { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   H += `</body></html>`;
   const html = path.join(ROOT, "docs/manual/assembly_manual.html"); fs.writeFileSync(html, H);
   const b2 = await chromium.launch(); const p2 = await b2.newPage();
-  await p2.goto("file://" + html); await p2.pdf({ path: path.join(ROOT, "Assembly_Manual.pdf"), format: "A4", landscape: true, printBackground: true });
+  await p2.goto("file://" + html); await p2.pdf({ path: path.join(ROOT, "hardware/Assembly_Manual.pdf"), format: "A4", landscape: true, printBackground: true });
   await b2.close();
   const nPages = (H.match(/class="pg"/g) || []).length;
-  console.log(`Assembly_Manual.pdf: ${nPages} pages, ${(fs.statSync(path.join(ROOT, "Assembly_Manual.pdf")).size / 1024) | 0} KB`);
+  console.log(`hardware/Assembly_Manual.pdf: ${nPages} pages, ${(fs.statSync(path.join(ROOT, "hardware/Assembly_Manual.pdf")).size / 1024) | 0} KB`);
 })();

@@ -4,10 +4,10 @@ Fusion's own interference check at the end of every move.
 How to run (Fusion 360 -> UTILITIES -> ADD-INS -> Scripts and Add-Ins):
   1. Click "+" next to My Scripts, pick the folder personal/backend/cad/fusion_animate, select
      "fusion_animate", and press Run.
-  2. When asked, choose cad/step/robot_assembly.step. fusion_sequence.json must be in
-     the same cad/step/ folder (it is, after running personal/backend/cad/export.py).
+  2. When asked, choose hardware/step/robot_assembly.step. fusion_sequence.json must be in
+     the same hardware/step/ folder (it is, after running personal/backend/cad/export.py).
   3. Choose Yes for the guided tour (a box explains each motor before its move, slow playback)
-     or No for the full run with Fusion's interference check (log: cad/step/fusion_interference_log.txt).
+     or No for the full run with Fusion's interference check (log: hardware/step/fusion_interference_log.txt).
   4. At the end it asks "Play again?" (no re-import needed).
 
 The script opens a NEW design (Direct modeling, so occurrences can be moved freely) and leaves
@@ -15,7 +15,7 @@ your other documents alone. Kinematics are identical to model.py / check.py.
 
 NOT YET RUN IN FUSION: this script was written without access to Fusion 360. If an API call
 fails, the message box shows which one; the STEP itself opens normally in Fusion and
-SolidWorks either way (see cad/README.md for setting up the joints by hand).
+SolidWorks either way (see hardware/README.md for setting up the joints by hand).
 """
 import json
 import math
@@ -146,7 +146,7 @@ def run(context):
     ui = app.userInterface
     try:
         dlg = ui.createFileDialog()
-        dlg.title = "Choose cad/step/robot_assembly.step"
+        dlg.title = "Choose hardware/step/robot_assembly.step"
         dlg.filter = "STEP (*.step;*.stp)"
         if dlg.showOpen() != adsk.core.DialogResults.DialogOK:
             return

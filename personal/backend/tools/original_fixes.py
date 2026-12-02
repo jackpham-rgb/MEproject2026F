@@ -1,6 +1,6 @@
 """Tab "1 · Original": the 23 Nov guide (git 674829a) + fixes a person can actually do on the parts already printed.
 
-    python3.13 personal/backend/tools/original_fixes.py  ->  web/data/original.json, cad/print/fix/horn_spacer_5mm.stl
+    python3.13 personal/backend/tools/original_fixes.py  ->  web/data/original.json, hardware/print/fix/horn_spacer_5mm.stl
 
 Rule for every fix: no working inside an assembled part, no sanding hidden faces, no drilling into metal.
 The worst one was "sand 5 mm off the 2 servo blocks inside the base" (the old CAD had the MG996R 5 mm too tall, so
@@ -47,7 +47,7 @@ def old_base_check(horn, spacer, tips):
     shutil.rmtree(tmp, ignore_errors=True)
     return json.loads(r.stdout.strip().splitlines()[-1])
 OUT = os.path.join(ROOT, "web", "data", "original.json")
-FIX = os.path.join(ROOT, "cad", "print", "fix")
+FIX = os.path.join(ROOT, "hardware", "print", "fix")
 
 
 def mesh(owner, shape, kind, color):
@@ -71,10 +71,10 @@ def main():
     print("vs the base as printed:", chk)
     clash = sp.intersect(tp).val().Volume()
     cq.exporters.export(sp, os.path.join(FIX, "horn_spacer_5mm.stl"), tolerance=0.02, angularTolerance=0.1)
-    cq.exporters.export(sp, os.path.join(ROOT, "cad", "print", "stl", "CA-104_horn_spacer.stl"), tolerance=0.02, angularTolerance=0.1)  # for the plates
+    cq.exporters.export(sp, os.path.join(ROOT, "hardware", "stl", "CA-104_horn_spacer.stl"), tolerance=0.02, angularTolerance=0.1)  # for the plates
     import print_prep as PP
     R.DIR = FIX
-    t = R.slice_one(sp.val(), "horn_spacer_5mm", os.path.join(ROOT, "cad", "print", "reprint", "reprint_a.ini"), PP, keep=True)
+    t = R.slice_one(sp.val(), "horn_spacer_5mm", os.path.join(ROOT, "hardware", "print_plates", "reprint_a.ini"), PP, keep=True)
     print(f"spacer vs turret plate overlap {clash:.1f} mm3; print {t}")
 
     # ---- 3D: real-height MG996R (tabs where they are, spline 5 mm lower), horn 5 mm lower, the spacer, longer screws
@@ -125,7 +125,7 @@ def main():
             s["fit"] = ("<b>Why the spacer:</b> the old CAD had the MG996R 5 mm too tall, so the real spline stops 5 mm short of the "
                         "plate. Sanding the 2 blocks inside the base would fix it, but they're hard to reach and must come out exactly "
                         "level. The spacer is a 23-minute print and leaves the base untouched (checked in CAD: it fits inside the "
-                        "plate's hub). File: cad/print/fix/horn_spacer_5mm.stl.")
+                        "plate's hub). File: hardware/print/fix/horn_spacer_5mm.stl.")
     d["known_issues"] = [
         ["MG996R spline stops 5 mm short of the turret horn", "<b>Don't sand the blocks inside the base.</b> Trim the round horn to "
          "Ø21 mm on the table (so it clears the servo blocks as it turns), put it on the spline where it is, drop a printed <b>5 mm horn spacer</b> on it (23 min print) and use 4 × #2 × 5/8″ screws through the plate. "

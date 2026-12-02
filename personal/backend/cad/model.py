@@ -136,7 +136,7 @@ TOL = dict(
     gear_backlash=0.2, # added to the gear centre distance (the printed gears mesh well: unchanged)
 )
 # A CALIBRATED printer (print service, makerspace) prints holes close to size: export with the nominal fits instead
-# of this CR-6 SE's +1 mm correction:  CA_NOMINAL_HOLES=1 python3.13 personal/backend/cad/print_prep.py  -> cad/print/nominal/
+# of this CR-6 SE's +1 mm correction:  CA_NOMINAL_HOLES=1 python3.13 personal/backend/cad/print_prep.py  -> hardware/print/nominal/
 import os as _os  # noqa: E402
 if _os.environ.get("CA_NOMINAL_HOLES"):
     TOL.update(n6_clear=3.9, n6_pilot=2.9, n6_head=7.2, n8_clear=4.6, n8_pilot=3.5, servo_pilot=1.7, servo_run=2.4,

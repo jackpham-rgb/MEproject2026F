@@ -1,6 +1,6 @@
 """Claw v4: claw v3 with the SG90 SINGLE-ARM horn, whole (no cutting), pointing outward-forward in the left finger (140°), away from the right gear.
 
-    python3.13 personal/backend/cad/claw_v4.py  ->  cad/print/stl/CA-424_finger_L_v4.stl, cad/claw_v4/report.txt + renders
+    python3.13 personal/backend/cad/claw_v4.py  ->  hardware/stl/CA-424_finger_L_v4.stl, hardware/claw_v4/report.txt + renders
 
 Horn measured 2026-11-29: hub Ø7.0, total height 3.9 (hub top to arm underside), arm 1.4 thick, 5.3 wide at the hub,
 4.24 at the tip, hub centre -> tip 16.15. The arm points along the finger's arm, AWAY from the right gear: the teeth on
@@ -22,8 +22,8 @@ import claw_v2 as C  # noqa: E402
 import claw_v3 as C3  # noqa: E402
 from model import cyl  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "claw_v4")
-STL = os.path.join(ROOT, "cad", "print", "stl")
+OUT = os.path.join(ROOT, "hardware", "claw_v4")
+STL = os.path.join(ROOT, "hardware", "stl")
 PVX, PVY, FZ0, FZ1 = C.PVX, C.PVY, C.FZ0, C.FZ1
 HUB_D, H_TOT, ARM_T, W_HUB, W_TIP, L_TIP = 7.0, 3.9, 1.4, 5.3, 4.24, 16.15
 H_Z0 = C.SPL_TIP + 3.0 - H_TOT                 # arm underside: hub top = spline tip + 3 -> 3.0 mm of grip

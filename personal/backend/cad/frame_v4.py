@@ -1,6 +1,6 @@
 """Gripper frame v4: frame v3 with the two servo-tab posts grown into solid ribs that stand on the print bed.
 
-    python3.13 personal/backend/cad/frame_v4.py  ->  cad/print/stl/CA-425_gripper_frame_v4.stl, cad/frame_v4/report.txt + renders
+    python3.13 personal/backend/cad/frame_v4.py  ->  hardware/stl/CA-425_gripper_frame_v4.stl, hardware/frame_v4/report.txt + renders
 
 Why (2026-11-30): printed flange-down, frame v3's outer tab post sticks out sideways from a thin 5.4 x 2.5 mm strip of the
 top plate and sits on a support: prying the support off snaps it. v4 adds a rib on top of the top plate under each post,
@@ -22,8 +22,8 @@ import claw_v4 as C4  # noqa: E402
 import model as M  # noqa: E402
 from model import P, box  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "frame_v4")
-STL = os.path.join(ROOT, "cad", "print", "stl")
+OUT = os.path.join(ROOT, "hardware", "frame_v4")
+STL = os.path.join(ROOT, "hardware", "stl")
 
 
 def ribs(tab_z):

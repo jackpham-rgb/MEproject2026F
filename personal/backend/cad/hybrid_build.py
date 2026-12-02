@@ -4,7 +4,7 @@
 
 Parts come from hybrid.build(); every screw is placed at its real hole (head point = under the head, axis = the way it
 drives). The claw is identical to Concept A, so its steps, screws and glue are taken from web/data/assembly.json.
-Checks: every screw's body must reach the part it threads into and stay out of anything else (cad/hybrid/screws.txt).
+Checks: every screw's body must reach the part it threads into and stay out of anything else (hardware/hybrid/screws.txt).
 """
 import json
 import math
@@ -79,7 +79,7 @@ def main():
         lines.append(f"  {s['name']} {s['kind']:>4} {s['owner']:<24} into {s['into']:<22} bite {bite:5.1f} mm3  "
                      f"{'PASS' if ok else 'FAIL ' + ', '.join(hits)}")
     lines.append(f"RESULT: {'every screw reaches its part and hits nothing else' if not bad else f'{bad} screw(s) wrong'}")
-    open(os.path.join(ROOT, "cad", "hybrid", "screws.txt"), "w").write("SCREWS (hybrid build)\n" + "\n".join(lines) + "\n")
+    open(os.path.join(ROOT, "hardware", "hybrid", "screws.txt"), "w").write("SCREWS (hybrid build)\n" + "\n".join(lines) + "\n")
     print("\n".join(lines))
 
     # ---- meshes: hybrid parts + new screws + the claw's screws and glue from the main guide
@@ -269,7 +269,7 @@ def main():
                     break
             bad += bool(best)
             lines.append(f"  step {st['n']:>2} {nm} {x['kind']:>4} {x['owner']:<22} {'PASS' if not best else 'BLOCKED by ' + ', '.join(best)}")
-    open(os.path.join(ROOT, "cad", "hybrid", "screws.txt"), "w").write("SCREWS (hybrid build)\n" + "\n".join(lines) + "\n")
+    open(os.path.join(ROOT, "hardware", "hybrid", "screws.txt"), "w").write("SCREWS (hybrid build)\n" + "\n".join(lines) + "\n")
     print("\n".join(lines[-len([1 for st in steps for _ in st['screws']]) - 1:]))
 
     groups = {**group}

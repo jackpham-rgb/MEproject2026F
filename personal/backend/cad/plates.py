@@ -1,5 +1,5 @@
 """Pack the print-ready STLs onto build plates -> archive/print_old_plates/ (the original plates 0-3 + Plan P).
-The plates in use are cad/print/plates/plate_A..E (personal/backend/tools/make_plate_files.py); pack() / write_3mf() here are shared.
+The plates in use are hardware/print/plates/plate_A..E (personal/backend/tools/make_plate_files.py); pack() / write_3mf() here are shared.
 
     python3.13 personal/backend/cad/print_prep.py   # oriented STLs + print_table.csv
     python3.13 personal/backend/cad/plates.py       # plates
@@ -20,7 +20,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # repo root (backend lives in personal/)
-PR = os.path.join(ROOT, "cad", "print")
+PR = os.path.join(ROOT, "hardware", "print")
 OUT = os.path.join(ROOT, "archive", "print_old_plates")
 BED = (235.0, 235.0)   # Creality CR-6 SE
 EDGE, GAP = 7.0, 14.0   # 14 mm: room for supports that reach past a part's edge

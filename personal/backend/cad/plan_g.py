@@ -1,6 +1,6 @@
 """Plan G: buy a ready-made arm kit and modify it for our job.
 
-    python3.13 personal/backend/cad/plan_g.py  ->  web/data/plang.json (web/assembly.html?data=plang), cad/plans/plang_*.stl
+    python3.13 personal/backend/cad/plan_g.py  ->  web/data/plang.json (web/assembly.html?data=plang), hardware/plans/plang_*.stl
 
 Kit: a 4-DOF acrylic arm with MG90S servos (base turn, shoulder, elbow, claw), e.g. the ThinkRobotics listing: 90 mm
 claw opening, 200 mm reach, 180 mm tall, 95 mm wide. The kit is drawn from those listed sizes (grey, approximate:
@@ -25,7 +25,7 @@ import redesign as R  # noqa: E402
 from model import P, box, cyl, cyl_dir, moved, trsf_axes, micro_servo_local  # noqa: E402
 
 OUT = os.path.join(ROOT, "web", "data", "plang.json")
-DIR = os.path.join(ROOT, "cad", "plans")
+DIR = os.path.join(ROOT, "hardware", "plans")
 IN = 25.4
 Z0 = 0.75 * IN                                      # kit stands on the plywood board
 GZ = P["grip_z"]
@@ -128,7 +128,7 @@ def main():
     rep.append("FLIP: our MG90S turns the claw 180 deg about the forearm axis (the kit has no wrist roll: this is the main change)")
     import print_prep as PP
     R.DIR = DIR
-    ini = os.path.join(ROOT, "cad", "print", "reprint", "reprint_a.ini")
+    ini = os.path.join(ROOT, "hardware", "print_plates", "reprint_a.ini")
     tt = {n: R.slice_one(sh[n], "plang_" + n, ini, PP, keep=True) for n in ("wrist_adapter", "claw_adapter")}
     rep.append("PRINT: wrist adapter " + tt["wrist_adapter"] + ", claw adapter " + tt["claw_adapter"])
     print("\n".join(rep))

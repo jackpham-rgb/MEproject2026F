@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), os = require("os"), { execFile
 const { chromium } = require("playwright");
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const rd = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const rep = rd("cad/wiring/wiring_motion_report.txt").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const rep = rd("hardware/wiring/wiring_motion_report.txt").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const page = rd("web/wiring_motion_template.html").replace("__REPORT__", () => rep)
   .replace("__MESH__", () => rd("personal/backend/cad/build/wiring_mesh.json")).replace("__MOTION__", () => rd("personal/backend/cad/build/wiring_motion.json"));
 const html = path.join(ROOT, "web/wiring_motion.html");

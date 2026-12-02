@@ -1,11 +1,11 @@
-"""Plates A-E as ready files: cad/print/plates/plate_X.3mf (+ .stl).
+"""Plates A-E as ready files: hardware/print/plates/plate_X.3mf (+ .stl).
 
     python3.13 personal/backend/tools/make_plate_files.py      (run make_plate_inis.py first)
 
 The .3mf holds the plate's parts as separate objects, laid out like the manual picture, AND the plate's full
-PrusaSlicer config (cad/print/settings/plates/plate_X.ini, stored as Metadata/Slic3r_PE.config): open it in
+PrusaSlicer config (hardware/print/settings/plates/plate_X.ini, stored as Metadata/Slic3r_PE.config): open it in
 PrusaSlicer and everything is set. The .stl is the same plate as one piece for other slicers (type the
-settings from the manual page). Parts come from the unchanged cad/print/stl/ files.
+settings from the manual page). Parts come from the unchanged hardware/stl/ files.
 """
 import os
 import re
@@ -21,8 +21,8 @@ sys.path.insert(0, os.path.join(ROOT, "personal", "backend", "tools"))
 import print_economy as E  # noqa: E402
 
 PL = E.PL
-OUT = os.path.join(ROOT, "cad", "print", "plates")
-INIS = os.path.join(ROOT, "cad", "print", "settings", "plates")
+OUT = os.path.join(ROOT, "hardware", "print", "plates")
+INIS = os.path.join(ROOT, "hardware", "print", "settings", "plates")
 
 
 def main(skip=(), out=OUT, plates=None, inis=INIS, per_part=None):

@@ -1,6 +1,6 @@
 """Claw v2: deep-tooth gears, the SG90 driving the left finger DIRECTLY (no horn), servo held on both tabs.
 
-    python3.13 personal/backend/cad/claw_v2.py  ->  cad/print/stl/CA-41x_*.stl, cad/claw_v2/report.txt + renders
+    python3.13 personal/backend/cad/claw_v2.py  ->  hardware/stl/CA-41x_*.stl, hardware/claw_v2/report.txt + renders
 
 Why (2026-11-28, the user's improvised claw): with the horn the frame had no room; bolted straight to the finger the
 SG90 was held by one screw, and under load the gear tooth force (~1/3 of the drive force pushes the gears APART at 20°)
@@ -27,8 +27,8 @@ sys.path.insert(0, HERE)
 import model as M  # noqa: E402
 from model import P, TOL, box, cyl, cyl_dir, bar, moved, trsf_axes, micro_servo_local  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "claw_v2")
-STL = os.path.join(ROOT, "cad", "print", "stl")
+OUT = os.path.join(ROOT, "hardware", "claw_v2")
+STL = os.path.join(ROOT, "hardware", "stl")
 Z, PA, HA, HF, THIN = 12, 25.0, 1.00, 1.55, 0.15   # 0.42 mm flat tip: 1.3 m came to a point
 PVX, PVY = P["pivot_x"], P["pivot_y"]
 MOD = 2 * PVX / Z                                   # 16.2 / 12 = 1.35

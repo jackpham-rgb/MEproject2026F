@@ -12,7 +12,7 @@ Assembly sheet: front, top and isometric views at HOME, overall dimensions, the 
 balloons and a parts list.
 
 Writes docs/drawings/<part no>_<name>.pdf, docs/drawings/CA-000_assembly.pdf,
-Drawings.pdf and a PNG preview of every sheet.
+hardware/Drawings.pdf and a PNG preview of every sheet.
 """
 import csv
 import math
@@ -57,7 +57,7 @@ PN = {"base": ("CA-101", "Base", 1), "electronics_tray": ("CA-102", "Electronics
       "carriage_arm": ("CA-301", "Carriage + arm", 1), "lift_link": ("CA-302", "Lift link", 1),
       "gripper_frame": ("CA-401", "Gripper frame v5", 1), "finger_R": ("CA-402", "Finger, right", 1),
       "finger_L": ("CA-403", "Finger, left", 1), "can_bumper": ("CA-404", "Can bumper", 1)}
-MASS = {r["part"]: float(r["mass_g"]) for r in csv.DictReader(open(os.path.join(ROOT, "cad", "check", "mass_table.csv")))}
+MASS = {r["part"]: float(r["mass_g"]) for r in csv.DictReader(open(os.path.join(ROOT, "hardware", "check", "mass_table.csv")))}
 MASS.setdefault("tolerance_coupon", 10.81 * 1.27 * 0.60)
 
 T = model.TOL
@@ -272,7 +272,7 @@ def part_sheet(p, sheet_no, n_sheets):
     fig, ax, (tbx, tby) = new_sheet([("PART NO.", pno), ("TITLE", title), ("MATERIAL", p["material"] + ("  (cut from sheet)" if p["material"] == "silicone" else "  printed, 0.4 mm nozzle")),
                                      ("MASS", f"{MASS.get(p['name'], 0):.1f} g (CAD, 60 % fill)"), ("QTY", f"{qty} per robot"),
                                      ("SCALE", scale_label(s)), ("UNITS", "mm   ·   general tolerance ±0.2"),
-                                     ("SOURCE", "cad/step/parts/" + p["name"] + ".step  (as built: personal/backend/cad/as_built.py)")], sheet_no, n_sheets)
+                                     ("SOURCE", "hardware/step/parts/" + p["name"] + ".step  (as built: personal/backend/cad/as_built.py)")], sheet_no, n_sheets)
     ax.text(12, SHEET_H - 14, f"{pno}  {title}", fontsize=11, weight="bold")
     place = {"front": (fx, fy), "top": (fx, fy + H * s + gap), "right": (fx + L * s + gap, fy)}
     for v, (ox, oy) in place.items():
@@ -368,7 +368,7 @@ def assembly_sheet(parts, sheet_no, n_sheets):
     s = 0.2
     fig, ax, (tbx, tby) = new_sheet([("PART NO.", "CA-000"), ("TITLE", "Can flipping robot arm (HOME pose)"),
                                      ("MASS", "≈ 571 g robot + 15 g can (CAD)"), ("SCALE", "1:5 (front, top)"),
-                                     ("UNITS", "mm"), ("SOURCE", "cad/step/robot_assembly.step")], sheet_no, n_sheets)
+                                     ("UNITS", "mm"), ("SOURCE", "hardware/step/robot_assembly.step")], sheet_no, n_sheets)
     ax.text(12, SHEET_H - 14, "CA-000  Can flipping robot arm, as built, HOME pose (arm at START)", fontsize=11, weight="bold")
     fx, fy = 22.0, 76.0
     xf0, yf0, xf1, yf1 = ext["front"]
@@ -410,7 +410,7 @@ def assembly_sheet(parts, sheet_no, n_sheets):
         ("CA-P06", "Linear bearing LM6UU", "buy", 4), ("CA-P07", "Steel rod 6 × 112 mm", "buy", 2),
         ("CA-P01", "Arduino Uno R3", "buy", 1), ("CA-P09", "Buck converter XL4015", "buy", 1)]
     px0, py0 = 202, SHEET_H - 22
-    ax.text(px0, py0, "PARTS LIST (full BOM: BOM.md)", fontsize=6, weight="bold")
+    ax.text(px0, py0, "PARTS LIST (full BOM: hardware/BOM.md)", fontsize=6, weight="bold")
     for i, (pn, nm, mat, q) in enumerate(pl):
         yy = py0 - 4 - i * 3.3
         ax.text(px0, yy, pn, fontsize=4.8); ax.text(px0 + 14, yy, nm, fontsize=4.8); ax.text(px0 + 52, yy, mat, fontsize=4.8); ax.text(px0 + 66, yy, str(q), fontsize=4.8)
@@ -428,13 +428,13 @@ def main():
     for i, p in enumerate(order, 2):
         figs.append((f"{PN[p['name']][0]}_{p['name']}", part_sheet(p, i, n)))
         print("drew", PN[p["name"]][0], p["name"])
-    with PdfPages(os.path.join(ROOT, "Drawings.pdf")) as allpdf:
+    with PdfPages(os.path.join(ROOT, "hardware/Drawings.pdf")) as allpdf:
         for name, fig in figs:
             fig.savefig(os.path.join(OUT, name + ".pdf"))
             fig.savefig(os.path.join(OUT, name + ".png"), dpi=110)
             allpdf.savefig(fig)
             plt.close(fig)
-    print(f"wrote {len(figs)} sheets to docs/drawings/ + Drawings.pdf")
+    print(f"wrote {len(figs)} sheets to docs/drawings/ + hardware/Drawings.pdf")
 
 
 if __name__ == "__main__":

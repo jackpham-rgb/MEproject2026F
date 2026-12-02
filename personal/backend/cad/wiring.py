@@ -4,8 +4,8 @@
     node personal/backend/tools/render_wiring_360.js   # 360 GIF / MP4 / stills from the mesh
 
 Writes
-  cad/wiring/wiring_harness.step   the wires as solids (open with robot_assembly.step)
-  cad/wiring/wiring_report.txt     clearances in every motion pose, service-loop slack, lead lengths
+  hardware/wiring/wiring_harness.step   the wires as solids (open with robot_assembly.step)
+  hardware/wiring/wiring_report.txt     clearances in every motion pose, service-loop slack, lead lengths
   personal/backend/cad/build/wiring_mesh.json   parts + wires for the 360 page (web/wiring_360.html)
 
 How the wires are tucked in (home pose, numbers = labels in the 360 view)
@@ -43,7 +43,7 @@ sys.path.insert(0, HERE)
 import model as M  # noqa: E402
 import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 
-OUT = os.path.join(ROOT, "cad", "wiring")
+OUT = os.path.join(ROOT, "hardware", "wiring")
 BUILD = os.path.join(HERE, "build")
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(BUILD, exist_ok=True)
@@ -536,7 +536,7 @@ def main():
             nbad += 1
             print("sweep failed:", w["name"], e)
     asm.export(os.path.join(OUT, "wiring_harness.step"))
-    print(f"wrote cad/wiring/wiring_harness.step ({len(W) - nbad} wires), wiring_report.txt, personal/backend/cad/build/wiring_mesh.json")
+    print(f"wrote hardware/wiring/wiring_harness.step ({len(W) - nbad} wires), wiring_report.txt, personal/backend/cad/build/wiring_mesh.json")
     sys.exit(0 if ok else 1)
 
 

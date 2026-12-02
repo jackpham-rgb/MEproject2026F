@@ -1,10 +1,10 @@
 """Reprint of the parts that need accurate fits, with easier supports, walls-over-infill and faster speeds.
 
     python3.13 personal/backend/tools/make_reprint.py
-      -> cad/print/reprint/reprint_1..3.3mf (+ .ini, .stl, .png)  open in PrusaSlicer (Ctrl+O, "Yes"), slice, print
+      -> hardware/print_plates/reprint_1..3.3mf (+ .ini, .stl, .png)  open in PrusaSlicer (Ctrl+O, "Yes"), slice, print
 
 RUN IT AGAIN AFTER `TOL` IN personal/backend/cad/model.py IS CORRECTED FROM THE TOLERANCE GAUGE (and after print_prep.py):
-the STLs come from cad/print/stl/, which carry the hole sizes.
+the STLs come from hardware/stl/, which carry the hole sizes.
 
 Rules (docs/19_reprint_strategy.md, with sources):
   supports  organic ("tree"), from the build plate only, top contact Z distance 0.25 mm, 2 interface layers
@@ -23,7 +23,7 @@ import make_plate_files as F  # noqa: E402
 import make_plate_inis as I  # noqa: E402
 import print_economy as E  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "print", "reprint")
+OUT = os.path.join(ROOT, "hardware", "print_plates")
 # easy-to-remove supports (docs/19; plus the "thin + hollow" guide: support lines ~half the normal width, sparse base,
 # spaced interface): organic tree from the bed, 0.2 top / 0.2 bottom gap. Round 2 (after reprint_5's stringy, saggy
 # underside): interface 0.7 -> 0.35 mm apart and top gap 0.25 -> 0.2 (flatter underside), support lines 0.25 -> 0.3
@@ -167,13 +167,13 @@ PER_PART = {"CA-301_carriage_arm": {"perimeters": "5", "fill_density": "30%", "f
 def stability():
     """Every reprint part, every way it can lie on the bed: contact area, height, tip ratio. The orientation used is
     print_prep's choice (stable footprint first, then press fits vertical, then least overhang). Parts that sit on a
-    small area or stand tall for their footprint get a 5 mm brim. Writes cad/print/reprint/STABILITY.md."""
+    small area or stand tall for their footprint get a 5 mm brim. Writes hardware/print_plates/STABILITY.md."""
     sys.path.insert(0, os.path.join(ROOT, "personal", "backend", "cad"))
     import drawings as D
     import model as M
     import print_prep as PP
     import csv
-    chosen = {r["part_no"]: r["bed_face"] for r in csv.DictReader(open(os.path.join(ROOT, "cad", "print", "print_table.csv")))}
+    chosen = {r["part_no"]: r["bed_face"] for r in csv.DictReader(open(os.path.join(ROOT, "hardware", "print", "print_table.csv")))}
     parts = {p["name"]: p for p in M.build_parts()}
     pn_of = {v[0]: k for k, v in D.PN.items()}
     lines = ["# Bed stability of the reprint parts", "",
@@ -219,7 +219,7 @@ def main():
                 shutil.move(src, os.path.join(OUT, f"reprint_{n}.{ext}"))
         E.render([(t, E.COLOURS[i % len(E.COLOURS)]) for i, t in enumerate(E.plate_layout(pns))],
                  os.path.join(OUT, f"reprint_{n}.png"), bed=E.PL.BED)
-    print("wrote cad/print/reprint/")
+    print("wrote hardware/print_plates/")
 
 
 if __name__ == "__main__":

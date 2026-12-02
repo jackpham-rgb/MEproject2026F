@@ -1,12 +1,12 @@
 """Assembly manual, step 1 of 2: the steps + a check that every part can really get to its place.
 
     python3.13 personal/backend/tools/make_manual.py      # steps + insertion check  (~5 min)
-    node personal/backend/tools/render_manual.js          # pictures + Assembly_Manual.pdf
+    node personal/backend/tools/render_manual.js          # pictures + hardware/Assembly_Manual.pdf
 
 For every step the new parts slide in along their arrow from `dist` mm away to their final place, in
 3 mm steps, and at each position they are intersected (solid booleans) with every part already
 assembled. Pairs that touch on purpose (press fits, a spline in its horn, a screw in its pilot) are
-allowed. Writes personal/backend/cad/build/manual_steps.json and cad/check/assembly_check.txt.
+allowed. Writes personal/backend/cad/build/manual_steps.json and hardware/check/assembly_check.txt.
 """
 import json
 import os
@@ -145,7 +145,7 @@ def main():
                         dist=dist, hw=hw, badge=badge, note=note, az=az, el=el, show=show, ok=not blocked))
         print(rep[-1], flush=True)
     rep += ["", "RESULT: " + ("every step can be assembled in this order" if ok else "BLOCKED steps above")]
-    open(os.path.join(ROOT, "cad", "check", "assembly_check.txt"), "w").write("\n".join(rep) + "\n")
+    open(os.path.join(ROOT, "hardware", "check", "assembly_check.txt"), "w").write("\n".join(rep) + "\n")
     json.dump(dict(steps=out), open(os.path.join(ROOT, "personal", "backend", "cad", "build", "manual_steps.json"), "w"), indent=1)
     print(rep[-1])
     sys.exit(0 if ok else 1)

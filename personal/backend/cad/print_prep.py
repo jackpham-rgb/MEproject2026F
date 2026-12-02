@@ -8,8 +8,8 @@ For each printed part, tries all 6 faces as the bed face and picks, in this orde
      (vertical holes print round; horizontal ones print slightly oval and tighter at the top),
   2. the most flat area on the bed minus the flat area hanging in the air (overhang to support),
   3. the lowest height.
-Writes cad/print/stl/<part no>_<name>.stl (on the bed, centred), cad/print/print_orientations.png and
-cad/print/print_table.csv (used by docs/08_build_guide.md).
+Writes hardware/stl/<part no>_<name>.stl (on the bed, centred), hardware/print/print_orientations.png and
+hardware/print/print_table.csv (used by docs/08_build_guide.md).
 """
 import csv
 import math
@@ -29,7 +29,7 @@ sys.path.insert(0, HERE)
 import model      # noqa: E402
 import drawings   # noqa: E402  (hidden-line projection + hole finder)
 
-OUT = os.path.join(ROOT, "cad", "print", "nominal") if os.environ.get("CA_NOMINAL_HOLES") else os.path.join(ROOT, "cad", "print")
+OUT = os.path.join(ROOT, "hardware", "print", "nominal") if os.environ.get("CA_NOMINAL_HOLES") else os.path.join(ROOT, "hardware", "print")
 os.makedirs(os.path.join(OUT, "stl"), exist_ok=True)
 BED = (220, 220, 250)            # Ender-3 class bed, mm (EST: check yours)
 G_PER_H = 12.0                   # PETG at 0.2 mm layers, ~60 mm/s (EST)
@@ -95,7 +95,7 @@ def main():
         mass = drawings.MASS.get(p["name"], 0)
         fits = e["w"] <= BED[0] and e["d"] <= BED[1] and e["h"] <= BED[2]
         supports = "none" if e["overhang"] < 60 else ("bridges only, check in the slicer" if e["overhang"] < 400 else "yes: supports on build plate")
-        table.append(dict(part_no=pn, part=title, file=f"cad/print/stl/{fname}", qty=qty, bed_face=label,
+        table.append(dict(part_no=pn, part=title, file=f"hardware/stl/{fname}", qty=qty, bed_face=label,
                           size_mm=f"{e['w']:.0f} × {e['d']:.0f} × {e['h']:.0f}", fits_bed="yes" if fits else "NO",
                           press_fits_vertical=f"{e['press_v']} of {e['press_all']}", contact_mm2=round(e["contact"]),
                           overhang_mm2=round(e["overhang"]), supports=supports, mass_g=round(mass, 1),

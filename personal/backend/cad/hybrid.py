@@ -2,7 +2,7 @@
 metal stock where loads and precise fits are, printed only where a custom shape is needed.
 
     python3.13 personal/backend/cad/hybrid.py  ->  web/data/hybrid.json (web/assembly.html?data=hybrid)
-                                          cad/hybrid/*.stl + cad/hybrid/report.txt
+                                          hardware/hybrid/*.stl + hardware/hybrid/report.txt
 
 Borrowed and changed:
   EEZYbotARM (daGHIZmo)  parallelogram (4-bar) arm keeps the end level. Here: 2 equal aluminium links (1/8" x 1/2" flat
@@ -31,7 +31,7 @@ import redesign as R  # noqa: E402
 from model import P, TOL, box, cyl, cyl_dir, moved, trsf_axes, micro_servo_local  # noqa: E402
 
 OUT = os.path.join(ROOT, "web", "data", "hybrid.json")
-DIR = os.path.join(ROOT, "cad", "hybrid")
+DIR = os.path.join(ROOT, "hardware", "hybrid")
 GZ, WY = P["grip_z"], P["wrist_tip_y"]
 H_MAX = P["lift_stroke"]
 IN = 25.4
@@ -259,7 +259,7 @@ def main():
     print("\n".join(rep))
     import print_prep as PP
     R.DIR = DIR                                                                              # slice_one writes its STLs here
-    ini = os.path.join(ROOT, "cad", "print", "reprint", "reprint_a.ini")
+    ini = os.path.join(ROOT, "hardware", "print_plates", "reprint_a.ini")
     times = {p["name"]: R.slice_one(p["shape"].val() if hasattr(p["shape"], "val") else p["shape"], p["name"], ini, PP, keep=True)
              for p in parts if p["kind"] == "printed" and p["group"] in ("fixed", "turret", "lift")}
     times["link_jig"] = R.slice_one(jig().val(), "link_jig", ini, PP, keep=True)

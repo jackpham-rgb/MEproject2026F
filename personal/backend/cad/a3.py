@@ -1,6 +1,6 @@
 """A3: the A2 idea (lift by tilting the arm, no slide) built on the parts ALREADY PRINTED (Concept A), with simple fixes.
 
-    python3.13 personal/backend/cad/a3.py  ->  web/data/a3.json (web/assembly.html?data=a3), cad/a3/arm.stl, cad/a3/report.txt
+    python3.13 personal/backend/cad/a3.py  ->  web/data/a3.json (web/assembly.html?data=a3), hardware/a3/arm.stl, hardware/a3/report.txt
 
 Kept as they are: base (+ sand the servo blocks 5 mm), MG996R turntable, bearing, turret plate, spine, top cap, the 2 rods
 (they now only stiffen the spine/top cap), the MG90S lift servo in the spine, the wrist servo, the whole claw, tray.
@@ -25,7 +25,7 @@ import redesign as R  # noqa: E402
 from model import P, TOL, box, cyl_dir  # noqa: E402
 
 OUT = os.path.join(ROOT, "web", "data", "a3.json")
-DIR = os.path.join(ROOT, "cad", "a3")
+DIR = os.path.join(ROOT, "hardware", "a3")
 GZ, WY = P["grip_z"], P["wrist_tip_y"]
 _, AY, AZ = P["lift_servo_tip"]                 # lift servo shaft: along X through (y, z)
 TIP_X = P["lift_servo_tip"][0]                  # spline tip (pointing -X)
@@ -166,7 +166,7 @@ def main():
     import print_prep as PP
     R.DIR = DIR
     arm = next(p for p in parts if p["name"] == "a3_arm")["shape"].val()
-    t = R.slice_one(arm, "arm", os.path.join(ROOT, "cad", "print", "reprint", "reprint_a.ini"), PP, keep=True)
+    t = R.slice_one(arm, "arm", os.path.join(ROOT, "hardware", "print_plates", "reprint_a.ini"), PP, keep=True)
     rep.append(f"PRINT: one new part, the arm: {t} (same profile as the other plans). Everything else is already printed.")
     open(os.path.join(DIR, "report.txt"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep))

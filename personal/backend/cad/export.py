@@ -2,12 +2,12 @@
 
     python3.13 personal/backend/cad/export.py
 
-cad/step/
+hardware/step/
   robot_assembly.step          SolidWorks / Fusion 360: one component per moving group
   parts/<name>.step                every part, in assembly position
   fusion_sequence.json             the joint values of the firmware sequence (read by fusion_animate.py)
 personal/backend/cad/build/viewer_mesh.json tessellated groups for the 3D animation page
-Print-ready STLs come from personal/backend/cad/print_prep.py (cad/print/stl/).
+Print-ready STLs come from personal/backend/cad/print_prep.py (hardware/stl/).
 """
 import json
 import os
@@ -20,7 +20,7 @@ import model as M
 import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-OUT = os.path.join(ROOT, "cad", "step")                                  # STEP for SolidWorks / Fusion
+OUT = os.path.join(ROOT, "hardware", "step")                                  # STEP for SolidWorks / Fusion
 BUILD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build")  # data for the 3D page
 os.makedirs(os.path.join(OUT, "parts"), exist_ok=True)
 os.makedirs(BUILD, exist_ok=True)

@@ -259,7 +259,7 @@ def build_pdf(pages):
 def build_zips():
     d = os.path.join(OUT, "print_service")
     os.makedirs(d, exist_ok=True)
-    stl = os.path.join(ROOT, "cad", "print", "stl")
+    stl = os.path.join(ROOT, "hardware", "stl")
     sets = {"concept_a_all_parts_stl.zip": sorted(f for f in os.listdir(stl) if f.endswith(".stl")),
             "concept_a_claw_only_stl.zip": ["CA-401_gripper_frame.stl", "CA-402_finger_R.stl", "CA-403_finger_L.stl"]}
     for name, files in sets.items():

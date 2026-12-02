@@ -1,6 +1,6 @@
 """Screwdriver access check for the assembly order: can every screw actually be driven when its step comes?
 
-    python3.13 personal/backend/tools/tool_access_check.py   ->  cad/check/tool_access.txt   (exit 1 if a screw is blocked)
+    python3.13 personal/backend/tools/tool_access_check.py   ->  hardware/check/tool_access.txt   (exit 1 if a screw is blocked)
 
 For each step (personal/backend/cad/build/manual_steps.json, from make_manual.py) and each screw that goes in at that step
 (web/data/assembly.json screws, from visual.py), a screwdriver is modelled as a 4 mm shaft running 80 mm back
@@ -91,7 +91,7 @@ def main():
             bad += not ok
             lines.append(f"  step {s['n']:>2} {s['title'][:34]:<34} {sc['kind']:>3} into {sc['owner']:<24} {'PASS' + lean if ok else 'FAIL: ' + '; '.join(hits)}")
     lines += ["", f"RESULT: {'every screw can be driven in this order' if not bad else f'{bad} screw(s) blocked'}"]
-    open(os.path.join(ROOT, "cad", "check", "tool_access.txt"), "w").write("\n".join(lines) + "\n")
+    open(os.path.join(ROOT, "hardware", "check", "tool_access.txt"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
     sys.exit(1 if bad else 0)
 

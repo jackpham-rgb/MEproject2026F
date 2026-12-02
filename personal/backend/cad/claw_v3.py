@@ -1,6 +1,6 @@
 """Claw v3: servo -> finger -> horn. The SG90's own horn grips the spline (real moulded teeth), the finger is keyed to it.
 
-    python3.13 personal/backend/cad/claw_v3.py  ->  cad/print/stl/CA-421/423_*.stl, cad/claw_v3/report.txt + renders
+    python3.13 personal/backend/cad/claw_v3.py  ->  hardware/stl/CA-421/423_*.stl, hardware/claw_v3/report.txt + renders
 
 Why (2026-11-29): v2's printed spline socket doesn't grip: the SG90 spline's teeth (~0.3 mm) are below what the printer
 can form. The other project's claw (and the user's class assignment) put the horn IN the gear: done here.
@@ -25,8 +25,8 @@ sys.path.insert(0, os.path.join(ROOT, "personal", "backend", "tools"))
 import claw_v2 as C  # noqa: E402
 from model import P, TOL, box, cyl  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "claw_v3")
-STL = os.path.join(ROOT, "cad", "print", "stl")
+OUT = os.path.join(ROOT, "hardware", "claw_v3")
+STL = os.path.join(ROOT, "hardware", "stl")
 PVX, PVY, FZ0, FZ1 = C.PVX, C.PVY, C.FZ0, C.FZ1
 # SG90 double-arm horn (bag): 1.5 disc/arms, 5.5 wide, hub Ø7.2 x 3.0 (model values), arms cut to 5.8 from the centre
 H_DISC, H_W, H_ARM, H_HUB_R, H_HUB_H = 1.5, 5.5, 5.8, 3.6, 3.0

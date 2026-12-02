@@ -7,7 +7,7 @@
    booleans (not bounding boxes). Also checks every moving part and the can against the table.
 2. Mass, centre of gravity and tip-over for the whole robot.
 3. Servo loads recomputed from the CAD masses (lift jam ratio, lift / wrist / turntable torque).
-Writes cad/check/check_report.txt and cad/check/mass_table.csv.
+Writes hardware/check/check_report.txt and hardware/check/mass_table.csv.
 """
 import math
 import os
@@ -23,7 +23,7 @@ import model as M
 import as_built as AB  # noqa: E402  (the robot as built: printed base, turret boss, claw v4 + frame v5, no buck)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-OUT = os.path.join(ROOT, "cad", "check")
+OUT = os.path.join(ROOT, "hardware", "check")
 os.makedirs(OUT, exist_ok=True)
 G = 9.81
 

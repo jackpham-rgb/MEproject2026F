@@ -1,7 +1,7 @@
 """Concept A2: the same job and the same 4 servos, redesigned from scratch for fewer parts and less print time.
 
     python3.13 personal/backend/cad/redesign.py  ->  web/data/redesign.json (web/assembly.html?data=redesign)
-                                            cad/redesign/*.stl + cad/redesign/report.txt
+                                            hardware/redesign/*.stl + hardware/redesign/report.txt
 
 What changes against Concept A (the robot as built):
   lift      a SHOULDER instead of a vertical slide: the MG996R tilts the whole arm up 7.5 deg about a horizontal axis,
@@ -29,7 +29,7 @@ import model as M  # noqa: E402
 from model import P, TOL, box, cyl, cyl_dir, moved, trsf_axes, micro_servo_local, mg996r_local  # noqa: E402
 
 OUT = os.path.join(ROOT, "web", "data", "redesign.json")
-DIR = os.path.join(ROOT, "cad", "redesign")
+DIR = os.path.join(ROOT, "hardware", "redesign")
 GZ, WY = P["grip_z"], P["wrist_tip_y"]
 CAN_Y = 127.0
 SH = (0.0, 66.0)                    # shoulder axis (y, z), along X
@@ -254,7 +254,7 @@ def main():
     sys.path.insert(0, HERE)
     import print_prep as PP
     times = {}
-    ini = os.path.join(ROOT, "cad", "print", "reprint", "reprint_a.ini")
+    ini = os.path.join(ROOT, "hardware", "print_plates", "reprint_a.ini")
     for p in parts:
         if p["kind"] == "printed" and p["name"] in ("base", "turret", "arm"):
             s = p["shape"].val() if hasattr(p["shape"], "val") else p["shape"]

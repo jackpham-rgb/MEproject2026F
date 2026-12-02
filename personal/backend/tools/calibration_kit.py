@@ -1,10 +1,10 @@
 """CR-6 SE tune-up kit, PLA + PETG: printer profiles, machine G-code (PID, e-steps) and test prints in order.
 
     python3.13 personal/backend/tools/calibration_kit.py
-      -> cad/print/calibration/profiles/{PLA,PETG}_cr6se.ini        full PrusaSlicer configs (Ctrl+L)
-      -> cad/print/calibration/gcode/*.gcode                         put on the SD card and "print" them
-      -> cad/print/calibration/{PLA,PETG}/NN_<test>.3mf               open (Ctrl+O, "Yes"), slice, print
-      -> cad/print/calibration/{PLA,PETG}/tolerance_gauge.3mf         the project's tolerance gauge in that material
+      -> hardware/print/calibration/profiles/{PLA,PETG}_cr6se.ini        full PrusaSlicer configs (Ctrl+L)
+      -> hardware/print/calibration/gcode/*.gcode                         put on the SD card and "print" them
+      -> hardware/print/calibration/{PLA,PETG}/NN_<test>.3mf               open (Ctrl+O, "Yes"), slice, print
+      -> hardware/print/calibration/{PLA,PETG}/tolerance_gauge.3mf         the project's tolerance gauge in that material
 Guide: docs/18_cr6se_tuneup.md. Every 3MF is test-sliced here (temperature changes checked in the G-code).
 """
 import os
@@ -22,8 +22,8 @@ sys.path.insert(0, os.path.join(ROOT, "personal", "backend", "cad"))
 import plates as PL  # noqa: E402
 from model import box, cyl  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "print", "calibration")
-BASE_INI = os.path.join(ROOT, "cad", "print", "settings", "plates", "plate_A.ini")    # CR-6 SE vendor printer + PETG STANDARD
+OUT = os.path.join(ROOT, "hardware", "print", "calibration")
+BASE_INI = os.path.join(ROOT, "hardware", "print", "settings", "plates", "plate_A.ini")    # CR-6 SE vendor printer + PETG STANDARD
 BED = (230.0, 235.0)
 
 MAT = {   # filament + the few print settings that differ per material (textured PEI, no glue)
@@ -186,7 +186,7 @@ def main():
             rows.append((mat, name, t, temps_seen))
             print(f"{mat:4s} {name:22s} {t}" + (f"  M104: {' '.join(dict.fromkeys(temps_seen))}" if special == "tower" else ""))
         # the project's tolerance gauge in this material
-        src = os.path.join(ROOT, "cad", "print", "tolerance_test", "tolerance_gauge.stl")
+        src = os.path.join(ROOT, "hardware", "print", "tolerance_test", "tolerance_gauge.stl")
         if os.path.exists(src):
             V = PL.read_stl(src)
             V = V - V.reshape(-1, 3).min(0)

@@ -1,6 +1,6 @@
 """Finger pairs with thinner / thicker gear teeth, for when the printed gears mesh too tight or too loose.
 
-    python3.13 personal/backend/cad/finger_variants.py   -> cad/print/stl/finger_variants/*.stl (+ README.md)
+    python3.13 personal/backend/cad/finger_variants.py   -> hardware/stl/finger_variants/*.stl (+ README.md)
 
 gear_thin (model.py P) = how much thinner each tooth is than a perfect involute tooth, at the pitch circle
 (mm). The design uses 0.10. Printers usually make teeth a little fat, so the looser pairs are the usual fix.
@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 import model as M  # noqa: E402
 import print_prep as PP  # noqa: E402
 
-OUT = os.path.join(ROOT, "cad", "print", "stl", "finger_variants")
+OUT = os.path.join(ROOT, "hardware", "stl", "finger_variants")
 # tip thickness at the tooth tip (involute math, m1 z16 x0.1): 0.00 -> 0.62, 0.10 -> 0.51, 0.18 -> 0.42, 0.25 -> 0.34 mm.
 # Beyond ~0.25 the tips get thinner than the 0.4 mm nozzle line and print rounded / missing: don't go further.
 VARIANTS = [(0.00, "tighter", "gears rattle / have visible play with the standard pair"),

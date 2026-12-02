@@ -2,7 +2,7 @@
 //
 //   node personal/backend/tools/make_report.js
 //
-// Tables come straight from the repo (personal/school/06_rvtm.md, BOM.csv, personal/EE/out/ee_report.txt numbers
+// Tables come straight from the repo (personal/school/06_rvtm.md, hardware/BOM.csv, personal/EE/out/ee_report.txt numbers
 // quoted below are the values those scripts printed), so re-run this after re-running the checks.
 const fs = require("fs");
 const path = require("path");
@@ -188,7 +188,7 @@ C.push(table([
   ["Error budget", "Turntable error → landing offset 5 in × sin(e)", "1° → 0.09 in, 2° → 0.17 in"],
 ], [1700, 4360, 3300]));
 C.push(spacer());
-C.push(para("Mass: 564 g robot (294 g printed PETG, 270 g purchased) + 15 g can. The full engineering check (personal/backend/mech/mech_checks.py → cad/check/mech_report.txt) runs 43 checks on servo torque and speed (inverse dynamics from CAD masses and inertias), the lift slider-crank, the gears (contact ratio, undercut, Lewis bending), can friction through every acceleration, dynamic stability, strength, stiffness and power: all 43 pass."));
+C.push(para("Mass: 564 g robot (294 g printed PETG, 270 g purchased) + 15 g can. The full engineering check (personal/backend/mech/mech_checks.py → hardware/check/mech_report.txt) runs 43 checks on servo torque and speed (inverse dynamics from CAD masses and inertias), the lift slider-crank, the gears (contact ratio, undercut, Lewis bending), can friction through every acceleration, dynamic stability, strength, stiffness and power: all 43 pass."));
 
 // 6 electrical
 C.push(h1("6. Electrical design"));
@@ -225,13 +225,13 @@ C.push(para("Verification: the sketch compiles to 9.7 KB (29.7 % flash) the way 
 
 // 8 BOM
 C.push(h1("8. Bill of materials"));
-const bom = csvRows("BOM.csv");
+const bom = csvRows("hardware/BOM.csv");
 const des = bom.filter(x => x.type === "designed");
-C.push(para("Designed parts (3D printed in PETG unless noted). Drawings for every part are in the appendix (Drawings.pdf)."));
+C.push(para("Designed parts (3D printed in PETG unless noted). Drawings for every part are in the appendix (hardware/Drawings.pdf)."));
 C.push(table([["Part no.", "Part", "Material", "Qty", "Mass (g)"], ...des.map(x => [x.part_no, x.item, x["spec / material"], x.qty, x.mass_g])], [1300, 3460, 2000, 1000, 1600]));
 C.push(spacer());
 const pur = bom.filter(x => x.type === "purchased");
-C.push(para("Purchased parts. Every item in BOM.md also states why it is needed and which alternative was rejected (for example, a physical START button instead of an IR remote: one wire, nothing to pair, no stray triggers)."));
+C.push(para("Purchased parts. Every item in hardware/BOM.md also states why it is needed and which alternative was rejected (for example, a physical START button instead of an IR remote: one wire, nothing to pair, no stray triggers)."));
 C.push(table([["Part no.", "Item", "Qty", "Unit $ (EST)", "Used for"], ...pur.map(x => [x.part_no, x.item, x.qty, x.unit_price_usd_est === "0" ? "have" : x.unit_price_usd_est, x["what it does / used for"]])], [1100, 3300, 700, 1200, 3060], { size: 16 }));
 C.push(spacer());
 const spend = pur.reduce((a, x) => a + Number(x.qty) * Number(x.unit_price_usd_est || 0), 0);
@@ -268,10 +268,10 @@ C.push(para("The robot is built and calibrated, and the CAD, drawings and BOM in
 
 // appendix
 C.push(h1("Appendix A. Drawings"));
-C.push(para("12 sheets, one per designed part plus the assembly, as built, generated from the CAD (personal/backend/cad/drawings.py): third-angle views, overall dimensions, a hole table with fits and positions, and a title block. Full set: Drawings.pdf."));
+C.push(para("12 sheets, one per designed part plus the assembly, as built, generated from the CAD (personal/backend/cad/drawings.py): third-angle views, overall dimensions, a hole table with fits and positions, and a title block. Full set: hardware/Drawings.pdf."));
 image("docs/drawings/CA-000_assembly.png", 6.5, "Sheet 1: assembly CA-000.").forEach(x => C.push(x));
 C.push(h1("Appendix B. Files"));
-C.push(table([["What", "Where"], ["CAD model (STEP)", "cad/step/ (assembly + every part)"], ["Print files (STL, plates)", "cad/print/"], ["Collision / mass / load check", "personal/backend/cad/check.py → cad/check/check_report.txt"], ["Drawings", "docs/drawings/"], ["Firmware", "firmware/robot/robot.ino"], ["Electronics calculations and LTspice", "personal/EE/"], ["BOM and decision matrices", "BOM.md, personal/school/decision_matrix_and_bom.xlsx"], ["Wiring", "docs/04_wiring.md, docs/wiring/"]], [4000, 5360]));
+C.push(table([["What", "Where"], ["CAD model (STEP)", "hardware/step/ (assembly + every part)"], ["Print files (STL, plates)", "hardware/print/"], ["Collision / mass / load check", "personal/backend/cad/check.py → hardware/check/check_report.txt"], ["Drawings", "docs/drawings/"], ["Firmware", "firmware/robot/robot.ino"], ["Electronics calculations and LTspice", "personal/EE/"], ["BOM and decision matrices", "hardware/BOM.md, personal/school/decision_matrix_and_bom.xlsx"], ["Wiring", "docs/04_wiring.md, docs/wiring/"]], [4000, 5360]));
 
 // ------------------------------------------------------------------ document
 const doc = new Document({

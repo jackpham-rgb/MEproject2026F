@@ -86,6 +86,6 @@ the report's test section.
 
 ## Electronics first, or mechanics first?
 
-**Electronics first**, in parallel with the prints. When the parts are done: assemble (`Assembly_Manual.pdf`),
+**Electronics first**, in parallel with the prints. When the parts are done: assemble (`hardware/Assembly_Manual.pdf`),
 fit the horns with `web/horn_setup.html` and `web/lift_cal.html` (`firmware/calibrate`), find the 9 numbers in
 `web/control.html`, paste them into `firmware/robot/robot.ino`, upload, press START.

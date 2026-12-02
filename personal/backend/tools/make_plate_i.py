@@ -1,6 +1,6 @@
 """Plate i: everything the Fixed build needs from the ORIGINAL parts, in one run, time-optimised per part.
 
-    python3.13 personal/backend/tools/make_plate_i.py  ->  cad/print/reprint/reprint_i.3mf (+ .png .stl .ini)
+    python3.13 personal/backend/tools/make_plate_i.py  ->  hardware/print_plates/reprint_i.3mf (+ .png .stl .ini)
 
 From the 2026-11-28 measurements: MG996R round horn = 2.25 mm disc + 3.10 mm hub underneath, Ø20.75, flat top,
 12 holes in a square (middle holes 16 mm apart); bearing top -> spline tip ~7.2 mm. The horn's seating depth can't be
@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(ROOT, "personal", "backend", "tools"))
 import model as M  # noqa: E402
 from model import P, TOL, box, cyl  # noqa: E402
 
-STL = os.path.join(ROOT, "cad", "print", "stl")
+STL = os.path.join(ROOT, "hardware", "stl")
 SPACERS = {"CA-105": 6.2, "CA-106": 7.2, "CA-107": 8.2}
 LINKS = {"CA-303": 13.0, "CA-304": 14.0, "CA-305": 15.0}
 

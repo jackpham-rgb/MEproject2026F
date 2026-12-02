@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), { execFileSync } = require("ch
 const { chromium } = require("playwright");
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const mesh = fs.readFileSync(path.join(ROOT, "personal/backend/cad/build/wiring_mesh.json"), "utf8");
-const rep = fs.readFileSync(path.join(ROOT, "cad/wiring/wiring_report.txt"), "utf8").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const rep = fs.readFileSync(path.join(ROOT, "hardware/wiring/wiring_report.txt"), "utf8").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 let page = fs.readFileSync(path.join(ROOT, "web/wiring_360_template.html"), "utf8");
 page = page.replace("__REPORT__", () => rep).replace("__MESH__", () => mesh);
 const html = path.join(ROOT, "web/wiring_360.html");
