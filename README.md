@@ -132,6 +132,10 @@ In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/c
 
 *Gripping the can.*
 
+![Lifting the can](assets/lifting_the_can.gif)
+
+*Lifting it up.*
+
 <!-- photo: assets/16_sequence.gif (one full run) -->
 
 1. Paste the 9 numbers into the top of `firmware/robot/robot.ino` and upload it.
