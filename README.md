@@ -126,7 +126,7 @@ In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/c
 | Wrist | upright, flipped | 7, 180 |
 | Gripper | open, closed, release | 20, 100, 60 |
 
-## Step 8: Upload and run
+Testing the calibration, one move at a time:
 
 ![Gripping the can](assets/gripping_the_can.gif)
 
@@ -148,7 +148,9 @@ In [quick calibration](https://jackpham-rgb.github.io/can-flip-arm-arduino/web/c
 
 *Lowering and releasing: the can stands upside down.*
 
-<!-- photo: assets/16_sequence.gif (one full run) -->
+## Step 8: Upload and run
+
+<!-- video: assets/full_run (the finished robot, one full run) -->
 
 1. Paste the 9 numbers into the top of `firmware/robot/robot.ino` and upload it.
 2. Can on the start mark, press START.
