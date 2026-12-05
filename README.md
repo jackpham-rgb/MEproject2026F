@@ -29,7 +29,7 @@ Full list: [hardware/BOM.md](hardware/BOM.md)
 
 <!-- photo: assets/12_printing.jpg -->
 
-Tune the printer first: my checklist for the Bambu Lab A1 (also works for any used printer) is [hardware/printer_a1.md](hardware/printer_a1.md). It covers the used-printer checks, automatic and manual calibration, swapping parts and troubleshooting.
+Tune the printer first. I printed on a used Creality CR-6 SE; how I brought it up to Bambu A1 level (repairs, Klipper, input shaping, calibration, upgrades, troubleshooting) is in [hardware/printer_cr6se.md](hardware/printer_cr6se.md).
 
 STL files: [hardware/stl](hardware/stl). Ready-made plates: [hardware/print_plates](hardware/print_plates). PETG, 0.4 mm nozzle, 4 walls on screw posts. Print the carriage on its side.
 
