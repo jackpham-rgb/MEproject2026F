@@ -29,6 +29,8 @@ Full list: [hardware/BOM.md](hardware/BOM.md)
 
 <!-- photo: assets/12_printing.jpg -->
 
+Tune the printer first: my checklist for the Bambu Lab A1 (also works for any used printer) is [hardware/printer_a1.md](hardware/printer_a1.md). It covers the used-printer checks, automatic and manual calibration, swapping parts and troubleshooting.
+
 STL files: [hardware/stl](hardware/stl). Ready-made plates: [hardware/print_plates](hardware/print_plates). PETG, 0.4 mm nozzle, 4 walls on screw posts. Print the carriage on its side.
 
 > **What went wrong:** my first prints didn't fit at all. Every hole came out about 1 mm small. Print a small fit test first and adjust the hole sizes before a long plate.

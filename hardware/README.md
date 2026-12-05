@@ -27,5 +27,5 @@ screw in the inner tab still holds the gripper servo.
 | Gripper frame v5 | `CA-426_gripper_frame_strong.stl` |
 | Right / left finger | `CA-412_finger_R_v2.stl`, `CA-424_finger_L_v4.stl` |
 
-PETG, 0.4 mm nozzle, 4 walls on screw posts. Hole fits depend on the printer: print a small fit test first.
+PETG, 0.4 mm nozzle, 4 walls on screw posts. Hole fits depend on the printer: print a small fit test first. Printer setup and calibration (Bambu Lab A1): [printer_a1.md](printer_a1.md).
 Earlier plates, settings, the tolerance gauge and superseded STLs are in `personal/old_print/`.
